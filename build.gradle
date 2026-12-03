@@ -45,6 +45,8 @@ dependencies {
     // Compile-only from the local jars in libs/ so the build works offline and never bundles them.
     compileOnly files('libs/mca-neoforge-7.7.36-beta.3+1.21.1.jar')
     compileOnly files('libs/create-1.21.1-6.0.10.jar')
+    // optional: the nicer settings screen
+    compileOnly files('libs/cloth-config-15.0.140-neoforge.jar')
 }
 
 tasks.withType(JavaCompile).configureEach {

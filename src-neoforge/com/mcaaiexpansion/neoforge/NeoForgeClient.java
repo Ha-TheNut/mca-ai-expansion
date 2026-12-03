@@ -11,7 +11,9 @@ import net.neoforged.neoforge.common.NeoForge;
 /** NeoForge client setup: the in-game settings screen (Mods -> MCA AI Expansion -> Config) and the build preview renderer. */
 final class NeoForgeClient {
     static void init(ModContainer container) {
-        container.registerExtensionPoint(IConfigScreenFactory.class, (mc, parent) -> new ConfigurationScreen(container, parent));
+        // Cloth Config's screen when it is installed (tabs, folded "Advanced" groups), else NeoForge's own
+        container.registerExtensionPoint(IConfigScreenFactory.class, (mc, parent) -> net.neoforged.fml.ModList.get().isLoaded("cloth_config")
+                ? com.mcaaiexpansion.client.ClothScreen.create(parent) : new ConfigurationScreen(container, parent));
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> {
             if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
                 ClientPreview.render(e.getPoseStack(), e.getCamera().getPosition());

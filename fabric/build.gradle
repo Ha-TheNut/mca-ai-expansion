@@ -42,6 +42,8 @@ dependencies {
     compileOnly 'com.electronwill.night-config:toml:3.8.0'
     // Create exists only for NeoForge on 1.21.1: compiled against (the schematic code is never run without it), not remapped
     compileOnly files('../libs/create-1.21.1-6.0.10.jar')
+    // optional: the nicer settings screen
+    modCompileOnly 'maven.modrinth:cloth-config:15.0.140+fabric'
 }
 
 processResources {

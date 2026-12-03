@@ -20,6 +20,11 @@ public final class FabricClient implements ClientModInitializer {
                 (payload, ctx) -> ctx.client().execute(() -> ClientTalk.accept(payload)));
         ClientPlayNetworking.registerGlobalReceiver(TalkPayloads.Activity.TYPE,
                 (payload, ctx) -> ctx.client().execute(() -> com.mcaaiexpansion.ai.Activities.set(payload.villager(), payload.text())));
+        // shown by Mod Menu (through Forge Config API Port): Cloth Config's screen when installed, else the NeoForge-style one
+        fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry.INSTANCE.register(com.mcaaiexpansion.McaAiExpansion.MOD_ID,
+                (id, parent) -> net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cloth-config")
+                        ? com.mcaaiexpansion.client.ClothScreen.create(parent)
+                        : new net.neoforged.neoforge.client.gui.ConfigurationScreen(id, parent));
         WorldRenderEvents.AFTER_TRANSLUCENT.register(ctx -> ClientPreview.render(ctx.matrixStack(), ctx.camera().getPosition()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             com.mcaaiexpansion.ai.Activities.clear();
