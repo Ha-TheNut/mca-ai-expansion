@@ -1,6 +1,6 @@
-**MCA AI Expansion** is an addon for [MCA Reborn](https://modrinth.com/mod/minecraft-comes-alive-reborn) that turns its AI chat villagers into villagers that actually *do* things. Talk to them in normal chat or in MCA's Talk menu, and they answer in character and then act on it: follow you, fight beside you, work, guard, trade, build and remember.
+**MCA AI Expansion** is an addon for [MCA Reborn](https://modrinth.com/mod/minecraft-comes-alive-reborn) that uses large language models (LLMs) to bring its villagers to life. Talk to them in normal chat or in MCA's Talk menu, and the LLM answers as that villager, in character, and then decides what they do about it: follow you, fight beside you, work, guard, trade, build and remember.
 
-Every action goes through hearts, village rank, mood and personality, so a villager who barely knows you won't drop everything because you asked nicely, and the AI can't be talked past those limits.
+Every action goes through hearts, village rank, mood and personality, so a villager who barely knows you won't drop everything because you asked nicely. The LLM chooses what to do, but the mod checks every action against those limits, so it can't be talked past them.
 
 ## What villagers can do
 
@@ -33,11 +33,11 @@ Villagers act as plain MCA until the chat AI is set up. An operator runs MCA's o
 /mca chatAI <model> "<endpoint>" "<api key>"
 ```
 
-Any OpenAI-compatible chat endpoint that supports tool calls works, for example Anthropic, OpenAI or OpenRouter, or a local server such as Ollama or LM Studio (which needs no key). The endpoint, model and key can also be set in this mod's config.
+Any LLM with an OpenAI-compatible chat endpoint that supports tool calls works, for example Claude (Anthropic), GPT (OpenAI) or models through OpenRouter, or a local LLM running in Ollama or LM Studio (which needs no key). The endpoint, model and key can also be set in this mod's config.
 
 ## Privacy and cost
 
-When the chat AI is on, what players say to villagers, along with details about the villager, the player and the area around them, is sent to the AI service the server owner chose. Nothing is sent anywhere until it's set up. The server owner pays for their own AI use, and the mod logs how many tokens each answer used. A local model keeps everything on your own machine.
+When the chat AI is on, what players say to villagers, along with details about the villager, the player and the area around them, is sent to the LLM service the server owner chose. Nothing is sent anywhere until it's set up. The server owner pays for their own AI use, and the mod logs how many tokens each answer used. A local LLM keeps everything on your own machine.
 
 ## Requirements
 

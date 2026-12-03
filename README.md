@@ -1,8 +1,8 @@
 # MCA AI Expansion
 
-An addon for **MCA Reborn** (Minecraft Comes Alive) on NeoForge 1.21.1 that turns MCA's AI chat villagers into villagers that actually *do* things. You talk to them in normal chat, and they answer in character. They can also look around, follow you, fight, work, build, guard and remember. Every action goes through hearts, village rank, mood and personality limits that the AI can't be talked past.
+An addon for **MCA Reborn** (Minecraft Comes Alive) on NeoForge 1.21.1 that uses large language models (LLMs) to bring its villagers to life. You talk to them in normal chat, and the LLM answers as that villager, in character. They can also look around, follow you, fight, work, build, guard and remember. Every action goes through hearts, village rank, mood and personality limits that the LLM can't be talked past.
 
-It works with any OpenAI-compatible chat endpoint MCA can use (Anthropic, OpenAI, OpenRouter, a local Ollama...). The endpoint, model and key come from MCA's own chat AI settings: `/mca chatAI <model> <endpoint> <key>`. The endpoint, model and key can also be overridden in this mod's config (`brain` section), for example to point it at a local server.
+It works with any LLM that has an OpenAI-compatible chat endpoint MCA can use (Anthropic, OpenAI, OpenRouter, a local Ollama...). The endpoint, model and key come from MCA's own chat AI settings: `/mca chatAI <model> <endpoint> <key>`. The endpoint, model and key can also be overridden in this mod's config (`brain` section), for example to point it at a local server.
 
 **Until the chat AI is set up** (MCA's chat AI switched on, and a key, or a server on your own computer or network that needs none), villagers keep MCA's own Talk menu and chat and this mod makes no AI requests. Its improvements that need no AI (such as woodcutters and the infirmary) still apply.
 
