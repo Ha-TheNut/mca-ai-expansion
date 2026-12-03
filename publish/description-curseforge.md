@@ -31,6 +31,7 @@ Villagers act as plain MCA until the chat AI is set up. An operator runs MCA's o
 
 ```
 /mca chatAI <model> "<endpoint>" "<api key>"
+/mca chatAI claude-haiku-5-5 "https://api.anthropic.com/v1/chat/completions" "sk-ant-your-key-here"
 ```
 
 Any LLM with an OpenAI-compatible chat endpoint that supports tool calls works, for example Claude (Anthropic), GPT (OpenAI) or models through OpenRouter, or a local LLM running in Ollama or LM Studio (which needs no key). The endpoint, model and key can also be set in this mod's config.
