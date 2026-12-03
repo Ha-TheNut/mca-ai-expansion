@@ -1,6 +1,7 @@
 modLoader="javafml"
 loaderVersion="[4,)"
 license="GPL-3.0"
+issueTrackerURL="https://github.com/Ha-TheNut/mca-ai-expansion/issues"
 
 [[mods]]
 modId="mca_ai_expansion"
@@ -9,7 +10,7 @@ displayName="MCA AI Expansion"
 authors="Master_Nut"
 description='''Smart AI villagers for MCA Reborn. Talk to villagers in chat and they answer in character, then act on it: follow you, fight beside you, keep standing orders, do chores, guard and patrol, give and keep gifts, claim beds, and build houses or Create schematics from real materials with a ghost preview. Hearts, village rank, mood and personality decide what each villager is willing to do. Works with any OpenAI-compatible model, set up through MCA's chat AI.'''
 displayTest="MATCH_VERSION"
-displayURL=""
+displayURL="https://github.com/Ha-TheNut/mca-ai-expansion"
 logoFile="mca_ai_expansion_icon.png"
 credits="Built on MCA Reborn by Luke100000 and contributors."
 
