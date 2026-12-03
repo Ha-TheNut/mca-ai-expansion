@@ -35,9 +35,11 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // bundled inside our jar (jar-in-jar, MPL-2.0): NeoForge's config system for Fabric, so players need not install it.
+    // Fabric Loader uses the newest copy if a player also has it installed.
+    modImplementation include('maven.modrinth:forge-config-api-port:v21.1.6-1.21.1-Fabric')
     // provided by the player's game, never bundled
     modCompileOnly files('../libs/mca-fabric-7.7.36-beta.3+1.21.1.jar')
-    modCompileOnly files('../libs/ForgeConfigAPIPort-v21.1.6-1.21.1-Fabric.jar')
     compileOnly 'com.electronwill.night-config:core:3.8.0'
     compileOnly 'com.electronwill.night-config:toml:3.8.0'
     // Create exists only for NeoForge on 1.21.1: compiled against (the schematic code is never run without it), not remapped

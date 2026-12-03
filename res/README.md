@@ -120,7 +120,8 @@ Sections: `mood`, `chat`, `memory`, `brain` (endpoint, model and key overrides, 
 
 ## Requirements
 
-- Minecraft 1.21.1 with NeoForge 21.1.x, or Fabric (with Fabric API and Forge Config API Port)
+- Minecraft 1.21.1 with NeoForge 21.1.x, or Fabric with Fabric API (Forge Config API Port, which the Fabric version uses for its settings, is bundled inside the jar)
+- Optional for the settings screen: Cloth Config (tabbed screen with folded "Advanced" groups); on Fabric also Mod Menu, to open it
 - MCA Reborn 7.7.x (tested with 7.7.36). MCA 7.8 (beta) is not supported yet: it changed the chat AI this mod builds on, and the game will say so at startup.
 - MCA's chat AI set up (`/mca chatAI <model> <endpoint> <key>`) for the smart villagers
 - Optional (NeoForge only, as neither exists for Fabric on 1.21.1): Create 6 (builders follow Create schematics; material lists on clipboards) and Apotheosis (villager-made gear can come out as affix items)
