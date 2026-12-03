@@ -2,7 +2,6 @@ package com.mcaaiexpansion.client;
 
 import com.mcaaiexpansion.net.TalkPayloads;
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +20,7 @@ public final class ClientTalk {
         lines = new ArrayList<>();
         thinking = true; // until the history arrives
         refused = null;
-        PacketDistributor.sendToServer(new TalkPayloads.Open(id));
+        com.mcaaiexpansion.Platform.sendToServer(new TalkPayloads.Open(id));
     }
 
     public static void say(String text) {
@@ -31,7 +30,7 @@ public final class ClientTalk {
         String t = text.length() > TalkPayloads.MAX_TEXT ? text.substring(0, TalkPayloads.MAX_TEXT) : text;
         lines.add("y|" + t);
         thinking = true;
-        PacketDistributor.sendToServer(new TalkPayloads.Say(villager, t));
+        com.mcaaiexpansion.Platform.sendToServer(new TalkPayloads.Say(villager, t));
     }
 
     public static void accept(TalkPayloads.History h) {

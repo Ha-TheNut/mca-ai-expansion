@@ -97,7 +97,7 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
             this.mcaai$box = null;
         }
         ClientTalk.close();
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.mcaaiexpansion.net.TalkPayloads.Close(this.villager.asEntity().getUUID()));
+        com.mcaaiexpansion.Platform.sendToServer(new com.mcaaiexpansion.net.TalkPayloads.Close(this.villager.asEntity().getUUID()));
         if (backToMenu) {
             this.setLayout("main");
         }

@@ -25,7 +25,6 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -170,14 +169,14 @@ public final class Plans {
 
     static void label(VillagerEntityMCA v, String text) {
         Activities.set(v.getUUID(), text);
-        PacketDistributor.sendToPlayersTrackingEntity(v, new TalkPayloads.Activity(v.getUUID(), text));
+        com.mcaaiexpansion.Platform.sendToTracking(v, new TalkPayloads.Activity(v.getUUID(), text));
     }
 
     /** A player started seeing this villager: tell them what it is doing. */
     public static void tracking(VillagerEntityMCA v, ServerPlayer p) {
         Plan plan = PLANS.get(v.getUUID());
         if (plan != null) {
-            PacketDistributor.sendToPlayer(p, new TalkPayloads.Activity(v.getUUID(), plan.stage == RETURNING ? "Coming back" : plan.status));
+            com.mcaaiexpansion.Platform.sendToPlayer(p, new TalkPayloads.Activity(v.getUUID(), plan.stage == RETURNING ? "Coming back" : plan.status));
         }
     }
 

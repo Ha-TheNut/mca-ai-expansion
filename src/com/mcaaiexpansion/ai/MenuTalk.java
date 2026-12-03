@@ -7,7 +7,6 @@ import com.mcaaiexpansion.net.TalkPayloads;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Tuple;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -142,7 +141,7 @@ public final class MenuTalk {
     }
 
     private static void send(ServerPlayer p, VillagerEntityMCA v, boolean thinking, List<String> lines, boolean enabled) {
-        PacketDistributor.sendToPlayer(p, new TalkPayloads.History(v.getUUID(), enabled, thinking, lines));
+        com.mcaaiexpansion.Platform.sendToPlayer(p, new TalkPayloads.History(v.getUUID(), enabled, thinking, lines));
     }
 
     private static String key(ServerPlayer p, VillagerEntityMCA v) {

@@ -34,7 +34,7 @@ public final class ApothCompat {
         }
         tried = true;
         try {
-            if (!net.neoforged.fml.ModList.get().isLoaded("apotheosis")) {
+            if (!com.mcaaiexpansion.Platform.isModLoaded("apotheosis")) {
                 return false;
             }
             Class<?> cat = Class.forName("dev.shadowsoffire.apotheosis.loot.LootCategory");

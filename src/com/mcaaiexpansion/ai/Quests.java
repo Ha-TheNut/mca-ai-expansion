@@ -18,7 +18,6 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -204,7 +203,7 @@ public final class Quests {
         if (q == null || q.done || !q.kind.equals("fetch")) {
             return;
         }
-        boolean fits = q.item.equals("food") ? stack.getFoodProperties(v) != null : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(q.item);
+        boolean fits = q.item.equals("food") ? stack.get(net.minecraft.core.component.DataComponents.FOOD) != null : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(q.item);
         if (!fits) {
             return;
         }
@@ -215,11 +214,10 @@ public final class Quests {
     }
 
     /** A player killed something: monsters for hunts, and monsters at a place to clear. */
-    public static void killed(LivingDeathEvent e) {
-        if (!enabled() || !(e.getSource().getEntity() instanceof ServerPlayer p) || !(e.getEntity() instanceof Enemy) || QUESTS.isEmpty()) {
+    public static void killed(net.minecraft.world.entity.LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
+        if (!enabled() || !(source.getEntity() instanceof ServerPlayer p) || !(dead instanceof Enemy) || QUESTS.isEmpty()) {
             return;
         }
-        Entity dead = e.getEntity();
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).toString();
         String me = p.getUUID().toString();
         for (Quest q : QUESTS.values()) {

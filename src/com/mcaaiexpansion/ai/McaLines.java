@@ -185,7 +185,10 @@ public final class McaLines {
         return POOLS.computeIfAbsent(lang, l -> {
             Map<String, List<String>> m = new HashMap<>();
             try {
-                Path assets = net.neoforged.fml.ModList.get().getModFileById("mca").getFile().findResource("assets");
+                Path assets = com.mcaaiexpansion.Platform.modPath("mca", "assets");
+                if (assets == null) {
+                    throw new java.io.IOException("MCA's assets not found");
+                }
                 try (var dirs = Files.list(assets)) {
                     for (Path dir : dirs.toList()) {
                         String ns = dir.getFileName().toString().replace("/", "");

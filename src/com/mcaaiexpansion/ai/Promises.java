@@ -31,7 +31,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -1140,7 +1139,7 @@ public final class Promises {
     public static void tracking(VillagerEntityMCA v, ServerPlayer player) {
         String label = Activities.get(v.getUUID());
         if (label != null && walking(v)) {
-            PacketDistributor.sendToPlayer(player, new com.mcaaiexpansion.net.TalkPayloads.Activity(v.getUUID(), label));
+            com.mcaaiexpansion.Platform.sendToPlayer(player, new com.mcaaiexpansion.net.TalkPayloads.Activity(v.getUUID(), label));
         }
     }
 

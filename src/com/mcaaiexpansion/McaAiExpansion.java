@@ -1,17 +1,10 @@
 package com.mcaaiexpansion;
 
 import com.mcaaiexpansion.ai.Rules;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@Mod(McaAiExpansion.MOD_ID)
+/** Shared by both loaders: constants, logging, and what happens on server and entity events. */
 public final class McaAiExpansion {
     public static final String MOD_ID = "mca_ai_expansion";
     public static final Logger LOG = LoggerFactory.getLogger("MCA AI Expansion");
@@ -24,105 +17,74 @@ public final class McaAiExpansion {
         }
     }
 
-    public McaAiExpansion(IEventBus modBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
-        modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) -> {
-            // the mod's own version: a client with a different build of the mod is turned away at login (NeoForge names the mod),
-            // so client and server always run the same villager code
-            var r = e.registrar(container.getModInfo().getVersion().toString());
-            r.playToClient(com.mcaaiexpansion.net.PreviewPayload.TYPE, com.mcaaiexpansion.net.PreviewPayload.CODEC,
-                    (payload, ctx) -> ctx.enqueueWork(() -> com.mcaaiexpansion.client.ClientPreview.accept(payload)));
-            r.playToClient(com.mcaaiexpansion.net.TalkPayloads.History.TYPE, com.mcaaiexpansion.net.TalkPayloads.History.CODEC,
-                    (payload, ctx) -> ctx.enqueueWork(() -> com.mcaaiexpansion.client.ClientTalk.accept(payload)));
-            r.playToClient(com.mcaaiexpansion.net.TalkPayloads.Activity.TYPE, com.mcaaiexpansion.net.TalkPayloads.Activity.CODEC,
-                    (payload, ctx) -> ctx.enqueueWork(() -> com.mcaaiexpansion.ai.Activities.set(payload.villager(), payload.text())));
-            r.playToServer(com.mcaaiexpansion.net.TalkPayloads.Open.TYPE, com.mcaaiexpansion.net.TalkPayloads.Open.CODEC,
-                    (payload, ctx) -> ctx.enqueueWork(() -> {
-                        if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                            com.mcaaiexpansion.ai.MenuTalk.open(sp, payload.villager());
-                        }
-                    }));
-            r.playToServer(com.mcaaiexpansion.net.TalkPayloads.Say.TYPE, com.mcaaiexpansion.net.TalkPayloads.Say.CODEC,
-                    (payload, ctx) -> ctx.enqueueWork(() -> {
-                        if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                            com.mcaaiexpansion.ai.MenuTalk.say(sp, payload.villager(), payload.text());
-                        }
-                    }));
-            r.playToServer(com.mcaaiexpansion.net.TalkPayloads.Close.TYPE, com.mcaaiexpansion.net.TalkPayloads.Close.CODEC,
-                    (payload, ctx) -> ctx.enqueueWork(() -> {
-                        if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                            com.mcaaiexpansion.ai.MenuTalk.close(sp);
-                        }
-                    }));
-        });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
-            com.mcaaiexpansion.ai.MenuTalk.forgetPlayer(e.getEntity().getUUID());
-            com.mcaaiexpansion.ai.Offers.forgetPlayer(e.getEntity().getUUID());
-        });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) -> com.mcaaiexpansion.ai.Offers.register(e.getDispatcher()));
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-            com.mcaaiexpansion.client.ClientSetup.init(container);
-        }
-        NeoForge.EVENT_BUS.addListener(McaAiExpansion::onServerStarted);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
-            com.mcaaiexpansion.ai.CraftJobs.flush(e.getServer()); // things still being made go into the makers' inventories
-            flushAll(e.getServer());
-        });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> {
-            resetAll();
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer()) {
-                // MCA runs some work (rumour locations, destiny spawn search) on a plain single-thread executor whose thread is not
-                // a daemon: once used, it keeps the JVM alive after a dedicated server has stopped and saved, so the process never
-                // exits (a restart script waits forever). Shut it down here; a dedicated server is going away anyway.
-                try {
-                    net.conczin.mca.MCA.executorService.shutdown();
-                } catch (Throwable ignored) {
-                    // an MCA without it
-                }
-            }
-        });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> {
-            if (e.getEntity() instanceof net.conczin.mca.entity.VillagerEntityMCA v && !v.level().isClientSide()) {
-                try {
-                    com.mcaaiexpansion.ai.Graves.died(v, e.getSource()); // how it died, kept; its family hears of it
-                } catch (Throwable t) {
-                    LOG.debug("Could not record a death", t);
-                }
-                forgetVillager(v.getUUID());
-            }
-            if (!e.getEntity().level().isClientSide()) {
-                try {
-                    com.mcaaiexpansion.ai.Rescues.killed(e);
-                    com.mcaaiexpansion.ai.Quests.killed(e);
-                } catch (Throwable t) {
-                    LOG.debug("Rescue check failed", t);
-                }
-            }
-        });
-        modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading e) -> com.mcaaiexpansion.ai.Brain.reset());
-        NeoForge.EVENT_BUS.addListener(McaAiExpansion::onDamage);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking e) -> {
-            if (e.getTarget() instanceof net.conczin.mca.entity.VillagerEntityMCA v && e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
-                com.mcaaiexpansion.ai.Plans.tracking(v, p);
-                com.mcaaiexpansion.ai.Promises.tracking(v, p);
-            }
-        });
-        NeoForge.EVENT_BUS.addListener(com.mcaaiexpansion.ai.Harvest::onBlockDrops);
-        NeoForge.EVENT_BUS.addListener(com.mcaaiexpansion.ai.Harvest::onLivingDrops);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+    // ---- called by the loader's entry point (NeoForge: neoforge/NeoForgeMod, Fabric: fabric/FabricMod) ----
+
+    public static void playerLoggedOut(net.minecraft.world.entity.player.Player p) {
+        com.mcaaiexpansion.ai.MenuTalk.forgetPlayer(p.getUUID());
+        com.mcaaiexpansion.ai.Offers.forgetPlayer(p.getUUID());
+    }
+
+    public static void serverStopping(net.minecraft.server.MinecraftServer server) {
+        com.mcaaiexpansion.ai.CraftJobs.flush(server); // things still being made go into the makers' inventories
+        flushAll(server);
+    }
+
+    public static void serverStopped(net.minecraft.server.MinecraftServer server) {
+        resetAll();
+        if (Platform.isDedicatedServer()) {
+            // MCA runs some work (rumour locations, destiny spawn search) on a plain single-thread executor whose thread is not
+            // a daemon: once used, it keeps the JVM alive after a dedicated server has stopped and saved, so the process never
+            // exits (a restart script waits forever). Shut it down here; a dedicated server is going away anyway.
             try {
-                com.mcaaiexpansion.build.Builds.tickPreviews(e.getServer());
-                com.mcaaiexpansion.build.Progress.tick(e.getServer());
-                com.mcaaiexpansion.ai.Rumours.tick(e.getServer());
-                com.mcaaiexpansion.ai.Defence.tick(e.getServer());
-                if (e.getServer().getTickCount() % 600 == 0) {
-                    flushAll(e.getServer());
-                }
-            } catch (Throwable t) {
-                warnOnce("preview:" + t, "Build preview failed", t);
+                net.conczin.mca.MCA.executorService.shutdown();
+            } catch (Throwable ignored) {
+                // an MCA without it
             }
-        });
+        }
+    }
+
+    public static void livingDied(net.minecraft.world.entity.LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
+        if (dead instanceof net.conczin.mca.entity.VillagerEntityMCA v && !v.level().isClientSide()) {
+            try {
+                com.mcaaiexpansion.ai.Graves.died(v, source); // how it died, kept; its family hears of it
+            } catch (Throwable t) {
+                LOG.debug("Could not record a death", t);
+            }
+            forgetVillager(v.getUUID());
+        }
+        if (!dead.level().isClientSide()) {
+            try {
+                com.mcaaiexpansion.ai.Rescues.killed(dead, source);
+                com.mcaaiexpansion.ai.Quests.killed(dead, source);
+            } catch (Throwable t) {
+                LOG.debug("Rescue check failed", t);
+            }
+        }
+    }
+
+    public static void startTracking(net.minecraft.world.entity.Entity target, net.minecraft.world.entity.player.Player player) {
+        if (target instanceof net.conczin.mca.entity.VillagerEntityMCA v && player instanceof net.minecraft.server.level.ServerPlayer p) {
+            com.mcaaiexpansion.ai.Plans.tracking(v, p);
+            com.mcaaiexpansion.ai.Promises.tracking(v, p);
+        }
+    }
+
+    public static void serverTickEnd(net.minecraft.server.MinecraftServer server) {
+        try {
+            com.mcaaiexpansion.build.Builds.tickPreviews(server);
+            com.mcaaiexpansion.build.Progress.tick(server);
+            com.mcaaiexpansion.ai.Rumours.tick(server);
+            com.mcaaiexpansion.ai.Defence.tick(server);
+            if (server.getTickCount() % 600 == 0) {
+                flushAll(server);
+            }
+        } catch (Throwable t) {
+            warnOnce("preview:" + t, "Build preview failed", t);
+        }
+    }
+
+    public static void configReloaded() {
+        com.mcaaiexpansion.ai.Brain.reset();
     }
 
     /** Write everything that changed (every 30 s and when the server stops). */
@@ -209,7 +171,7 @@ public final class McaAiExpansion {
         com.mcaaiexpansion.ai.Payments.reset();
     }
 
-    private static void forgetVillager(java.util.UUID id) {
+    public static void forgetVillager(java.util.UUID id) {
         com.mcaaiexpansion.ai.Bonds.forgetVillager(id);
         com.mcaaiexpansion.ai.Crushes.forgetVillager(id);
         com.mcaaiexpansion.ai.Contracts.forgetVillager(id);
@@ -253,29 +215,29 @@ public final class McaAiExpansion {
         com.mcaaiexpansion.ai.Payments.forgetVillager(id);
     }
 
-    private static void onServerStarted(ServerStartedEvent e) {
-        Rules.load(e.getServer());
-        com.mcaaiexpansion.ai.Gifts.load(e.getServer());
-        com.mcaaiexpansion.build.Builds.load(e.getServer());
-        com.mcaaiexpansion.ai.Patrols.load(e.getServer());
-        com.mcaaiexpansion.ai.Bonds.load(e.getServer());
-        com.mcaaiexpansion.ai.Crushes.load(e.getServer());
-        com.mcaaiexpansion.ai.Contracts.load(e.getServer());
-        com.mcaaiexpansion.ai.SavedAreas.load(e.getServer());
-        com.mcaaiexpansion.ai.Rumours.load(e.getServer());
-        com.mcaaiexpansion.ai.Deals.load(e.getServer());
-        com.mcaaiexpansion.ai.Jobs.load(e.getServer());
-        com.mcaaiexpansion.ai.Secrets.load(e.getServer());
-        com.mcaaiexpansion.ai.Plans.load(e.getServer());
-        com.mcaaiexpansion.ai.Promises.load(e.getServer());
-        com.mcaaiexpansion.ai.Dates.load(e.getServer());
-        com.mcaaiexpansion.ai.Loyalty.load(e.getServer());
-        com.mcaaiexpansion.ai.Quests.load(e.getServer());
-        com.mcaaiexpansion.ai.Quirks.load(e.getServer());
-        com.mcaaiexpansion.ai.Diary.load(e.getServer());
-        com.mcaaiexpansion.ai.Prompts.load(e.getServer());
-        com.mcaaiexpansion.ai.Leftovers.load(e.getServer());
-        forgetTheDead(e.getServer());
+    public static void serverStarted(net.minecraft.server.MinecraftServer server) {
+        Rules.load(server);
+        com.mcaaiexpansion.ai.Gifts.load(server);
+        com.mcaaiexpansion.build.Builds.load(server);
+        com.mcaaiexpansion.ai.Patrols.load(server);
+        com.mcaaiexpansion.ai.Bonds.load(server);
+        com.mcaaiexpansion.ai.Crushes.load(server);
+        com.mcaaiexpansion.ai.Contracts.load(server);
+        com.mcaaiexpansion.ai.SavedAreas.load(server);
+        com.mcaaiexpansion.ai.Rumours.load(server);
+        com.mcaaiexpansion.ai.Deals.load(server);
+        com.mcaaiexpansion.ai.Jobs.load(server);
+        com.mcaaiexpansion.ai.Secrets.load(server);
+        com.mcaaiexpansion.ai.Plans.load(server);
+        com.mcaaiexpansion.ai.Promises.load(server);
+        com.mcaaiexpansion.ai.Dates.load(server);
+        com.mcaaiexpansion.ai.Loyalty.load(server);
+        com.mcaaiexpansion.ai.Quests.load(server);
+        com.mcaaiexpansion.ai.Quirks.load(server);
+        com.mcaaiexpansion.ai.Diary.load(server);
+        com.mcaaiexpansion.ai.Prompts.load(server);
+        com.mcaaiexpansion.ai.Leftovers.load(server);
+        forgetTheDead(server);
     }
 
     /**
@@ -318,16 +280,17 @@ public final class McaAiExpansion {
         }
     }
 
-    private static void onDamage(LivingDamageEvent.Post e) {
-        if (e.getEntity().level().isClientSide()) {
+    /** After an entity took damage. */
+    public static void livingDamaged(net.minecraft.world.entity.LivingEntity hurt, net.minecraft.world.damagesource.DamageSource source) {
+        if (hurt.level().isClientSide()) {
             return;
         }
         try {
-            Rules.onHurt(e.getEntity(), e.getSource().getEntity());
-            if (e.getEntity() instanceof net.conczin.mca.entity.VillagerEntityMCA v) {
-                com.mcaaiexpansion.ai.Rest.onHurt(v, e.getSource().getEntity());
-                com.mcaaiexpansion.ai.Rescues.hurt(v, e.getSource().getEntity());
-                com.mcaaiexpansion.ai.Dates.onHurt(v, e.getSource().getEntity());
+            Rules.onHurt(hurt, source.getEntity());
+            if (hurt instanceof net.conczin.mca.entity.VillagerEntityMCA v) {
+                com.mcaaiexpansion.ai.Rest.onHurt(v, source.getEntity());
+                com.mcaaiexpansion.ai.Rescues.hurt(v, source.getEntity());
+                com.mcaaiexpansion.ai.Dates.onHurt(v, source.getEntity());
             }
         } catch (Throwable t) {
             LOG.debug("Standing order damage hook failed", t);

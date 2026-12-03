@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,12 +78,12 @@ public final class WorkArea {
 
     /** Show the outline of an area to the player for some ticks (replacing the same id). */
     static void show(ServerPlayer p, String id, BlockPos anchor, int radius, int ticks) {
-        PacketDistributor.sendToPlayer(p, new PreviewPayload(id, p.level().dimension().location().toString(), ticks,
+        com.mcaaiexpansion.Platform.sendToPlayer(p, new PreviewPayload(id, p.level().dimension().location().toString(), ticks,
                 min(anchor, radius).asLong(), max(anchor, radius).asLong(), new long[0], new int[0]));
     }
 
     static void hide(ServerPlayer p, String id) {
-        PacketDistributor.sendToPlayer(p, PreviewPayload.clear(id));
+        com.mcaaiexpansion.Platform.sendToPlayer(p, PreviewPayload.clear(id));
     }
 
     /** Move an area like a build preview: here = where the player points; the rest relative to how they face, or by compass. */

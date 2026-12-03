@@ -22,3 +22,7 @@ __pycache__/
 build.sh
 art/preview.png
 art/icon-96.png
+# Fabric build
+fabric/build/
+fabric/.gradle/
+fabric/run/

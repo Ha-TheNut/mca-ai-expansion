@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Monster;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,12 +48,12 @@ public final class Rescues {
     }
 
     /** Something died: a monster a player killed while it was after a villager? */
-    public static void killed(LivingDeathEvent e) {
-        if (!(e.getEntity() instanceof Monster mob) || !(mob.level() instanceof ServerLevel level)) {
+    public static void killed(net.minecraft.world.entity.LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
+        if (!(dead instanceof Monster mob) || !(mob.level() instanceof ServerLevel level)) {
             return;
         }
         Map<UUID, Long> hit = ATTACKS.remove(mob.getUUID());
-        if (!Config.get(Config.LIFE_RESCUES::get, true) || !(e.getSource().getEntity() instanceof ServerPlayer p)) {
+        if (!Config.get(Config.LIFE_RESCUES::get, true) || !(source.getEntity() instanceof ServerPlayer p)) {
             return;
         }
         long now = level.getGameTime();

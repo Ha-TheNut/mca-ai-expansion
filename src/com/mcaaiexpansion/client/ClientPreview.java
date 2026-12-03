@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,8 +51,9 @@ public final class ClientPreview {
         PREVIEWS.clear();
     }
 
-    public static void onRender(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || PREVIEWS.isEmpty()) {
+    /** Called by the loader after translucent blocks are drawn (NeoForge: RenderLevelStageEvent; Fabric: WorldRenderEvents). */
+    public static void render(PoseStack ps, Vec3 cam) {
+        if (PREVIEWS.isEmpty() || ps == null) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -62,8 +62,6 @@ public final class ClientPreview {
         }
         long now = mc.level.getGameTime();
         PREVIEWS.entrySet().removeIf(en -> now > en.getValue().until());
-        Vec3 cam = e.getCamera().getPosition();
-        PoseStack ps = e.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         BlockRenderDispatcher br = mc.getBlockRenderer();
         String here = mc.level.dimension().location().toString();
@@ -106,17 +104,48 @@ public final class ClientPreview {
     }
 
     /** Passes everything through with the alpha scaled down. */
-    private static final class Ghost extends net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper {
+    private static final class Ghost implements VertexConsumer {
+        private final VertexConsumer parent;
         private final float alpha;
 
         Ghost(VertexConsumer parent, float alpha) {
-            super(parent);
+            this.parent = parent;
             this.alpha = alpha;
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            parent.addVertex(x, y, z);
+            return this;
         }
 
         @Override
         public VertexConsumer setColor(int r, int g, int b, int a) {
             parent.setColor(r, g, b, (int) (a * alpha));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            parent.setUv(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            parent.setUv1(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            parent.setUv2(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            parent.setNormal(x, y, z);
             return this;
         }
     }

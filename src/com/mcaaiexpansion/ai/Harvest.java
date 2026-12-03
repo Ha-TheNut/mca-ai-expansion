@@ -5,8 +5,9 @@ import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.Collection;
 import java.util.Iterator;
@@ -17,44 +18,45 @@ import java.util.Iterator;
  * is dropped as before. Players' drops are never taken.
  */
 public final class Harvest {
-    public static void onBlockDrops(BlockDropsEvent e) {
-        if (e.getBreaker() instanceof VillagerEntityMCA v && Config.get(Config.WORK_KEEP_HARVEST::get, true)) {
-            collect(v, e.getDrops());
-        }
+    /** The villager that keeps what this block break drops, or null (NeoForge: BlockDropsEvent; Fabric: a mixin). */
+    public static VillagerEntityMCA blockKeeper(Entity breaker) {
+        return breaker instanceof VillagerEntityMCA v && Config.get(Config.WORK_KEEP_HARVEST::get, true) && v.isAlive() && !v.isBaby() ? v : null;
     }
 
-    public static void onLivingDrops(LivingDropsEvent e) {
-        if (e.getEntity() instanceof Player || !Config.get(Config.WORK_KEEP_LOOT::get, true)) {
-            return;
+    /** The villager that keeps the loot of this death, or null. */
+    public static VillagerEntityMCA lootKeeper(LivingEntity dead, DamageSource source) {
+        if (dead instanceof Player || !Config.get(Config.WORK_KEEP_LOOT::get, true)) {
+            return null;
         }
-        if (e.getSource().getEntity() instanceof VillagerEntityMCA v && v.isAlive()) {
-            collect(v, e.getDrops());
-        }
+        return source.getEntity() instanceof VillagerEntityMCA v && v.isAlive() && !v.isBaby() ? v : null;
     }
 
-    private static void collect(VillagerEntityMCA v, Collection<ItemEntity> drops) {
-        if (!v.isAlive() || v.isBaby()) {
-            return;
-        }
+    /** A dropped item entity list (NeoForge's events): what the villager keeps is taken out, the rest stays. */
+    public static void collect(VillagerEntityMCA v, Collection<ItemEntity> drops) {
         for (Iterator<ItemEntity> it = drops.iterator(); it.hasNext(); ) {
             ItemEntity drop = it.next();
-            int found = Personalities.choreFind(v, drop.getItem().getCount()); // greedy: finds less on unpaid chores
-            if (found <= 0) {
-                it.remove();
-                continue;
-            }
-            if (found < drop.getItem().getCount()) {
-                drop.setItem(drop.getItem().copyWithCount(found));
-            }
-            ItemStack before = drop.getItem().copy();
-            ItemStack left = v.getInventory().addItem(drop.getItem().copy());
-            Contracts.gathered(v, before, before.getCount() - left.getCount()); // paid work: the hirer's, not the villager's
+            ItemStack left = keep(v, drop.getItem());
             if (left.isEmpty()) {
                 it.remove();
             } else {
                 drop.setItem(left); // inventory full: the rest lies on the ground as before
             }
         }
+    }
+
+    /** One drop: into the villager's inventory; returns what is still to be dropped (empty if nothing). */
+    public static ItemStack keep(VillagerEntityMCA v, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return stack;
+        }
+        int found = Personalities.choreFind(v, stack.getCount()); // greedy: finds less on unpaid chores
+        if (found <= 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack s = found < stack.getCount() ? stack.copyWithCount(found) : stack.copy();
+        ItemStack left = v.getInventory().addItem(s.copy());
+        Contracts.gathered(v, s, s.getCount() - left.getCount()); // paid work: the hirer's, not the villager's
+        return left;
     }
 
     private Harvest() {

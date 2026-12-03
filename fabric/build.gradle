@@ -1,0 +1,58 @@
+// Fabric build of MCA AI Expansion: the shared code in ../src and ../res, plus the Fabric entry points in src/ and res/.
+// The version number comes from the NeoForge build's gradle.properties, so both jars always match.
+plugins {
+    id 'fabric-loom' version '1.17.21'
+}
+
+def parentProps = new Properties()
+file('../gradle.properties').withInputStream { parentProps.load(it) }
+version = parentProps.getProperty('mod_version')
+group = parentProps.getProperty('mod_group_id')
+base { archivesName = 'mca_ai_expansion-fabric' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    main {
+        java { srcDirs = ['../src', 'src'] }
+        resources { srcDirs = ['../res', 'res'] }
+    }
+}
+
+loom {
+    mixin {
+        // remap mixin targets (including MCA's methods with Minecraft types in them) when the jar is built
+        useLegacyMixinAp = false
+    }
+}
+
+repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // provided by the player's game, never bundled
+    modCompileOnly files('../libs/mca-fabric-7.7.36-beta.3+1.21.1.jar')
+    modCompileOnly files('../libs/ForgeConfigAPIPort-v21.1.6-1.21.1-Fabric.jar')
+    compileOnly 'com.electronwill.night-config:core:3.8.0'
+    compileOnly 'com.electronwill.night-config:toml:3.8.0'
+    // Create exists only for NeoForge on 1.21.1: compiled against (the schematic code is never run without it), not remapped
+    compileOnly files('../libs/create-1.21.1-6.0.10.jar')
+}
+
+processResources {
+    exclude 'META-INF/neoforge.mods.toml'
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}

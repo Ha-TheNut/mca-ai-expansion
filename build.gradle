@@ -15,7 +15,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 // Same layout as the javac build script: sources in src/, resources (mods.toml, mixins, lang) in res/.
 sourceSets {
     main {
-        java { srcDirs = ['src'] }
+        java { srcDirs = ['src', 'src-neoforge'] }
         resources { srcDirs = ['res'] }
     }
 }

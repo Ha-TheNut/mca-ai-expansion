@@ -209,10 +209,10 @@ public final class Crafting {
         Map<Item, Item> m = UNSTRIPPED;
         if (m == null) {
             m = new java.util.HashMap<>();
-            for (net.minecraft.world.level.block.Block b : BuiltInRegistries.BLOCK) {
-                net.minecraft.world.level.block.state.BlockState st = net.minecraft.world.item.AxeItem.getAxeStrippingState(b.defaultBlockState());
-                if (st != null && b.asItem() != net.minecraft.world.item.Items.AIR && st.getBlock().asItem() != net.minecraft.world.item.Items.AIR) {
-                    m.putIfAbsent(st.getBlock().asItem(), b.asItem());
+            for (var e : com.mcaaiexpansion.mixin.AxeItemAccessor.mcaai$strippables().entrySet()) {
+                net.minecraft.world.level.block.Block b = e.getKey(), stripped = e.getValue();
+                if (b.asItem() != net.minecraft.world.item.Items.AIR && stripped.asItem() != net.minecraft.world.item.Items.AIR) {
+                    m.putIfAbsent(stripped.asItem(), b.asItem());
                 }
             }
             UNSTRIPPED = m;
@@ -506,8 +506,8 @@ public final class Crafting {
                 ItemStack one = s.copyWithCount(1);
                 s.shrink(1);
                 used.merge(name(one.getItem()), 1, Integer::sum);
-                if (one.hasCraftingRemainingItem()) {
-                    add(sim, one.getCraftingRemainingItem(), extra); // the bucket back from milk, the bottle from honey
+                if (one.getItem().hasCraftingRemainingItem()) {
+                    add(sim, new ItemStack(one.getItem().getCraftingRemainingItem()), extra); // the bucket back from milk, the bottle from honey
                 }
                 return true;
             }
