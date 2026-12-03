@@ -42,14 +42,14 @@ When the chat AI is on, what players say to villagers, along with details about 
 
 ## Requirements
 
-- Minecraft 1.21.1 with NeoForge or Fabric. On Fabric you also need Fabric API and Forge Config API Port.
+- Minecraft 1.21.1 with NeoForge or Fabric. On Fabric you also need Fabric API (Forge Config API Port, which handles the settings, is built in).
 - MCA Reborn 7.7.x. MCA 7.8 (beta) is not supported yet: it changed the chat AI this mod builds on, and the game will tell you at startup.
 - Install on both the server and every client, at the same version.
 - Optional on NeoForge: Create 6 (schematics and clipboards) and Apotheosis (villager-made gear can come out as affix items). Neither exists for Fabric on 1.21.1, so the Fabric version has everything else.
 
 ## Configuration
 
-Hearts and rank limits, romance, work, building speed, chat colours and much more are in `config/mca_ai_expansion-common.toml`, and on NeoForge there's an in-game config screen in the Mods list. The AI's instructions are plain text files in `config/mca_ai_expansion/prompts/` that you can edit or translate (restart after editing), with a shorter "condensed" set to save tokens.
+Hearts and rank limits, romance, work, building speed, chat colours and much more are in `config/mca_ai_expansion-common.toml`. With Cloth Config installed, the in-game settings screen has a tab per section with the everyday settings on top and the rest folded under "Advanced". Open it from the Mods list (on Fabric, through Mod Menu). The AI's instructions are plain text files in `config/mca_ai_expansion/prompts/` that you can edit or translate (restart after editing), with a shorter "condensed" set to save tokens.
 
 ## Source and issues
 
