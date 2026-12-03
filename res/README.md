@@ -120,17 +120,19 @@ Sections: `mood`, `chat`, `memory`, `brain` (endpoint, model and key overrides, 
 
 ## Requirements
 
-- Minecraft 1.21.1, NeoForge 21.1.x
+- Minecraft 1.21.1 with NeoForge 21.1.x, or Fabric (with Fabric API and Forge Config API Port)
 - MCA Reborn 7.7.x (tested with 7.7.36). MCA 7.8 (beta) is not supported yet: it changed the chat AI this mod builds on, and the game will say so at startup.
 - MCA's chat AI set up (`/mca chatAI <model> <endpoint> <key>`) for the smart villagers
-- Optional: Create 6 (builders follow Create schematics; material lists on clipboards)
-- Optional: Apotheosis (villager-made gear can come out as affix items)
+- Optional (NeoForge only, as neither exists for Fabric on 1.21.1): Create 6 (builders follow Create schematics; material lists on clipboards) and Apotheosis (villager-made gear can come out as affix items)
 
 The mod must be installed on both the server and the clients, at the same version.
 
 ## Building
 
-Java 21. Put these jars in `libs/` (they are compiled against, never bundled): `mca-neoforge-7.7.36-beta.3+1.21.1.jar` (MCA Reborn) and `create-1.21.1-6.0.10.jar` (Create, for the optional schematic support). Then run `./gradlew build`; the jar is in `build/libs/`.
+Java 21. The shared code is in `src/` and `res/`; `src-neoforge/` and `fabric/` hold each loader's small entry point.
+
+- **NeoForge:** put `mca-neoforge-7.7.36-beta.3+1.21.1.jar` (MCA Reborn) and `create-1.21.1-6.0.10.jar` (Create, for the optional schematic support) in `libs/`, then run `./gradlew build`. The jar is in `build/libs/`.
+- **Fabric:** also put `mca-fabric-7.7.36-beta.3+1.21.1.jar` and `ForgeConfigAPIPort-v21.1.6-1.21.1-Fabric.jar` in `libs/`, then run `./gradlew build` inside `fabric/` (its own Gradle 9.9 wrapper). The jar is in `fabric/build/libs/`.
 
 ## License
 
