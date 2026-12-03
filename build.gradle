@@ -1,0 +1,67 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Same layout as the javac build script: sources in src/, resources (mods.toml, mixins, lang) in res/.
+sourceSets {
+    main {
+        java { srcDirs = ['src'] }
+        resources { srcDirs = ['res'] }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    // MCA Reborn (required at runtime, provided by the player's modpack) and Create (optional: schematics, clipboards).
+    // Compile-only from the local jars in libs/ so the build works offline and never bundles them.
+    compileOnly files('libs/mca-neoforge-7.7.36-beta.3+1.21.1.jar')
+    compileOnly files('libs/create-1.21.1-6.0.10.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+def modTitle = mod_name
+def modVendor = mod_authors
+def modVer = mod_version
+tasks.named('jar', Jar) {
+    manifest {
+        attributes(
+                'Specification-Title': mod_id,
+                'Specification-Vendor': modVendor,
+                'Specification-Version': '1',
+                'Implementation-Title': modTitle,
+                'Implementation-Version': modVer,
+                'Implementation-Vendor': modVendor)
+    }
+}

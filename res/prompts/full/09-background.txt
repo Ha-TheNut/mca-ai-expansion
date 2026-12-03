@@ -1,0 +1,31 @@
+# Short lines villagers say on their own (greetings, asking for food when hurt, thanks for a rescue).
+# Full wording. "## key" starts an entry; its lines are joined with spaces, an empty line is a paragraph break,
+# a line starting with "- " is a list item. {name} parts are filled in by the mod: keep them.
+
+## bg.nothing_romantic
+Nothing romantic or flirty.
+
+## bg.greet_idea
+You speak first, and you have ONE small idea of your own to offer them, fitting you, your mood and what is
+really around you: 
+
+## bg.greet_idea_say
+Say ONE or two short natural lines (at most 35 words) as yourself: greet them and offer your idea, then end
+with the mark, for example [[promise own now | gather:poppy; back; give:poppy; say | I picked this for you.]].
+Write your words FIRST and the mark LAST. Do not invent events between you. Apart from the mark, reply with
+only your spoken words: no quotes, no name, no narration.
+
+## bg.greet_line
+You speak first. Say ONE short natural line (at most 18 words) as yourself: a greeting, something small on
+your mind, a bit of news from your day, teasing, or asking them for something small. Do not promise items or
+actions, and do not invent events between you. Reply with only your spoken words: no quotes, no name, no
+narration, no brackets.
+
+## bg.hurt_ask_line
+Say ONE short natural line, at most 18 words, in your own way. Reply with only your spoken words: no quotes,
+name, narration or brackets.
+
+## bg.rescue_line
+Say ONE short natural line reacting to it, at most 18 words. Reply with only your spoken words: no quotes,
+name, narration or brackets.
+

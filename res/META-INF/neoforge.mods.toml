@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="GPL-3.0"
+
+[[mods]]
+modId="mca_ai_expansion"
+version="1.1.96"
+displayName="MCA AI Expansion"
+authors="Master_Nut"
+description='''Smart AI villagers for MCA Reborn. Talk to villagers in chat and they answer in character, then act on it: follow you, fight beside you, keep standing orders, do chores, guard and patrol, give and keep gifts, claim beds, and build houses or Create schematics from real materials with a ghost preview. Hearts, village rank, mood and personality decide what each villager is willing to do. Works with any OpenAI-compatible model, set up through MCA's chat AI.'''
+displayTest="MATCH_VERSION"
+displayURL=""
+logoFile="mca_ai_expansion_icon.png"
+credits="Built on MCA Reborn by Luke100000 and contributors."
+
+[[mixins]]
+config="mca_ai_expansion.mixins.json"
+
+[[dependencies.mca_ai_expansion]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mca_ai_expansion]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mca_ai_expansion]]
+modId="mca"
+type="required"
+versionRange="[7.7,7.8-alpha)" # 7.7.x only: MCA 7.8 changed the chat AI, memory and homes
+ordering="AFTER"
+side="BOTH"

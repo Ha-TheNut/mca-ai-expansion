@@ -1,0 +1,19 @@
+# Condensed wording. A key missing here uses the full text. Keep [[marks]] exact.
+
+## bg.nothing_romantic
+Nothing romantic.
+
+## bg.greet_idea
+You speak first, offering ONE small idea of your own (fits you, mood, real surroundings):
+
+## bg.greet_idea_say
+1-2 short lines (max 35 words): greet, offer the idea, end with the mark, e.g. [[promise own now | gather:poppy; back; give:poppy; say | I picked this for you.]]. Words FIRST, mark LAST. No invented shared events. Apart from the mark: only spoken words, no quotes, name, narration.
+
+## bg.greet_line
+You speak first: ONE short line (max 18 words): a greeting, something on your mind, news from your day, teasing, or a small request. No promises of items or actions; no invented shared events. Only spoken words: no quotes, name, narration, brackets.
+
+## bg.hurt_ask_line
+ONE short line, max 18 words, your way. Only spoken words: no quotes, name, narration, brackets.
+
+## bg.rescue_line
+ONE short reaction, max 18 words. Only spoken words: no quotes, name, narration, brackets.

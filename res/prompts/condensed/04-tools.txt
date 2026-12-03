@@ -1,0 +1,526 @@
+# Condensed tool descriptions, harsh pass. "## tool.NAME" = the tool, "## tool.NAME.ARG" = an argument. Missing = full text.
+
+## tool.look_around
+Surroundings: people, mobs (+targets), animals, items, buildings, time, weather.
+
+## tool.look_around.radius
+Blocks, ≤32
+
+## tool.give_quest
+Give a task (they ask if you need anything). fetch (what, count; 'food'=any), protect (minutes 2-20), hunt (what, count), clear (place).
+
+## tool.give_quest.kind
+fetch/protect/hunt/clear
+
+## tool.give_quest.what
+fetch item / hunt mob
+
+## tool.give_quest.minutes
+protect
+
+## tool.give_quest.place
+clear
+
+## tool.give_quest.task
+Short, your words
+
+## tool.end_quest
+Cancel your task for them.
+
+## tool.find_person
+Locate someone; only what you'd know. Say only that.
+
+## tool.find_person.name
+Name
+
+## tool.check_self
+Your health, gear, inventory, mood, job, activity.
+
+## tool.check_relationship
+Your hearts, family ties, their rank.
+
+## tool.check_relationship.player
+Default speaker
+
+## tool.follow
+Follow a player. purpose = stop yourself when done; none = until told.
+
+## tool.follow.player
+Default speaker
+
+## tool.follow.purpose
+If it ends, e.g. 'to my new bed'
+
+## tool.stay_here
+Wait here; stops following.
+
+## tool.move_freely
+Stop following/waiting. keep_orders=true keeps all jobs/orders ("stop following", "back to work"); false also drops this player's requests ("you're free").
+
+## tool.move_freely.keep_orders
+Keep jobs/orders
+
+## tool.go_home
+Go home.
+
+## tool.open_trade_menu
+Open trade menu.
+
+## tool.hand_over
+ONLY if the message was for another villager here: they answer, you're silent.
+
+## tool.hand_over.villager
+Who
+
+## tool.attack
+Attack now: name, mob type, "nearest hostile", "attacker of NAME". If willing.
+
+## tool.attack.target
+Target
+
+## tool.stop_fighting
+Stop fighting/fleeing.
+
+## tool.draw_weapon
+Draw (true) or holster (false) your weapon.
+
+## tool.draw_weapon.draw
+true draw, false holster
+
+## tool.add_rule
+Standing order, automatic. when: player_attacked, mob_targets_player, i_am_attacked, hostile_near_me, hostile_near_player, player_far, my_health_low, night_falls, day_breaks, every_seconds, after_seconds. do: attack, flee, follow, stay, move_freely, go_home, draw_weapon, put_away_weapon, say (text), think. Remove when they change their mind.
+
+## tool.remove_rule
+Remove order by id or "all".
+
+## tool.remove_rule.id
+Id or all
+
+## tool.list_rules
+Your orders.
+
+## tool.do_chore
+Unpaid chore (chop axe, harvest hoe, fish rod, hunt sword, mine pickaxe), ≤20 min, where they point; haul theirs. Close people, rarely.
+
+## tool.do_chore.chore
+chop/harvest/fish/hunt/mine
+
+## tool.do_chore.minutes
+≤20
+
+## tool.do_chore.radius
+Area, default 12
+
+## tool.do_chore.area
+Saved area name
+
+## tool.stop_chore
+Stop chore.
+
+## tool.march
+March (≤600 blocks), weapon drawn; hold, or stance attack to engage targets on sight. If willing.
+
+## tool.march.to
+here/there/player/village/place/villager/x y z
+
+## tool.march.stance
+hold/attack
+
+## tool.march.target
+hostile/player/villagers of VILLAGE
+
+## tool.march.radius
+≤24
+
+## tool.guard_here
+Guard a spot, fight nearby monsters. Default here; building → place.
+
+## tool.guard_here.at
+here or player
+
+## tool.guard_here.place
+Village building (tavern, town hall...)
+
+## tool.guard_here.radius
+≤24, default 10
+
+## tool.guard_here.minutes
+Default 30
+
+## tool.stop_guarding
+Leave post.
+
+## tool.give_item
+Give an item. in_exchange=true: your half of a barter.
+
+## tool.give_item.item
+Item
+
+## tool.give_item.count
+Default 1
+
+## tool.give_item.player
+Default speaker
+
+## tool.give_item.in_exchange
+Barter half
+
+## tool.pick_up
+Pick up a nearby ground item.
+
+## tool.pick_up.item
+Default nearest
+
+## tool.feel
+Feelings toward speaker changed: -5..+5.
+
+## tool.feel.amount
+-5..+5
+
+## tool.feel.reason
+Few words
+
+## tool.mca_action
+Village custom: hire (adventurers only), stay, procreate, procreate_engaged, adopt, divorceInitiate, divorcePapers, rock_paper_scissor. Paid jobs = offer_work.
+
+## tool.mca_action.action
+Custom
+
+## tool.end_conversation
+End the chat; jobs/orders continue.
+
+## tool.stand_up
+Stand up.
+
+## tool.mount
+Mount nearest free saddled animal, or their boat/camel. Ride, fight from the saddle.
+
+## tool.mount.which
+Name/kind; "with me" = their boat/camel
+
+## tool.mount.stay_mounted
+Stay on in fights
+
+## tool.mount.borrow
+true = take another player's animal (decided, trusted)
+
+## tool.dismount
+Dismount.
+
+## tool.list_designs
+Search known buildings by region/kind; no filter = overview.
+
+## tool.list_designs.filter
+e.g. plains barn
+
+## tool.plan_build
+Propose a design: preview where they point. After one design + spot.
+
+## tool.plan_build.design
+Exact name
+
+## tool.plan_build.sink
+Default 1
+
+## tool.build_schematic
+Propose their Create schematic: deployed spot, else where they point.
+
+## tool.join_build
+Join a build: id, else nearest, else their newest.
+
+## tool.join_build.id
+Optional
+
+## tool.build_status
+Build progress and needs; or nearby builds.
+
+## tool.adjust_build
+Move/turn build. here=true = where they point.
+
+## tool.adjust_build.here
+Where they point
+
+## tool.adjust_build.up
+Up
+
+## tool.adjust_build.forward
+Forward
+
+## tool.adjust_build.right
+Right
+
+## tool.adjust_build.turns
+Clockwise quarter turns
+
+## tool.confirm_build
+Start the proposed build (needs payment).
+
+## tool.resume_build
+Return to a build stalled for materials (any needed item is enough).
+
+## tool.show_build_outline
+Show outline again.
+
+## tool.show_build_outline.minutes
+Default 5
+
+## tool.show_materials
+Send full materials list.
+
+## tool.write_material_clipboard
+Write materials list on their clipboard.
+
+## tool.check_storage
+Village storage room contents, or how much of an item (enough for a build?).
+
+## tool.check_storage.item
+Item; empty = all
+
+## tool.set_material_chest
+Add a materials chest: looked-at or nearest. Several chests + storage room work together; builds near your village use its storage by themselves. village_storage=true: storage room. mode=only: just this one; mode=remove: drop it (village_storage=true mode=remove: unlink storage for good).
+
+## tool.set_material_chest.village_storage
+Use village storage
+
+## tool.set_material_chest.mode
+add (default) / only / remove
+
+## tool.leave_build
+Leave your build.
+
+## tool.cancel_build
+Cancel build (owner's wish only).
+
+## tool.set_build_clearing
+May break: nothing / natural (default) / everything (not containers).
+
+## tool.set_build_clearing.mode
+nothing/natural/everything
+
+## tool.dig_out_space
+Dig out ground/plants in the design's empty space (rooms, doorways, outside) or leave it (default off; owner asks). For builds in a hill; any time; never leaves a pit.
+
+## tool.dig_out_space.dig
+true = dig out (default), false = leave ground
+
+## tool.skip_natural_blocks
+Leave natural blocks out (dirt, grass, leaves, flowers, tall grass...) or build them again; any time.
+
+## tool.skip_natural_blocks.skip
+true = leave out (default), false = build them
+
+## tool.swap_build_block
+Build another block instead of one in the design (owner): from/to; family = their stairs, slabs, walls too (default); to=none undoes.
+
+## tool.swap_build_block.from
+block in the design
+
+## tool.swap_build_block.to
+block instead, or none
+
+## tool.swap_build_block.family
+stairs/slabs/walls too (default true)
+
+## tool.pause_build
+Pause/resume build.
+
+## tool.pause_build.paused
+true pause
+
+## tool.work_through_night
+Work tonight (dangerous) or not.
+
+## tool.work_through_night.agree
+true = work nights
+
+## tool.patrol_route
+Guards: your patrol posts.
+
+## tool.add_patrol_post
+Guards: add post at their spot, short name.
+
+## tool.add_patrol_post.name
+Name
+
+## tool.add_patrol_post.at
+me or player
+
+## tool.edit_patrol_post
+Guards: rename/move a post.
+
+## tool.edit_patrol_post.name
+Post
+
+## tool.edit_patrol_post.new_name
+Optional
+
+## tool.edit_patrol_post.move_to
+me or player, optional
+
+## tool.remove_patrol_post
+Guards: drop post, or "all".
+
+## tool.remove_patrol_post.name
+Name or all
+
+## tool.remember_legend
+Save your new legend for a known place.
+
+## tool.remember_legend.place
+Number or name
+
+## tool.remember_legend.legend
+Few sentences
+
+## tool.secret_romance
+Secret relationship (adults, never explicit, never just for flirting). action: start (both agree), say_it, end, make_official, leave_spouse, child (both want).
+
+## tool.secret_romance.action
+start/say_it/end/make_official/leave_spouse/child
+
+## tool.repair
+Repair the worn item of your trade they hold, at your workstation. After payment or as a favour.
+
+## tool.craft
+Craft your trade's goods from your inventory, real recipes. Missing items reported. Later: promise craft: step.
+
+## tool.craft.item
+Item
+
+## tool.craft.count
+Default 1
+
+## tool.eat
+Eat your food now. theirs=true: their food you hold (ask first).
+
+## tool.eat.food
+Optional
+
+## tool.eat.theirs
+Their food
+
+## tool.change_job
+Change job if willing: trade (needs free workstation), guard, archer, none, find_own. Lost experience → ask first. Asked to take a trade: call it, don't answer from memory (your Job line is current).
+
+## tool.change_job.job
+Job/none/find_own
+
+## tool.change_job.confirm
+They accepted losing experience
+
+## tool.claim_bed
+Claim looked-at bed as home. Someone else's: refuse unless high rank insists (replace).
+
+## tool.claim_bed.replace
+They insist
+
+## tool.ask_payment
+Guards: price for more time, one-click pay. ~1 emerald/10 min.
+
+## tool.ask_payment.item
+e.g. emerald
+
+## tool.ask_payment.count
+Count
+
+## tool.ask_payment.minutes
+Minutes
+
+## tool.offer_trade
+Barter offer, one-click swap.
+
+## tool.offer_trade.give_item
+You give
+
+## tool.offer_trade.give_count
+Count
+
+## tool.offer_trade.price_item
+You want
+
+## tool.offer_trade.price_count
+Count
+
+## tool.start_work
+Start agreed work (paid or favour).
+
+## tool.adjust_work_area
+Move/resize work area. here=true = where they point.
+
+## tool.adjust_work_area.here
+Where they point
+
+## tool.adjust_work_area.size
+Radius 4-24
+
+## tool.set_work_chest
+Add a work goods chest: looked-at or nearest. Filled in order. village_storage=true: storage room. mode=only: just this one; mode=remove: drop it.
+
+## tool.set_work_chest.village_storage
+Use village storage
+
+## tool.set_work_chest.mode
+add (default) / only / remove
+
+## tool.show_work_area
+Show work area.
+
+## tool.offer_work
+Paid work (chop/harvest/fish/hunt/mine) where they point; one-click accept; haul theirs. ~1 emerald/20 min.
+
+## tool.offer_work.chore
+chop/harvest/fish/hunt/mine
+
+## tool.offer_work.minutes
+Minutes
+
+## tool.offer_work.price_item
+e.g. emerald
+
+## tool.offer_work.price_count
+Count
+
+## tool.offer_work.radius
+Default 12
+
+## tool.offer_work.area
+Saved area name
+
+## tool.save_work_area
+Save work area + chest under their name for it.
+
+## tool.save_work_area.name
+Name
+
+## tool.list_work_areas
+Their saved areas.
+
+## tool.forget_work_area
+Forget a saved area (on request).
+
+## tool.forget_work_area.name
+Name
+
+## tool.accept_payment
+Guards: take what they just gave as pay for time (~1 emerald = 8-10 min).
+
+## tool.accept_payment.minutes
+Minutes
+
+## tool.wear_armor
+Wear or remove armour.
+
+## tool.wear_armor.wear
+true wear
+
+## tool.group_act
+Listed villagers act now.
+
+## tool.group_act.villagers
+Only those who agreed
+
+## tool.group_rule
+Same standing order for listed villagers (see add_rule).
+
+## tool.group_look_around
+Group's surroundings.

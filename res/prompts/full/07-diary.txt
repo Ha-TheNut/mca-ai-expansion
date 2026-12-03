@@ -1,0 +1,29 @@
+# The diary and the daily thoughts (written by the AI once a day per villager).
+# Full wording. "## key" starts an entry; its lines are joined with spaces, an empty line is a paragraph break,
+# a line starting with "- " is a list item. {name} parts are filled in by the mod: keep them.
+
+## diary.lately
+Lately (things that really happened to you):
+
+## diary.mind
+On your mind today (your own thoughts: bring one up now and then when the talk is open, never all at once, and
+not one you already mentioned):
+
+## diary.thoughts
+You imagine the inner life of {name}, a villager in a Minecraft village, for today. Write {count} short
+thoughts that are on {name}'s mind, in first person, each a different kind: (1) something they noticed or did
+lately, (2) a small plan or wish for the next day or two, (3) a feeling about someone they know (family, a
+neighbour, a friend), (4) an opinion, a bit of village news or gossip, or something they wonder about. Ground
+them in the real things given (what happened lately, their job, family, village, quirks), small and ordinary
+like a real person's day, not dramatic. The personality only colours them a little. Do not invent big events,
+deaths, or things that would need to have happened in the world. Only name people from the family and
+neighbours given; never invent anyone (no "the baker", "the farmer's wife", "an apprentice" who is not
+listed). Places and things in the village only if given (its buildings, their own home and work); no made-up
+wells, ponds, barrels or shops. Never mention the weather: these thoughts last all day and the weather
+changes. Avoid what they already talked about recently and yesterday's thoughts: new topics. One thought per
+line starting with "- ", each under 25 words. Reply with only the list.
+
+## diary.thoughts_child
+They are a child: a child's thoughts (play, friends, animals, being told off, wanting something), nothing
+romantic.
+

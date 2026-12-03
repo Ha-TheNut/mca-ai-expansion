@@ -1,0 +1,49 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.mcaaiexpansion.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractVillagerOffersAccessor",
+    "AttentionMixin",
+    "SeatCooldownMixin",
+    "BehaviourTickMixin",
+    "BrainMixin",
+    "OpenAIChatAIAccessor",
+    "ChatMemoryMixin",
+    "ChatMemoryPromptMixin",
+    "ChatProximityMixin",
+    "ChatRoutingMixin",
+    "ChatTradesMixin",
+    "PatrolRouteMixin",
+    "HolsterMixin",
+    "GiftMemoryMixin",
+    "InstantReplyMixin",
+    "MoodMixin",
+    "VillageMarriageMixin",
+    "ChoreAreaMixin",
+    "ChoreAreaChopMixin",
+    "ChoreAreaFishMixin",
+    "ChoreAreaHarvestMixin",
+    "TreeStartMixin",
+    "ChoreYieldMixin",
+    "HuntYieldMixin",
+    "DefenceChoreMixin",
+    "JobHoldMixin",
+    "JobWorkplaceMixin",
+    "GuardDraftMixin",
+    "ActivityNameMixin",
+    "VillagerFoodInvoker",
+    "VillagerLinesMixin",
+    "InteractionHeartsMixin",
+    "IdleLaughMixin",
+    "ScaffoldClimbMixin"
+  ],
+  "client": [
+    "VillagerChatColourMixin",
+    "InteractScreenTalkMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -1,0 +1,4 @@
+# Condensed wording. A key missing here uses the full text. Keep {name} parts exact.
+
+## memories.rewrite
+Keep the lasting memories of {about} about {player}{relation}; {name} feels {feeling} about them. Keep only what matters for weeks: milestones, family events, shared adventures and moments, promises made/kept, meaningful gifts, what {player} told about themselves, feelings for each other, running jokes. Drop finished errands, small talk, anything no longer true (the facts given win). Honest, balanced: good and hard memories, not all coloured by personality. First person as {name}, one memory per line, "- " first, max 10 lines, {chars} characters total. Only the list.

@@ -1,0 +1,13 @@
+# Condensed wording. A key missing here uses the full text. Keep {name} parts exact.
+
+## diary.lately
+Lately (real events):
+
+## diary.mind
+Today's thoughts (bring one up now and then when the talk is open; never all at once; not one already said):
+
+## diary.thoughts
+Write {count} short first-person thoughts on {name}'s mind today (a villager), each a different kind: (1) something noticed/done lately, (2) a small plan or wish for the next day or two, (3) a feeling about someone they know, (4) an opinion, news, gossip or a wonder. Grounded in the facts given (recent events, job, family, village, quirks); small, ordinary, not dramatic; personality only colours them. No invented big events or deaths. People: only the family and neighbours listed, never invented ones. Places/things: only those given; no made-up wells, ponds, barrels, shops. No weather. Avoid recent topics and yesterday's thoughts. One per line, "- " first, under 25 words. Only the list.
+
+## diary.thoughts_child
+Child: child's thoughts (play, friends, animals, being told off, wants), nothing romantic.

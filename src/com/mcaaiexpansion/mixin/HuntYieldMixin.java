@@ -1,0 +1,21 @@
+package com.mcaaiexpansion.mixin;
+
+import com.mcaaiexpansion.ai.Contracts;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.brain.tasks.chore.HuntingTask;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+/** What a hired hunter picks up is the hirer's. */
+@Mixin(value = HuntingTask.class, remap = false)
+public abstract class HuntYieldMixin {
+    @Redirect(method = "lambda$tick$5", require = 0, remap = false,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/SimpleContainer;addItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;"))
+    private static ItemStack mcaai$yield(SimpleContainer inventory, ItemStack stack, VillagerEntityMCA villager, ItemEntity entity) {
+        return Contracts.addYield(villager, inventory, stack);
+    }
+}

@@ -1,0 +1,13 @@
+# Rewriting a villager's lasting memories of a player.
+# Full wording. "## key" starts an entry; its lines are joined with spaces, an empty line is a paragraph break,
+# a line starting with "- " is a list item. {name} parts are filled in by the mod: keep them.
+
+## memories.rewrite
+You keep the lasting memories of {about} about {player}{relation}, whom {name} feels {feeling} about. Keep
+only what is significant and worth remembering for weeks: milestones and family events, adventures and moments
+shared, promises made or kept, gifts that meant something, what {player} told about themselves, how you feel
+about each other, running jokes. Drop errands and tasks that are finished, small talk, and anything no longer
+true (the facts given override old memories). Keep an honest, balanced tone: good memories as well as hard
+ones, not every line coloured by the personality. Write in first person as {name}, one short memory per line
+starting with "- ", at most 10 lines and {chars} characters in all. Reply with only the list.
+

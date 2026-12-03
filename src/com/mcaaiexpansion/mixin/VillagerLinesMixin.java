@@ -1,0 +1,51 @@
+package com.mcaaiexpansion.mixin;
+
+import net.conczin.mca.network.HandleablePayload;
+import net.conczin.mca.network.Network;
+import net.conczin.mca.network.s2c.VillagerMessage;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// Every villager line MCA puts in a player's chat leaves through here. MCA's own keyed lines are turned into words on
+// the server (in the player's language) so chat and the talk menu show the same line, then copied into the villager's
+// conversation for the talk menu and the AI.
+@Mixin(value = Network.class, remap = false)
+public abstract class VillagerLinesMixin {
+    @Unique
+    private static final ThreadLocal<Boolean> MCAAI_RESENDING = new ThreadLocal<>();
+
+    @Inject(method = "sendToPlayer", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void mcaai$mirror(HandleablePayload payload, ServerPlayer player, CallbackInfo ci) {
+        if (!(payload instanceof VillagerMessage m) || player == null) {
+            return;
+        }
+        try {
+            if (!Boolean.TRUE.equals(MCAAI_RESENDING.get()) && com.mcaaiexpansion.ai.McaLines.tooSoon(m.message(), player, m.uuid())) {
+                ci.cancel(); // the same kind of line from this villager a moment ago: left out
+                return;
+            }
+            if (!Boolean.TRUE.equals(MCAAI_RESENDING.get())
+                    && com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.CHAT_MIRROR::get, true)) {
+                String words = com.mcaaiexpansion.ai.McaLines.resolve(m.message(), player, m.uuid());
+                if (words != null) {
+                    ci.cancel();
+                    MCAAI_RESENDING.set(true);
+                    try {
+                        Network.sendToPlayer(new VillagerMessage(m.prefix(), Component.literal(words).withStyle(m.message().getStyle()), m.uuid()), player);
+                    } finally {
+                        MCAAI_RESENDING.remove();
+                    }
+                    return; // the resent line is mirrored on its way out
+                }
+            }
+            com.mcaaiexpansion.ai.Mirror.sent(player, m.uuid(), m.message());
+        } catch (Throwable ignored) {
+            // never stop the line itself
+        }
+    }
+}

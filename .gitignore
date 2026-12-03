@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+run/
+# javac build script output
+classes/
+sources.txt
+*.args
+mca_ai_expansion-*.jar
+gradle-first-build.log
+# IDEs
+.idea/
+*.iml
+.vscode/
+# local only: other mods' jars (not ours to publish), backups, builds, logs
+libs/
+backups/
+old-jars/
+release/
+__pycache__/
+*.log
+build.sh
+art/preview.png
+art/icon-96.png
