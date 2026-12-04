@@ -42,6 +42,11 @@ public abstract class VillagerLinesMixin {
         if (!(payload instanceof VillagerMessage m) || player == null) {
             return;
         }
+        if (com.mcaaiexpansion.ai.Gifts.reacting(McaNet.villager(m)) && McaNet.message(m).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().contains("gift.")) {
+            ci.cancel(); // MCA's scripted thanks for a gift: the villager says it in its own words instead (Gifts.react)
+            return;
+        }
         try {
             if (!Boolean.TRUE.equals(MCAAI_RESENDING.get()) && com.mcaaiexpansion.ai.McaLines.tooSoon(McaNet.message(m), player, McaNet.villager(m))) {
                 ci.cancel(); // the same kind of line from this villager a moment ago: left out

@@ -38,6 +38,34 @@ public final class Gifts {
     private static final Map<UUID, List<Gift>> GIFTS = new ConcurrentHashMap<>();
     private static Path file;
 
+    /** The villager MCA is handing a gift to right now (server thread): MCA's scripted thanks are dropped for the AI's own. */
+    public static final ThreadLocal<UUID> REACTING = new ThreadLocal<>();
+
+    public static boolean reacting(UUID villager) {
+        return villager != null && villager.equals(REACTING.get());
+    }
+
+    /** The villager reacts to what it was handed, in its own words (instead of MCA's scripted thanks). */
+    public static void react(VillagerEntityMCA v, net.minecraft.server.level.ServerPlayer p, ItemStack gift, int got, String kind, int value) {
+        if (!Brain.ready()) {
+            return;
+        }
+        String who = p.getScoreboardName(), what = (got > 1 ? got + " " : "") + gift.getHoverName().getString();
+        String note = AddonItems.note(gift);
+        String item = what + (note.isEmpty() ? "" : " (" + note + ")");
+        String event = switch (kind) {
+            case "refused" -> who + " just tried to give you " + item + ", but you did not take it. Say so briefly in your own words, true to how you feel about them.";
+            case "deal" -> who + " just handed you " + item + " for the matter you have with them (not a gift). Acknowledge it briefly in your own words.";
+            default -> {
+                String liking = value >= 10 ? "love" : value >= 4 ? "really like" : value > 0 ? "like" : value == 0 ? "do not care much for" : "dislike";
+                yield who + " just gave you " + item + " as a gift. You " + liking + " it. React now in your own words, briefly, in character and true to how "
+                        + "you feel about " + who + " right now: a gift does not wipe out anger or distrust (you may stay cold, grudging or suspicious); "
+                        + "if you like them, show it.";
+            }
+        };
+        Brain.event(p, v, event);
+    }
+
     public static void record(VillagerEntityMCA v, ItemStack stack, int count, UUID from, String fromName, int value) {
         Gift g = new Gift();
         g.item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();

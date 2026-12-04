@@ -47,10 +47,39 @@ public abstract class GiftMemoryMixin {
         try {
             VillagerEntityMCA v = mcaai$villager();
             if (v != null && com.mcaaiexpansion.ai.Sickness.gift(v, player)) {
+                MCAAI_GIVING.remove(); // the cure: its own words, not a gift reaction
+                com.mcaaiexpansion.ai.Gifts.REACTING.remove();
                 ci.cancel();
             }
         } catch (Throwable t) {
             com.mcaaiexpansion.McaAiExpansion.warnOnce("cure:" + t.getClass().getName(), "Could not check a gift for a cure", t);
+        }
+    }
+
+    /** The item being given, and whether acceptGift dealt with it (else MCA turned it down outright). */
+    @org.spongepowered.asm.mixin.Unique
+    private static final ThreadLocal<Object[]> MCAAI_GIVING = new ThreadLocal<>();
+
+    @Inject(method = "giveGift", at = @At("HEAD"), remap = false)
+    private void mcaai$giving(ServerPlayer player, Memories memories, CallbackInfo ci) {
+        VillagerEntityMCA v = mcaai$villager();
+        if (v != null && com.mcaaiexpansion.ai.Brain.ready() && !player.getMainHandItem().isEmpty()) {
+            MCAAI_GIVING.set(new Object[]{player.getMainHandItem().copy(), false});
+            com.mcaaiexpansion.ai.Gifts.REACTING.set(v.getUUID()); // MCA's scripted lines about the gift are dropped
+        }
+    }
+
+    @Inject(method = "giveGift", at = @At("RETURN"), remap = false)
+    private void mcaai$given(ServerPlayer player, Memories memories, CallbackInfo ci) {
+        Object[] giving = MCAAI_GIVING.get();
+        MCAAI_GIVING.remove();
+        com.mcaaiexpansion.ai.Gifts.REACTING.remove();
+        VillagerEntityMCA v = mcaai$villager();
+        ItemStack was = giving == null ? ItemStack.EMPTY : (ItemStack) giving[0];
+        ItemStack now = player.getMainHandItem();
+        boolean kept = ItemStack.isSameItemSameComponents(was, now) && now.getCount() >= was.getCount(); // nothing was taken
+        if (giving != null && v != null && !(boolean) giving[1] && kept) {
+            com.mcaaiexpansion.ai.Gifts.react(v, player, (ItemStack) giving[0], 1, "refused", 0); // MCA turned it down outright
         }
     }
 
@@ -59,6 +88,10 @@ public abstract class GiftMemoryMixin {
         VillagerEntityMCA v = mcaai$villager();
         if (v != null) {
             MCAAI_BEFORE.set(new Object[]{stack.copy(), count(v.getInventory(), stack), v, memories.getHearts()});
+            Object[] giving = MCAAI_GIVING.get();
+            if (giving != null) {
+                giving[1] = true; // dealt with here (taken, or turned down for lack of room)
+            }
         }
     }
 
@@ -73,6 +106,7 @@ public abstract class GiftMemoryMixin {
         VillagerEntityMCA v = (VillagerEntityMCA) before[2];
         int got = count(v.getInventory(), gift) - (int) before[1];
         if (got <= 0) {
+            com.mcaaiexpansion.ai.Gifts.react(v, player, gift, 1, "refused", 0);
             return; // refused
         }
         try {
@@ -114,6 +148,7 @@ public abstract class GiftMemoryMixin {
                     com.mcaaiexpansion.ai.Payments.received(v, player.getUUID(), gift, got);
                 }
                 ChatMemoryStore.save(v.getServer());
+                com.mcaaiexpansion.ai.Gifts.react(v, player, gift, got, "deal", 0);
                 return;
             }
             int bonus = com.mcaaiexpansion.ai.Personalities.giftBonus(v, gift, value) // relaxed: food pleases them more
@@ -146,6 +181,7 @@ public abstract class GiftMemoryMixin {
             com.mcaaiexpansion.ai.Combat.showBetterWeapon(v);
             com.mcaaiexpansion.ai.Payments.received(v, player.getUUID(), gift, got);
             ChatMemoryStore.save(v.getServer());
+            com.mcaaiexpansion.ai.Gifts.react(v, player, gift, got, "gift", value);
         } catch (Throwable ignored) {
             // never break gifting
         }

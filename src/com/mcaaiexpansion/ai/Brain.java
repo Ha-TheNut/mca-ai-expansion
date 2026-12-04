@@ -108,6 +108,9 @@ public final class Brain {
             r.ifPresent(text -> about.server.execute(() -> {
                 if (villager.isAlive()) {
                     com.mcaaiexpansion.ai.Speech.say(villager, Component.literal(text));
+                    if (MenuTalk.talking(about, villager)) {
+                        MenuTalk.refresh(about, villager); // in the talk menu (or Townstead's dialogue) too, not only in chat
+                    }
                 }
             }));
         });
