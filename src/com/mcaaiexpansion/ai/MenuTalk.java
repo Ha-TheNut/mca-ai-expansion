@@ -85,6 +85,13 @@ public final class MenuTalk {
     public static void say(ServerPlayer p, UUID id, String raw) {
         VillagerEntityMCA v = villager(p, id);
         String text = raw == null ? "" : raw.replaceAll("[\\p{Cntrl}]", " ").trim();
+        if (v == null && enabled() && p.serverLevel().getEntity(id) instanceof VillagerEntityMCA far && far.isAlive()) {
+            // too far away to hear: say so (the talk is not left waiting for an answer that never comes)
+            List<String> lines = history(p, far);
+            lines.add("e|" + far.getName().getString() + " is too far away to hear you.");
+            send(p, far, false, lines, true);
+            return;
+        }
         if (v == null || text.isEmpty() || !enabled()) {
             return;
         }
