@@ -138,6 +138,10 @@ public final class AddonInfo {
         if (!t.isEmpty()) {
             sb.append(t).append('\n');
         }
+        String q = quests(v, p);
+        if (!q.isEmpty()) {
+            sb.append(q).append('\n');
+        }
         return sb.toString();
     }
 
@@ -297,6 +301,107 @@ public final class AddonInfo {
             return;
         }
         call(m(QU + "api.McaQuestsApi", "notifyVillagerConversation", net.minecraft.server.level.ServerPlayer.class, net.minecraft.world.entity.Entity.class), null, p, v);
+    }
+
+    /** The player's quests from MCA Quests: the ones this villager gave (with progress), and what else they are busy with. */
+    static String quests(VillagerEntityMCA v, net.minecraft.server.level.ServerPlayer p) {
+        if (!questsLoaded() || p == null) {
+            return "";
+        }
+        try {
+            Object data = call(m(QU + "state.QuestCapabilities", "get", net.minecraft.world.entity.player.Player.class), null, p);
+            if (data instanceof java.util.Optional<?> opt) {
+                data = opt.orElse(null);
+            }
+            Object active = get(data, "active");
+            if (!(active instanceof List<?> list) || list.isEmpty()) {
+                return "";
+            }
+            net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) v.level();
+            List<String> mine = new ArrayList<>(), others = new ArrayList<>();
+            for (Object aq : list) {
+                Object giver = get(aq, "villagerUuid");
+                String title = questTitle(aq, p);
+                if (v.getUUID().equals(giver)) {
+                    String steps = questSteps(aq, p, level);
+                    mine.add("\"" + title + "\"" + (steps.isEmpty() ? "" : " (" + steps + ")"));
+                } else if (others.size() < 3) {
+                    others.add("\"" + title + "\" for " + words(get(aq, "villagerName"), p));
+                }
+            }
+            List<String> out = new ArrayList<>();
+            if (!mine.isEmpty()) {
+                out.add(p.getScoreboardName() + " took on your task" + (mine.size() > 1 ? "s " : " ") + String.join("; ", mine)
+                        + ": you gave it to them, so you know it and care how it goes");
+            }
+            if (!others.isEmpty()) {
+                out.add(p.getScoreboardName() + " is also busy with tasks for others: " + String.join("; ", others));
+            }
+            return out.isEmpty() ? "" : "Quests: " + String.join(". ", out) + ".";
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** MCA Quests' definition of an active quest (resolved for it), or null. */
+    private static Object questDef(Object aq) {
+        Object def = call(m(QU + "data.QuestRegistry", "get", net.minecraft.resources.ResourceLocation.class), null, get(aq, "questId"));
+        if (def instanceof java.util.Optional<?> o) {
+            def = o.orElse(null);
+        }
+        if (def == null) {
+            return null;
+        }
+        Object resolved = call(m(aq.getClass().getName(), "resolve", def.getClass()), aq, def);
+        return resolved != null ? resolved : def;
+    }
+
+    private static String questTitle(Object aq, net.minecraft.server.level.ServerPlayer p) {
+        Object def = questDef(aq);
+        if (def != null) {
+            Object resolver = call(m(aq.getClass().getName(), "textResolver", net.minecraft.server.level.ServerPlayer.class), aq, p);
+            for (Method mm : def.getClass().getMethods()) {
+                if (mm.getName().equals("title") && mm.getParameterCount() == 1 && resolver != null) {
+                    String w = words(call(mm, def, resolver), p);
+                    if (!w.isEmpty()) {
+                        return w;
+                    }
+                }
+            }
+        }
+        String s = String.valueOf(get(aq, "questId"));
+        return s.substring(s.lastIndexOf('/') + 1).replace('_', ' ');
+    }
+
+    private static String questSteps(Object aq, net.minecraft.server.level.ServerPlayer p, net.minecraft.server.level.ServerLevel level) {
+        Object objs = get(questDef(aq), "objectives");
+        if (!(objs instanceof List<?> list)) {
+            return "";
+        }
+        List<String> steps = new ArrayList<>();
+        for (int i = 0; i < list.size() && i < 4; i++) {
+            Object obj = list.get(i);
+            Object prog = call(m(aq.getClass().getName(), "progress", int.class), aq, i);
+            String what = "";
+            int cur = -1, req = -1;
+            for (Method mm : obj.getClass().getMethods()) {
+                try {
+                    if (mm.getName().equals("describe") && mm.getParameterCount() == 4 && prog != null) {
+                        what = words(mm.invoke(obj, p, aq, prog, level), p);
+                    } else if (mm.getName().equals("current") && mm.getParameterCount() == 2 && prog != null) {
+                        cur = (int) mm.invoke(obj, p, prog);
+                    } else if (mm.getName().equals("required") && mm.getParameterCount() == 0) {
+                        req = (int) mm.invoke(obj);
+                    }
+                } catch (Throwable ignored) {
+                    // that step: left out
+                }
+            }
+            if (!what.isEmpty()) {
+                steps.add(what + (cur >= 0 && req > 0 ? " " + Math.min(cur, req) + "/" + req : ""));
+            }
+        }
+        return String.join(", ", steps);
     }
 
     /** Opens MCA Quests' quest menu for this villager on the player's screen. Server thread. */
