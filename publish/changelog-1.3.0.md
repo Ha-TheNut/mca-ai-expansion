@@ -24,10 +24,20 @@ Now on Minecraft 1.20.1 (Forge and Fabric) as well as 1.21.1 (NeoForge and Fabri
 - **Items:** villagers know what other addons' items mean: Capitals' decrees, pardons, seals and chronicles, Romantic Expansion's rings, bouquets, gift boxes and love letters (they can read a letter you give them), and instruments. They notice when you are holding one.
 
 **Townstead's dialogue screen**
-- When Townstead's RPG dialogue is on, Talk opens Townstead's screen, with its large frame, its camera on the villager and its voice, and a text box underneath for talking freely with the villager. The villager's replies type out in Townstead's frame, one after another.
+- When Townstead's RPG dialogue is on, Talk opens Townstead's screen, with its large frame, its camera on the villager and its voice, and a text box underneath for talking freely with the villager.
+- Your line shows in the frame while the villager thinks, then their reply types out. Lines that don't fit turn their pages: yours by themselves, theirs with a click.
+- Only the villager's own words appear: Townstead's and MCA's scripted lines are left out. The villager may add one of Townstead's text effects (sad, angry, whisper, yell...) when a feeling is strong.
+- Beside the box: a back button to MCA's normal menu, and a history button that shows the whole conversation above the frame (scroll with the mouse wheel).
 - Townstead's click choices are hidden while the box is there: just say what you want. Other addons' choices (like Capitals' petitions) work by asking for them.
 - If the server has no AI set up, Townstead's dialogue works exactly as before.
 
+**Villagers in their own words**
+- Gifts: instead of MCA's scripted thanks, the villager reacts in its own words, knowing what you gave, how much it liked it and how it feels about you. A gift doesn't wipe out anger: a villager who is cross with you can stay cold.
+- Other addons' scripted chatter on a timer (Townstead's "no rod in my pack", hunger and drunk lines) no longer fills the chat. The villager keeps it in mind and brings it up in its own words when you talk.
+- Outlaws: villagers now know what MCA's outlaw rank means (the village's goodwill toward you adds up to below zero) and who dislikes you most, so they can tell you why you're unwelcome.
+
 **Also**
+- Sleeping villagers don't talk: MCA's menu buttons are greyed out while they sleep (in a bed or resting), and chat gets a sleepy "Zzz...".
+- A villager's inventory is its own: only family, your hired mercenary, or someone it trusts (75 hearts by default) may open it, even where another addon shows the button to everyone.
 - Townstead: villagers with a job stay out of the guard draft, the infection cure is checked before Townstead's gift reactions, and chat colours are added after Townstead has routed the line.
 - Tested side by side with no conflicts: MCA Capitals, MCA Quests, Romantic Expansion, MCA Descendants and the Immersive Melodies compat.
