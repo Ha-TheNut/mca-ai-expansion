@@ -122,6 +122,17 @@ public abstract class TownsteadDialogueMixin extends Screen {
         TownsteadTalk.takeHeld();
     }
 
+    /** MCA's scripted lines (sent twice on opening, silent and spoken): held whole, so Townstead's frame is not reset either. */
+    @Inject(method = "setLastPhrase", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    private void mcaai$holdPhrase(Component line, boolean silent, CallbackInfo ci) {
+        if (this.mcaai$on && !TownsteadTalk.ours) {
+            if (!silent) {
+                TownsteadTalk.hold(line);
+            }
+            ci.cancel();
+        }
+    }
+
     // ---- the conversation ----
 
     @Unique
