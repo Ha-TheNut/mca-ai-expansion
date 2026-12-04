@@ -42,10 +42,11 @@ When the chat AI is on, what players say to villagers, along with details about 
 
 ## Requirements
 
-- Minecraft 1.21.1 with NeoForge or Fabric. On Fabric you also need Fabric API (Forge Config API Port, which handles the settings, is built in).
-- MCA Reborn 7.7.x. MCA 7.8 (beta) is not supported yet: it changed the chat AI this mod builds on, and the game will tell you at startup.
+- Minecraft 1.21.1 with NeoForge or Fabric, or Minecraft 1.20.1 with Forge or Fabric. On Fabric you also need Fabric API (Forge Config API Port, which handles the settings, is built in).
+- MCA Reborn 7.7 or 7.8 on 1.21.1; MCA Reborn 7.7.1-beta.6 or later on 1.20.1.
 - Install on both the server and every client, at the same version.
-- Optional on NeoForge: Create 6 (schematics and clipboards) and Apotheosis (villager-made gear can come out as affix items). Neither exists for Fabric on 1.21.1, so the Fabric version has everything else.
+- Optional: Create 6 (schematics and clipboards) and Apotheosis (villager-made gear can come out as affix items), wherever they exist: Create on NeoForge 1.21.1 and on 1.20.1, Apotheosis on NeoForge 1.21.1 and Forge 1.20.1.
+- Works alongside other MCA addons. With Townstead, the Talk button opens Townstead's RPG dialogue (when it is on) and villagers know their hunger, thirst and tiredness. Tested with MCA Capitals, MCA Quests, Romantic Expansion, MCA Descendants and the Immersive Melodies compat.
 
 ## Configuration
 

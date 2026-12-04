@@ -1,6 +1,6 @@
 # MCA AI Expansion
 
-An addon for **MCA Reborn** (Minecraft Comes Alive) on NeoForge 1.21.1 that uses large language models (LLMs) to bring its villagers to life. You talk to them in normal chat, and the LLM answers as that villager, in character. They can also look around, follow you, fight, work, build, guard and remember. Every action goes through hearts, village rank, mood and personality limits that the LLM can't be talked past.
+An addon for **MCA Reborn** (Minecraft Comes Alive) on Minecraft 1.21.1 (NeoForge, Fabric) and 1.20.1 (Forge, Fabric) that uses large language models (LLMs) to bring its villagers to life. You talk to them in normal chat, and the LLM answers as that villager, in character. They can also look around, follow you, fight, work, build, guard and remember. Every action goes through hearts, village rank, mood and personality limits that the LLM can't be talked past.
 
 It works with any LLM that has an OpenAI-compatible chat endpoint MCA can use (Anthropic, OpenAI, OpenRouter, a local Ollama...). The endpoint, model and key come from MCA's own chat AI settings: `/mca chatAI <model> <endpoint> <key>`. The endpoint, model and key can also be overridden in this mod's config (`brain` section), for example to point it at a local server.
 
@@ -120,11 +120,12 @@ Sections: `mood`, `chat`, `memory`, `brain` (endpoint, model and key overrides, 
 
 ## Requirements
 
-- Minecraft 1.21.1 with NeoForge 21.1.x, or Fabric with Fabric API (Forge Config API Port, which the Fabric version uses for its settings, is bundled inside the jar)
+- Minecraft 1.21.1 with NeoForge 21.1.x or Fabric, or Minecraft 1.20.1 with Forge 47.x or Fabric. Fabric needs Fabric API (Forge Config API Port, which the Fabric versions use for their settings, is bundled inside the jar)
 - Optional for the settings screen: Cloth Config (tabbed screen with folded "Advanced" groups); on Fabric also Mod Menu, to open it
-- MCA Reborn 7.7.x (tested with 7.7.36). MCA 7.8 (beta) is not supported yet: it changed the chat AI this mod builds on, and the game will say so at startup.
+- MCA Reborn 7.7 or 7.8 on 1.21.1 (tested with 7.7.36 and 7.8.0-beta.1; one jar for both), MCA Reborn 7.7.1-beta.6 or later on 1.20.1 (tested with 7.7.1-beta.6 and 7.7.3)
 - MCA's chat AI set up (`/mca chatAI <model> <endpoint> <key>`) for the smart villagers
-- Optional (NeoForge only, as neither exists for Fabric on 1.21.1): Create 6 (builders follow Create schematics; material lists on clipboards) and Apotheosis (villager-made gear can come out as affix items)
+- Optional: Create 6 (builders follow Create schematics; material lists on clipboards) and Apotheosis (villager-made gear can come out as affix items), where they exist (not for Fabric 1.21.1)
+- Other MCA addons: Townstead (Talk button hands over to its RPG dialogue, its needs feed the villagers' awareness), MCA Capitals, MCA Quests, Romantic Expansion, MCA Descendants and the Immersive Melodies compat were tested alongside
 
 The mod must be installed on both the server and the clients, at the same version.
 
@@ -134,6 +135,7 @@ Java 21. The shared code is in `src/` and `res/`; `src-neoforge/` and `fabric/` 
 
 - **NeoForge:** put `mca-neoforge-7.7.36-beta.3+1.21.1.jar` (MCA Reborn) and `create-1.21.1-6.0.10.jar` (Create, for the optional schematic support) in `libs/`, then run `./gradlew build`. The jar is in `build/libs/`.
 - **Fabric:** also put `mca-fabric-7.7.36-beta.3+1.21.1.jar` and `ForgeConfigAPIPort-v21.1.6-1.21.1-Fabric.jar` in `libs/`, then run `./gradlew build` inside `fabric/` (its own Gradle 9.9 wrapper). The jar is in `fabric/build/libs/`.
+- **1.20.1 (Forge and Fabric):** put MCA's 1.20.1 universal jar in `libs/` and make the compile copies without its `forge/` and `fabric/` class prefixes: `java -cp <asm and asm-commons jars> buildtools/Relocate.java libs/minecraft-comes-alive-7.7.3+1.20.1-universal.jar libs/mca-1.20.1-forge-unprefixed.jar forge/net/conczin/mca/ net/conczin/mca/ --only forge/` (and the same with `fabric`). Then run `./gradlew build` inside `forge120/` or `fabric120/`. The shared code in `src/` is written for 1.21.1; the 1.20.1 builds pass it through `buildtools/preprocess.gradle` (`//#if MC>=12100` blocks and a few renames) and add MCA's prefix back to the finished jar.
 
 ## License
 

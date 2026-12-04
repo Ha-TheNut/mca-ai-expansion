@@ -47,7 +47,7 @@ public final class ChatMemory {
                 // no such field: our own memory
             }
             shared = s;
-            McaAiExpansion.LOG.info("Conversation memory: {}", s ? "MCA's own (MCA 7.7)" : "the mod's own (MCA 7.8 or later)");
+            McaAiExpansion.LOG.info("Conversation memory: {}", s ? "MCA's own (MCA 7.7)" : "the mod's own (MCA 7.8, and MCA on 1.20.1)");
         }
         return s;
     }

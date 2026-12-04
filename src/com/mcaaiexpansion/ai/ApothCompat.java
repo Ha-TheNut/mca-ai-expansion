@@ -37,18 +37,27 @@ public final class ApothCompat {
             if (!com.mcaaiexpansion.Platform.isModLoaded("apotheosis")) {
                 return false;
             }
+            //#if MC>=12100
             Class<?> cat = Class.forName("dev.shadowsoffire.apotheosis.loot.LootCategory");
             Class<?> gen = Class.forName("dev.shadowsoffire.apotheosis.tiers.GenContext");
             Class<?> rar = Class.forName("dev.shadowsoffire.apotheosis.loot.LootRarity");
             Class<?> reg = Class.forName("dev.shadowsoffire.apotheosis.loot.RarityRegistry");
             Class<?> ctl = Class.forName("dev.shadowsoffire.apotheosis.loot.LootController");
-            forItem = cat.getMethod("forItem", ItemStack.class);
-            isNone = cat.getMethod("isNone");
             forPlayer = gen.getMethod("forPlayer", RandomSource.class, Player.class);
             dummy = gen.getMethod("dummy", RandomSource.class);
+            create = ctl.getMethod("createLootItem", ItemStack.class, rar, gen);
+            //#else
+            //$$ // Apotheosis 7 (1.20.1): the same classes under "adventure", and the roll takes the random source itself
+            //$$ Class<?> cat = Class.forName("dev.shadowsoffire.apotheosis.adventure.loot.LootCategory");
+            //$$ Class<?> rar = Class.forName("dev.shadowsoffire.apotheosis.adventure.loot.LootRarity");
+            //$$ Class<?> reg = Class.forName("dev.shadowsoffire.apotheosis.adventure.loot.RarityRegistry");
+            //$$ Class<?> ctl = Class.forName("dev.shadowsoffire.apotheosis.adventure.loot.LootController");
+            //$$ create = ctl.getMethod("createLootItem", ItemStack.class, rar, RandomSource.class);
+            //#endif
+            forItem = cat.getMethod("forItem", ItemStack.class);
+            isNone = cat.getMethod("isNone");
             registry = reg.getField("INSTANCE").get(null);
             getValue = registry.getClass().getMethod("getValue", ResourceLocation.class);
-            create = ctl.getMethod("createLootItem", ItemStack.class, rar, gen);
             ok = true;
             McaAiExpansion.LOG.info("Apotheosis found: villagers' crafts can come out with affixes");
         } catch (Throwable t) {
@@ -86,9 +95,13 @@ public final class ApothCompat {
             if (rarity == null) {
                 return s;
             }
+            //#if MC>=12100
             Player p = forWho != null ? forWho : v.level().getNearestPlayer(v, 64);
             Object ctx = p != null ? forPlayer.invoke(null, rand, p) : dummy.invoke(null, rand);
             Object out = create.invoke(null, s.copy(), rarity, ctx);
+            //#else
+            //$$ Object out = create.invoke(null, s.copy(), rarity, rand);
+            //#endif
             if (out instanceof ItemStack r && !r.isEmpty()) {
                 McaAiExpansion.LOG.info("[craft] {} (trade level {}) made a {} {}", v.getName().getString(), level, RARITIES[pick], r.getHoverName().getString());
                 return r;
