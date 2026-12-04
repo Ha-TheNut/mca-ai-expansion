@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Someone told to have no job does not take the next free workstation they walk past.
-@Mixin(value = VillagerEntityMCA.class, remap = false)
+@Mixin(value = VillagerEntityMCA.class, remap = false, priority = 900) // before other addons' setVillagerData hooks (Townstead clothing)
 public abstract class JobHoldMixin {
     @Inject(method = "setVillagerData(Lnet/minecraft/world/entity/npc/VillagerData;)V", at = @At("HEAD"), cancellable = true, remap = false)
     private void mcaai$stayJobless(VillagerData data, CallbackInfo ci) {

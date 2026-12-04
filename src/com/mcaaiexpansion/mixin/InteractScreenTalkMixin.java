@@ -29,7 +29,9 @@ import java.util.List;
  * under the line, instead of fixed answers, a box to type in. The villager's answers appear in the box, not in chat.
  * MCA's own prompts that need a choice (confirm a child, hire for how long...) still show as MCA draws them.
  */
-@Mixin(value = InteractScreen.class, remap = false)
+// priority 900: runs before other addons that also take the Talk button (Townstead), so the AI conversation wins
+// when it is available; otherwise Talk is handed back to them (AddonCompat).
+@Mixin(value = InteractScreen.class, remap = false, priority = 900)
 public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
     @Shadow
     @Final
@@ -109,8 +111,11 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
             return;
         }
         if (ClientTalk.takeRefused(this.villager.asEntity().getUUID())) {
-            // the server does not do menu talk: MCA's own dialogue, as before
+            // the server does not do menu talk: another addon's dialogue (Townstead's), else MCA's own, as before
             this.mcaai$stop(false);
+            if (com.mcaaiexpansion.client.AddonCompat.openTownsteadDialogue(this.villager)) {
+                return;
+            }
             net.conczin.mca.network.Network.sendToServer(new net.conczin.mca.network.c2s.InteractionDialogueInitMessage(this.villager.asEntity().getUUID()));
             return;
         }

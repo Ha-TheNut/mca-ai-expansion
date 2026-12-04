@@ -617,6 +617,10 @@ public final class Brain {
         sb.append(Prompts.t("self.status", "Your name is {name}. Right now: health {health}/{max}, holding {holding}, {doing}, mood {mood}.",
                 "name", vname, "health", (int) villager.getHealth(), "max", (int) villager.getMaxHealth(), "holding", Tools.stack(villager.getMainHandItem()),
                 "doing", Tools.doing(villager), "mood", Relations.moodWords(mood))).append('\n');
+        String body = AddonInfo.needs(villager); // other addons' needs (Townstead)
+        if (!body.isEmpty()) {
+            sb.append(body).append('\n');
+        }
         sb.append(Prompts.t("self.personality", "Your personality: {personality}.", "personality", personality(villager))).append('\n');
         sb.append(Prompts.t("self.undertone", "Your personality is an undertone, not a script: it shows now and then, and above all in how you face big moments and decisions "
                 + "(asked whether a plan will work, a gloomy villager doubts it; before a fight an anxious one worries). Most of what you say is ordinary, "

@@ -19,7 +19,7 @@ import java.util.List;
 
 // MCA puts an accepted gift into the villager's inventory, but the chat AI never hears about it ("do you like the
 // sword?" -> "what sword?"). Write accepted gifts into the villager's conversation memory.
-@Mixin(value = BreedableRelationship.class, remap = false)
+@Mixin(value = BreedableRelationship.class, remap = false, priority = 900) // the infection cure looks at a gift before other addons (Townstead)
 public abstract class GiftMemoryMixin {
     @org.spongepowered.asm.mixin.Unique
     private static final ThreadLocal<Object[]> MCAAI_BEFORE = new ThreadLocal<>();

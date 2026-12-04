@@ -540,9 +540,12 @@ public final class Jobs {
             return;
         }
         List<VillagerEntityMCA> free = new ArrayList<>();
+        // Townstead leaves the employed alone when MCA drafts guards; this draft replaces MCA's, so it does the same
+        boolean employedStay = com.mcaaiexpansion.Platform.isModLoaded("townstead");
         for (VillagerEntityMCA r : village.getResidents(level)) {
             if (!r.isGuard() && !r.isBaby() && !r.isProfessionImportant() && r.getVillagerXp() == 0 && r.getVillagerData().getLevel() <= 1
-                    && !HOLD.contains(r.getUUID())) {
+                    && !HOLD.contains(r.getUUID())
+                    && !(employedStay && r.getVillagerData().getProfession() != net.minecraft.world.entity.npc.VillagerProfession.NONE)) {
                 free.add(r);
             }
         }

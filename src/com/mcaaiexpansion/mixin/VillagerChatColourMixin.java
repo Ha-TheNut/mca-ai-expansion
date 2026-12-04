@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Villager lines ("Gerd: ...") look exactly like player chat. Colour the name and the speech (client config) so
 // villager talk stands out; parts MCA already coloured keep their colour. Otherwise the same as MCA's handler.
-@Mixin(value = ClientHandlerImpl.class, remap = false)
+// priority 1100: after other addons (Townstead routes villager lines into its open dialogue screen), then colours the rest
+@Mixin(value = ClientHandlerImpl.class, remap = false, priority = 1100)
 public abstract class VillagerChatColourMixin {
     @Inject(method = "handleVillagerMessage", at = @At("HEAD"), cancellable = true, remap = false)
     private void mcaai$colourVillagerChat(VillagerMessage msg, CallbackInfo ci) {
