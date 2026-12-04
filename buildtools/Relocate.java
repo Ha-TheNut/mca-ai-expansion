@@ -82,6 +82,9 @@ public class Relocate {
                         name = name.substring(only.length());
                     } else if (name.endsWith(".class") || name.startsWith("forge/") || name.startsWith("fabric/")) {
                         continue;
+                    } else if (name.equals("fabric.mod.json") && !only.equals("fabric/")
+                            || name.equals("META-INF/mods.toml") && !only.equals("forge/")) {
+                        continue; // the other loader's mod file: the build tools would read it
                     }
                 }
                 byte[] data;

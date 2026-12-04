@@ -16,13 +16,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // Players talk to villagers in normal chat, so with several players online everyone sees every conversation. MCA
 // already sends the villager's reply only to players within 20 blocks; this does the same for the player's side:
 // a chat message MCA treats as villager talk goes only to players within chat.range. Other chat is untouched.
-@Mixin(value = ServerGamePacketListenerImpl.class, remap = false)
+@Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ChatProximityMixin {
-    @Shadow(remap = false)
+    @Shadow
     public ServerPlayer player;
 
     @Inject(method = "broadcastChatMessage(Lnet/minecraft/network/chat/PlayerChatMessage;)V", at = @At("HEAD"),
-            cancellable = true, remap = false)
+            cancellable = true)
     private void mcaai$villagerChatNearbyOnly(PlayerChatMessage message, CallbackInfo ci) {
         if (!Config.get(Config.CHAT_NEARBY_ONLY::get, true)) {
             return;

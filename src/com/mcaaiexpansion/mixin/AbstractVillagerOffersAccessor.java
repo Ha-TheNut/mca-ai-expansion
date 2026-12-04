@@ -7,8 +7,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 // Read a villager's trade list without generating it (getOffers() would roll trades; the chat AI runs on a
 // worker thread).
-@Mixin(value = AbstractVillager.class, remap = false)
+@Mixin(AbstractVillager.class)
 public interface AbstractVillagerOffersAccessor {
-    @Accessor(value = "offers", remap = false)
+    @Accessor(value = "offers")
     MerchantOffers mcaai$offers();
 }

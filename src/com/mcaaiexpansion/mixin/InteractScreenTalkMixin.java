@@ -196,7 +196,7 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
         }
     }
 
-    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, remap = true)
     private void mcaai$payClick(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) {
         if (this.mcaai$talk && button == 0 && this.mcaai$payId != null) {
             ClientTalk.pay(this.mcaai$payId);
@@ -205,7 +205,7 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
         }
     }
 
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, remap = true)
     private void mcaai$keys(int key, int scan, int mods, CallbackInfoReturnable<Boolean> cir) {
         if (!this.mcaai$talk || this.mcaai$box == null) {
             return;
@@ -238,7 +238,7 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
         return super.charTyped(c, mods);
     }
 
-    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true, remap = true)
     private void mcaai$scroll(double x, double y, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
         if (this.mcaai$talk) {
             this.mcaai$scroll = Math.max(0, this.mcaai$scroll + (dy > 0 ? 1 : dy < 0 ? -1 : 0));
@@ -268,7 +268,7 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
     }
 
     /** A resize rebuilds MCA's screen: talk ends there (press Talk again). */
-    @Inject(method = "init", at = @At("TAIL"), remap = false)
+    @Inject(method = "init", at = @At("TAIL"), remap = true)
     private void mcaai$resized(CallbackInfo ci) {
         if (this.mcaai$talk) {
             this.mcaai$box = null; // already removed by the rebuild

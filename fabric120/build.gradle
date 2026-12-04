@@ -58,6 +58,12 @@ processResources {
     filesMatching('*.mixins.json') {
         filter { String l -> l.replace('"JAVA_21"', '"JAVA_17"') }
     }
+    // Minecraft 1.20.1 names the tag folders in the plural (1.21 renamed tags/items to tags/item)
+    eachFile { f ->
+        if (f.path.contains('/tags/item/')) {
+            f.path = f.path.replace('/tags/item/', '/tags/items/')
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

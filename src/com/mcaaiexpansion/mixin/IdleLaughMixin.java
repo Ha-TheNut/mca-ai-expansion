@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 // of those idle laughs is kept (idleLaughShare); a villager who laughs at something in conversation still laughs aloud.
 @Mixin(value = VillagerEntityMCA.class, remap = false)
 public abstract class IdleLaughMixin {
-    @Inject(method = "getAmbientSound", at = @At("RETURN"), cancellable = true, remap = false)
+    @Inject(method = "getAmbientSound", at = @At("RETURN"), cancellable = true, remap = true) // a Minecraft method
     private void mcaai$fewerIdleLaughs(CallbackInfoReturnable<SoundEvent> cir) {
         SoundEvent s = cir.getReturnValue();
         if (s != SoundsMCA.VILLAGER_MALE_LAUGH && s != SoundsMCA.VILLAGER_FEMALE_LAUGH) {

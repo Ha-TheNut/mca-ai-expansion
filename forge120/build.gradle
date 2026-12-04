@@ -1,0 +1,93 @@
+// Forge build of MCA AI Expansion for Minecraft 1.20.1 (Architectury Loom): the shared code in ../src (through the
+// source preprocessor), the 1.20.1 shims in ../src-120 and the Forge entry points in src/.
+// MCA's 1.20.1 jar keeps its Forge classes under forge/net/conczin/mca: we compile against a copy without the prefix
+// and add it to our finished jar (buildtools/Relocate.java).
+plugins {
+    id 'dev.architectury.loom' version '1.11.454'
+}
+
+def parentProps = new Properties()
+file('../gradle.properties').withInputStream { parentProps.load(it) }
+version = parentProps.getProperty('mod_version')
+group = parentProps.getProperty('mod_group_id')
+base { archivesName = 'mca_ai_expansion-forge-1.20.1' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+ext.ppMc = 12001
+ext.ppSrc = ['../src', '../src-120', 'src']
+apply from: '../buildtools/preprocess.gradle'
+
+sourceSets {
+    main {
+        java { srcDirs = [ppOut] }
+        resources { srcDirs = ['../res', '../res-120', 'res'] }
+    }
+}
+
+loom {
+    forge {
+        mixinConfigs = ['mca_ai_expansion.mixins.json', 'mca_ai_expansion.v120.mixins.json', 'mca_ai_expansion.forge.mixins.json']
+    }
+    mixin {
+        defaultRefmapName = 'mca_ai_expansion.refmap.json'
+    }
+}
+
+repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
+    mavenCentral()
+}
+
+configurations { relocator }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    forge "net.minecraftforge:forge:${forge_version}"
+    modCompileOnly files('../libs/mca-1.20.1-forge-unprefixed.jar')
+    compileOnly files('../libs/create-1.21.1-6.0.10.jar')
+    modCompileOnly 'maven.modrinth:cloth-config:11.1.136+forge'
+    relocator 'org.ow2.asm:asm-commons:9.7.1'
+}
+
+processResources {
+    exclude 'META-INF/neoforge.mods.toml', 'fabric.mod.json', 'mca_ai_expansion.fabric.mixins.json'
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': project.version
+    }
+    filesMatching('*.mixins.json') {
+        filter { String l -> l.replace('"JAVA_21"', '"JAVA_17"') }
+    }
+    // Minecraft 1.20.1 names the tag folders in the plural (1.21 renamed tags/items to tags/item)
+    eachFile { f ->
+        if (f.path.contains('/tags/item/')) {
+            f.path = f.path.replace('/tags/item/', '/tags/items/')
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+    options.compilerArgs << '-Xmaxerrs' << '2000'
+}
+
+def relocated = layout.buildDirectory.file("libs/mca_ai_expansion-forge-1.20.1-${project.version}.jar")
+tasks.register('relocateJar', Exec) {
+    dependsOn 'remapJar'
+    def inJar = tasks.named('remapJar').flatMap { it.archiveFile }
+    inputs.file(inJar)
+    inputs.file('../buildtools/Relocate.java')
+    outputs.file(relocated)
+    def javaHome = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }.get().executablePath.asFile
+    doFirst {
+        commandLine javaHome, '-cp', configurations.relocator.asPath, file('../buildtools/Relocate.java'),
+                inJar.get().asFile, relocated.get().asFile, 'net/conczin/mca/', 'forge/net/conczin/mca/'
+    }
+}
+remapJar {
+    archiveClassifier = 'unrelocated'
+}
+build.dependsOn relocateJar

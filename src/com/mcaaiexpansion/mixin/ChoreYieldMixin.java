@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(value = {ChoppingTask.class, HarvestingTask.class, FishingTask.class}, remap = false)
 public abstract class ChoreYieldMixin {
     @Redirect(method = {"destroyTree", "harvestCrops", "tick"}, require = 0, remap = false,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/SimpleContainer;addItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/SimpleContainer;addItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;", remap = true))
     private ItemStack mcaai$yield(SimpleContainer inventory, ItemStack stack) {
         return Contracts.addYield(WorkArea.current(), inventory, stack);
     }

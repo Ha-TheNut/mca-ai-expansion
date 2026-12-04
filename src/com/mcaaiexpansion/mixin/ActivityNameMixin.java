@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 // "Bettina (Having breakfast)", the same way MCA shows "(Following)" or "(Chopping)".
 @Mixin(value = VillagerEntityMCA.class, remap = false)
 public abstract class ActivityNameMixin {
-    @Inject(method = "getDisplayName()Lnet/minecraft/network/chat/Component;", at = @At("RETURN"), cancellable = true, remap = false)
+    @Inject(method = "getDisplayName()Lnet/minecraft/network/chat/Component;", at = @At("RETURN"), cancellable = true, remap = true) // a Minecraft method: its name is remapped on Forge
     private void mcaai$activity(CallbackInfoReturnable<Component> cir) {
         String doing = Activities.get(((VillagerEntityMCA) (Object) this).getUUID());
         if (doing != null && cir.getReturnValue() != null) {
