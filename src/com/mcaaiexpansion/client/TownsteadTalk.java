@@ -14,6 +14,13 @@ public final class TownsteadTalk {
     private static boolean on;
     /** True while we put a line in Townstead's frame ourselves; any other line waits (see hold). */
     public static boolean ours;
+    /** True while Townstead tells one of its stories (a persona's lesson): its own lines and choices, the box steps aside. */
+    public static boolean story;
+
+    /** Is Townstead telling a story on this screen? */
+    public static boolean storyActive(Object screen) {
+        return Boolean.TRUE.equals(field(screen, "storyActive"));
+    }
     private static net.minecraft.network.chat.Component held;
 
     /** A line Townstead (or MCA) wanted to show while the AI talk is on: kept back, the latest one only. */

@@ -78,6 +78,8 @@ public abstract class BrainMixin {
             com.mcaaiexpansion.ai.GroupBrain.answer(player, group, msg);
             return Optional.empty();
         }
-        return Brain.answer(player, villager, msg).map(com.mcaaiexpansion.ai.Emotes::strip); // chat shows no effect tags
+        Optional<String> r = Brain.answer(player, villager, msg).map(com.mcaaiexpansion.ai.Emotes::strip); // chat shows no effect tags
+        r.ifPresent(text -> com.mcaaiexpansion.ai.Concerns.ownReply(villager.getUUID(), text)); // MCA sends it: known as ours
+        return r;
     }
 }

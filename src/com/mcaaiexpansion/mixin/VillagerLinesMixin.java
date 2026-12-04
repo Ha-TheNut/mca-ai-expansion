@@ -50,6 +50,15 @@ public abstract class VillagerLinesMixin {
             ci.cancel();
             return;
         }
+        if (com.mcaaiexpansion.ai.Brain.ready() && !com.mcaaiexpansion.ai.Speech.ours() && !Boolean.TRUE.equals(MCAAI_RESENDING.get())
+                && !(McaNet.message(m).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents)
+                && !com.mcaaiexpansion.ai.Concerns.isOwnReply(McaNet.villager(m), McaNet.message(m).getString())
+                && player.serverLevel().getEntity(McaNet.villager(m)) instanceof net.conczin.mca.entity.VillagerEntityMCA speaker) {
+            // another addon's plain-text line (Townstead's story villagers calling the player over): in the villager's own words
+            com.mcaaiexpansion.ai.Concerns.restate(speaker, player, McaNet.message(m).getString());
+            ci.cancel();
+            return;
+        }
         if (com.mcaaiexpansion.ai.Gifts.reacting(McaNet.villager(m)) && McaNet.message(m).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
                 && t.getKey().contains("gift.")) {
             ci.cancel(); // MCA's scripted thanks for a gift: the villager says it in its own words instead (Gifts.react)

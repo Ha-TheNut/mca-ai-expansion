@@ -53,6 +53,44 @@ public final class Concerns {
                 + "when it fits, for example ask for help with them): {thoughts}", "thoughts", sb.toString());
     }
 
+    // ---- lines other addons write as plain text (Townstead's story villagers calling the player over) ----
+
+    private static final Map<UUID, String> REPLIES = new ConcurrentHashMap<>();
+    private static final Map<String, Long> SAID = new ConcurrentHashMap<>();
+
+    /** The AI's own reply about to go out through MCA's chat (so it is not taken for another addon's line). */
+    public static void ownReply(UUID villager, String text) {
+        if (villager != null && text != null) {
+            REPLIES.put(villager, text.trim());
+        }
+    }
+
+    public static boolean isOwnReply(UUID villager, String text) {
+        String r = REPLIES.get(villager);
+        return r != null && text != null && (text.contains(r) || r.contains(text.trim()));
+    }
+
+    /**
+     * Another addon's plain-text line to a player (not MCA's keyed lines, not ours): said by the villager in its own words
+     * instead, at most once a minute per villager and player; otherwise kept in mind. Server thread.
+     */
+    public static void restate(net.conczin.mca.entity.VillagerEntityMCA v, net.minecraft.server.level.ServerPlayer p, String text) {
+        String t = Emotes.strip(text).replaceAll("§.", "").trim();
+        if (t.isEmpty()) {
+            return;
+        }
+        String key = v.getUUID() + "/" + p.getUUID();
+        long now = System.currentTimeMillis();
+        Long last = SAID.get(key);
+        if (last != null && now - last < 60_000) {
+            note(v.getUUID(), t);
+            return;
+        }
+        SAID.put(key, now);
+        Brain.event(p, v, "You want to say this to " + p.getScoreboardName() + " right now: \"" + t + "\" Say it in your own words, briefly, keeping "
+                + "what it means (if you are calling them over for something, do that).");
+    }
+
     /** Is this one of the scripted chatter lines other addons send on a timer (Townstead's dialogue.chat.*)? */
     public static boolean chatter(net.minecraft.network.chat.Component line) {
         if (!(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t)) {

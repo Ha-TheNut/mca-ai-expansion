@@ -36,7 +36,7 @@ public abstract class TownsteadDialogueBoxMixin {
 
     @Inject(method = "setText", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void mcaai$holdScripted(Component text, Font font, CallbackInfo ci) {
-        if (TownsteadTalk.room() && !TownsteadTalk.ours) {
+        if (TownsteadTalk.room() && !TownsteadTalk.ours && !TownsteadTalk.story) {
             TownsteadTalk.hold(text);
             ci.cancel();
         }

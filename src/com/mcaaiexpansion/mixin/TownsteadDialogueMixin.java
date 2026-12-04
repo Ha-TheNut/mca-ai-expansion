@@ -126,13 +126,20 @@ public abstract class TownsteadDialogueMixin extends Screen {
             com.mcaaiexpansion.Platform.sendToServer(new com.mcaaiexpansion.net.TalkPayloads.Close(this.villagerUUID));
         }
         TownsteadTalk.set(false);
+        TownsteadTalk.story = false;
         TownsteadTalk.takeHeld();
+    }
+
+    /** A story begins (a persona's lesson): Townstead's own lines and choices from now until it ends. */
+    @Inject(method = "onStory", at = @At("HEAD"), remap = false, require = 0)
+    private void mcaai$story(CallbackInfo ci) {
+        TownsteadTalk.story = true;
     }
 
     /** MCA's scripted lines (sent twice on opening, silent and spoken): held whole, so Townstead's frame is not reset either. */
     @Inject(method = "setLastPhrase", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void mcaai$holdPhrase(Component line, boolean silent, CallbackInfo ci) {
-        if (this.mcaai$on && !TownsteadTalk.ours) {
+        if (this.mcaai$on && !TownsteadTalk.ours && !TownsteadTalk.story) {
             if (!silent) {
                 TownsteadTalk.hold(line);
             }
@@ -158,6 +165,10 @@ public abstract class TownsteadDialogueMixin extends Screen {
     private void mcaai$tick(CallbackInfo ci) {
         if (!this.mcaai$on) {
             return;
+        }
+        TownsteadTalk.story = TownsteadTalk.storyActive(this);
+        if (TownsteadTalk.story) {
+            return; // Townstead is telling one of its stories (a lesson): its own lines and choices; the talk waits
         }
         TownsteadTalk.hideChoices(this);
         this.mcaai$ticks++;
@@ -255,7 +266,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Inject(method = {"render", "m_88315_"}, at = @At("HEAD"), remap = false, require = 0)
     private void mcaai$noChoices(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
-        if (this.mcaai$on) {
+        if (this.mcaai$on && !TownsteadTalk.story) {
             TownsteadTalk.hideChoices(this); // Townstead shows them again when a line ends: kept away while the box is there
         }
     }
@@ -291,7 +302,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Inject(method = {"render", "m_88315_"}, at = @At("TAIL"), remap = false, require = 0)
     private void mcaai$draw(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
-        if (this.mcaai$box == null) {
+        if (this.mcaai$box == null || TownsteadTalk.story) {
             return;
         }
         this.mcaai$box.render(g, mx, my, pt);
@@ -376,7 +387,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Inject(method = {"mouseClicked", "m_6375_"}, at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void mcaai$click(double mx, double my, int button, CallbackInfoReturnable<Boolean> cir) {
-        if (this.mcaai$box == null || button != 0) {
+        if (this.mcaai$box == null || button != 0 || TownsteadTalk.story) {
             return;
         }
         int by = this.mcaai$box.getY();
@@ -429,7 +440,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Inject(method = {"keyPressed", "m_7933_"}, at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void mcaai$keys(int key, int scan, int mods, CallbackInfoReturnable<Boolean> cir) {
-        if (this.mcaai$box == null || key == 256) {
+        if (this.mcaai$box == null || key == 256 || TownsteadTalk.story) {
             return; // Esc: Townstead closes its dialogue as usual
         }
         boolean empty = this.mcaai$box.getValue().isEmpty();
