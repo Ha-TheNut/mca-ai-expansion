@@ -174,14 +174,18 @@ public abstract class TownsteadDialogueMixin extends Screen {
             this.init(this.minecraft, this.width, this.height);
             return;
         }
-        if (this.mcaai$spoke) {
-            TownsteadTalk.takeHeld(); // MCA's scripted lines would talk over the AI
-        } else if ((this.mcaai$noGreeting || this.mcaai$ticks > 100) && this.mcaai$serial >= 0 && !ClientTalk.thinking() && this.mcaai$queue.isEmpty()) {
-            // 5 seconds and no AI greeting (greetings off, or slow to start): the scripted line after all
-            Component held = TownsteadTalk.takeHeld();
-            if (held != null) {
-                this.mcaai$show(held);
+        TownsteadTalk.takeHeld(); // scripted lines (Townstead's, MCA's) are never shown while the villager talks in its own words
+        if (!this.mcaai$spoke && this.mcaai$noGreeting && this.mcaai$queue.isEmpty()) {
+            // no new greeting (they talked a moment ago): carry on where the talk left off, with the villager's last line
+            List<String> sofar = ClientTalk.lines();
+            for (int k = sofar.size() - 1; k >= 0; k--) {
+                if (sofar.get(k).startsWith("v|")) {
+                    this.mcaai$current = sofar.get(k).substring(2);
+                    this.mcaai$show(Component.literal(this.mcaai$current));
+                    break;
+                }
             }
+            this.mcaai$spoke = true; // either way: from now on only what the villager says
         }
         // one line at a time: the next waits until the one before is typed out
         if (!this.mcaai$queue.isEmpty() && !TownsteadTalk.typing(this)) {
