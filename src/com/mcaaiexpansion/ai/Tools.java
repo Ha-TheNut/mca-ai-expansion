@@ -832,7 +832,7 @@ public final class Tools {
                 }));
 
         register(tool("open_quests",
-                "Show the player the tasks and commissions you have for them (the village's quest list) when they ask for work, a task or a quest, "
+                "Tell the player about the jobs and favours you have for them, so they can take one on, when they ask for work or a task, "
                         + "or ask what they can do for you.",
                 schema(),
                 (ctx, args) -> AddonInfo.openQuests(ctx.speaker(), ctx.villager())));

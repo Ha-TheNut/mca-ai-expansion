@@ -337,7 +337,8 @@ public final class AddonInfo {
             if (!others.isEmpty()) {
                 out.add(p.getScoreboardName() + " is also busy with tasks for others: " + String.join("; ", others));
             }
-            return out.isEmpty() ? "" : "Quests: " + String.join(". ", out) + ".";
+            return out.isEmpty() ? "" : "Jobs and favours (talk of them as jobs, favours or errands, never as quests or anything on a screen): "
+                    + String.join(". ", out) + ".";
         } catch (Throwable t) {
             return "";
         }
@@ -408,11 +409,12 @@ public final class AddonInfo {
     public static String openQuests(net.minecraft.server.level.ServerPlayer p, VillagerEntityMCA v) {
         Method open = m(QU + "quest.QuestManager", "open", net.minecraft.server.level.ServerPlayer.class, net.minecraft.world.entity.Entity.class);
         if (open == null) {
-            return "refused: there is no quest board here";
+            return "refused: you have no jobs to give right now";
         }
         try {
             open.invoke(null, p, v);
-            return "done: your tasks are now in front of them (the quest list on their screen); say a few words at most";
+            return "done: you told them the jobs you have going and they can pick one. Say a few words at most, in character (\"Here's what needs "
+                    + "doing...\"); never talk of screens, menus, lists or quests: in your world these are just jobs and favours";
         } catch (Throwable t) {
             com.mcaaiexpansion.McaAiExpansion.warnOnce("quests:open", "Could not open MCA Quests' menu", t);
             return "refused: something went wrong";
