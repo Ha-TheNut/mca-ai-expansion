@@ -26,3 +26,10 @@ art/icon-96.png
 fabric/build/
 fabric/.gradle/
 fabric/run/
+# 1.20.1 builds
+fabric120/build/
+fabric120/.gradle/
+fabric120/run/
+forge120/build/
+forge120/.gradle/
+forge120/run/

@@ -1,5 +1,6 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mcaaiexpansion.Config;
@@ -13,7 +14,6 @@ import net.conczin.mca.server.world.data.Village;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -398,8 +398,8 @@ public final class Promises {
         SimpleContainer inv = v.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            FoodProperties f = s.isEmpty() ? null : s.get(DataComponents.FOOD);
-            if (f != null && f.effects().isEmpty() && !s.has(DataComponents.CUSTOM_NAME) && s.getCount() > Deals.heldTotal(v, s)) {
+            FoodProperties f = s.isEmpty() ? null : V.food(s);
+            if (f != null && !V.hasEffects(f) && !V.named(s) && s.getCount() > Deals.heldTotal(v, s)) {
                 return i;
             }
         }
@@ -866,7 +866,7 @@ public final class Promises {
             case "berry", "berries" -> s.getBlock() instanceof net.minecraft.world.level.block.SweetBerryBushBlock;
             case "mushroom", "mushrooms" -> s.getBlock() instanceof net.minecraft.world.level.block.MushroomBlock;
             case "meal_food", "food" -> s.getBlock() instanceof net.minecraft.world.level.block.SweetBerryBushBlock
-                    || s.getBlock() instanceof CropBlock && new ItemStack(s.getBlock().asItem()).has(DataComponents.FOOD);
+                    || s.getBlock() instanceof CropBlock && V.isFood(new ItemStack(s.getBlock().asItem()));
             default -> path.contains(term) || term.contains(path) || path.contains(term.replaceAll("e?s$", ""));
         };
     }
@@ -1031,8 +1031,8 @@ public final class Promises {
         }
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            FoodProperties f = s.isEmpty() ? null : s.get(DataComponents.FOOD);
-            if (f != null && f.effects().isEmpty() && !s.has(DataComponents.CUSTOM_NAME) && s.getCount() > Deals.heldTotal(v, s)
+            FoodProperties f = s.isEmpty() ? null : V.food(s);
+            if (f != null && !V.hasEffects(f) && !V.named(s) && s.getCount() > Deals.heldTotal(v, s)
                     && BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().contains(t)) {
                 return i;
             }

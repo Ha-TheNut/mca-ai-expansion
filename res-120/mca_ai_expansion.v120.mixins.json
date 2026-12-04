@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.mcaaiexpansion.v120.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ServerPlayerLanguage"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

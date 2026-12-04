@@ -126,7 +126,7 @@ public final class McaLines {
         }
         String lang = "en_us";
         try {
-            lang = player.clientInformation().language().toLowerCase(Locale.ROOT);
+            lang = com.mcaaiexpansion.V.language(player).toLowerCase(Locale.ROOT);
         } catch (Throwable ignored) {
             // older or odd client
         }

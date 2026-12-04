@@ -1,5 +1,6 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mcaaiexpansion.Config;
@@ -106,7 +107,7 @@ public final class Prompts {
     // ---- files ----
 
     private static Path dir(MinecraftServer server, String style) {
-        return server.getServerDirectory().resolve("config").resolve("mca_ai_expansion").resolve("prompts").resolve(style);
+        return V.serverDir(server).resolve("config").resolve("mca_ai_expansion").resolve("prompts").resolve(style);
     }
 
     /** Server start: copy the mod's files out if missing, then read both sets. */

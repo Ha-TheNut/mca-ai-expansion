@@ -108,7 +108,11 @@ public final class McaCompat {
         if (bite.isEmpty() || food == null) {
             return false;
         }
+        //#if MC>=12100
         v.eat(v.level(), bite.copy(), food);
+        //#else
+        //$$ v.eat(v.level(), bite.copy());
+        //#endif
         v.setItemInHand(hand, before);
         v.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT, 0.8F, 1.0F);
         return true;

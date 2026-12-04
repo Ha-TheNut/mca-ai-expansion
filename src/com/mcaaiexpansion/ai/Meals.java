@@ -1,10 +1,10 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.mcaaiexpansion.McaAiExpansion;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -45,8 +45,8 @@ public final class Meals {
     }, new java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy());
 
     private static boolean edible(VillagerEntityMCA v, ItemStack s) {
-        FoodProperties f = s.isEmpty() ? null : s.get(DataComponents.FOOD);
-        return f != null && f.nutrition() > 0 && f.effects().isEmpty() && !s.has(DataComponents.CUSTOM_NAME) && s.getCount() > Deals.heldTotal(v, s)
+        FoodProperties f = s.isEmpty() ? null : V.food(s);
+        return f != null && V.nutrition(f) > 0 && !V.hasEffects(f) && !V.named(s) && s.getCount() > Deals.heldTotal(v, s)
                 && !Quirks.wontEat(v, s);
     }
 
@@ -84,7 +84,7 @@ public final class Meals {
         }
         SimpleContainer inv = v.getInventory();
         ItemStack stored = inv.getItem(slot);
-        FoodProperties food = stored.get(DataComponents.FOOD);
+        FoodProperties food = V.food(stored);
         String name = stored.getHoverName().getString();
         InteractionHand hand = v.getDominantHand();
         ItemStack before = v.getMainHandItem().copy();
@@ -118,8 +118,8 @@ public final class Meals {
         SimpleContainer inv = v.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            FoodProperties f = s.isEmpty() ? null : s.get(DataComponents.FOOD);
-            if (f != null && f.nutrition() > 0 && f.effects().isEmpty() && !s.has(DataComponents.CUSTOM_NAME)
+            FoodProperties f = s.isEmpty() ? null : V.food(s);
+            if (f != null && V.nutrition(f) > 0 && !V.hasEffects(f) && !V.named(s)
                     && Deals.held(v, player, s.getItem()) + Deals.prepaid(v, player, s.getItem()) > 0) {
                 return i;
             }

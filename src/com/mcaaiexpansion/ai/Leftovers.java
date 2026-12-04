@@ -1,5 +1,6 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mcaaiexpansion.Config;
@@ -8,7 +9,6 @@ import com.mcaaiexpansion.Persist;
 import com.mcaaiexpansion.build.Builds;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -200,7 +200,7 @@ public final class Leftovers {
 
     /** Could this be left over from the build? Nothing with anything special about it (a name, contents, enchantments...). */
     private static boolean leftover(VillagerEntityMCA v, ItemStack s, Entry e) {
-        if (s.isEmpty() || !s.getComponentsPatch().isEmpty() || s.isDamageableItem() || s.has(DataComponents.FOOD)) {
+        if (s.isEmpty() || !V.plain(s) || s.isDamageableItem() || V.isFood(s)) {
             return false;
         }
         if (e.plan.contains(id(s)) || s.is(Items.SCAFFOLDING)) {

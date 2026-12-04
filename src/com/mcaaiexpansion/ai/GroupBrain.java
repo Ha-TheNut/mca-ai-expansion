@@ -301,7 +301,7 @@ public final class GroupBrain {
                         }
                         int limit = Config.get(Config.MEMORY_CHARS::get, 4000);
                         while (total > limit && mem.size() > 2) {
-                            total -= mem.removeFirst().getB().length();
+                            total -= mem.remove(0).getB().length();
                         }
                     }
                     com.mcaaiexpansion.ChatMemory.lastInteractions().put(v.getUUID(), now);

@@ -143,7 +143,12 @@ public final class Graves {
         if (!level.isLoaded(p)) {
             return null;
         }
+        //#if MC>=12100
         return TombstoneBlock.Data.of(level.getBlockEntity(p)).filter(TombstoneBlock.Data::hasEntity).flatMap(TombstoneBlock.Data::getEntityName).orElse(null);
+        //#else
+        //$$ return TombstoneBlock.Data.of(level.getBlockEntity(p)).filter(TombstoneBlock.Data::hasEntity).flatMap(TombstoneBlock.Data::getEntityName)
+        //$$         .map(net.minecraft.network.chat.Component::getString).orElse(null);
+        //#endif
     }
 
     /** Who lies in the grave it is standing at (within 4 blocks), or null if it is at no filled grave. */

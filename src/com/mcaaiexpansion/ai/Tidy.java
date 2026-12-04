@@ -1,10 +1,10 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
 import com.mcaaiexpansion.build.Builds;
 import net.conczin.mca.entity.VillagerEntityMCA;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -68,10 +68,10 @@ public final class Tidy {
         int removed = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (s.isEmpty() || s.getMaxStackSize() <= 1 || s.has(DataComponents.CUSTOM_NAME) || Worth.each(v, s) > cheap) {
+            if (s.isEmpty() || s.getMaxStackSize() <= 1 || V.named(s) || Worth.each(v, s) > cheap) {
                 continue;
             }
-            String key = s.getItem() + "|" + s.getComponentsPatch();
+            String key = s.getItem() + "|" + V.dataKey(s);
             int allowed = Math.max(keepStack, Gifts.gifted(v, s) + needed.getOrDefault(s.getItem(), 0) + Contracts.owed(v, s) + Deals.heldTotal(v, s));
             int have = seen.getOrDefault(key, 0);
             int keep = Math.max(0, Math.min(s.getCount(), allowed - have));
@@ -107,7 +107,7 @@ public final class Tidy {
             }
             for (int i : slots) {
                 ItemStack s = inv.getItem(i);
-                if (i == best || Stock.ofTrade(v, s) || s.has(DataComponents.CUSTOM_NAME) || Gifts.gifted(v, s) > 0 || Contracts.owed(v, s) > 0 || Deals.heldTotal(v, s) > 0 || isWorn(worn, s)) {
+                if (i == best || Stock.ofTrade(v, s) || V.named(s) || Gifts.gifted(v, s) > 0 || Contracts.owed(v, s) > 0 || Deals.heldTotal(v, s) > 0 || isWorn(worn, s)) {
                     continue;
                 }
                 int left = s.getMaxDamage() - s.getDamageValue();

@@ -1,7 +1,6 @@
 package com.mcaaiexpansion.ai;
 
 import net.conczin.mca.entity.VillagerEntityMCA;
-import net.conczin.mca.network.Network;
 import net.conczin.mca.network.s2c.VillagerMessage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -60,7 +59,7 @@ public final class Speech {
                 raw(v, Component.literal(Ages.isBabble(v, s) ? s : Ages.babble(v, s)).withStyle(ChatFormatting.WHITE), p);
                 v.playSpeechEffect();
             } else {
-                v.sendChatMessage(text, p);
+                v.sendChatMessage(text.copy(), p);
             }
         } finally {
             OURS.remove();
@@ -70,7 +69,7 @@ public final class Speech {
     /** MCA's chat line without MCA turning it into new baby words (babble is already babble). */
     private static void raw(VillagerEntityMCA v, Component text, ServerPlayer p) {
         Component prefix = Component.literal(net.conczin.mca.Config.getInstance().villagerChatPrefix).append(v.getDisplayName()).append(": ");
-        Network.sendToPlayer(new VillagerMessage(prefix, text, v.getUUID()), p);
+        com.mcaaiexpansion.McaNet.send(com.mcaaiexpansion.McaNet.line(prefix, text, v.getUUID()), p);
     }
 
     private Speech() {

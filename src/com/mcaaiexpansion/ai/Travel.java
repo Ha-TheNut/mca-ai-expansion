@@ -33,7 +33,7 @@ public final class Travel {
     /** villager -> game time it was last sent somewhere (its path search is widened meanwhile) */
     private static final Map<UUID, Long> BOOSTED = new ConcurrentHashMap<>();
     private static final Map<UUID, Reach> REACH = new ConcurrentHashMap<>();
-    private static final ResourceLocation LONG_WALK = ResourceLocation.fromNamespaceAndPath("mca_ai_expansion", "long_walk");
+    private static final String LONG_WALK = "long_walk";
     private static final double LONG_RANGE = 128;
     private static final float LONG_NODES = 4F; // most extra search steps, for the longest walks (10 made villager pathing a quarter of the server's time)
 
@@ -81,11 +81,10 @@ public final class Travel {
         double range = Math.min(LONG_RANGE, dist + 32);
         AttributeInstance a = v.getAttribute(Attributes.FOLLOW_RANGE);
         if (a != null) {
-            AttributeModifier m = a.getModifier(LONG_WALK);
+            double m = com.mcaaiexpansion.V.modifier(a, LONG_WALK);
             double base = a.getBaseValue();
-            if (base < range && (m == null || Math.abs(m.amount() - (range - base)) > 8)) {
-                a.removeModifier(LONG_WALK);
-                a.addTransientModifier(new AttributeModifier(LONG_WALK, range - base, AttributeModifier.Operation.ADD_VALUE));
+            if (base < range && (Double.isNaN(m) || Math.abs(m - (range - base)) > 8)) {
+                com.mcaaiexpansion.V.setModifier(a, LONG_WALK, range - base, false);
             }
         }
         v.getNavigation().setMaxVisitedNodesMultiplier(dist <= 48 ? 2F : LONG_NODES);
@@ -96,7 +95,7 @@ public final class Travel {
         REACH.remove(v.getUUID());
         AttributeInstance a = v.getAttribute(Attributes.FOLLOW_RANGE);
         if (a != null) {
-            a.removeModifier(LONG_WALK);
+            com.mcaaiexpansion.V.removeModifier(a, LONG_WALK);
         }
         v.getNavigation().resetMaxVisitedNodesMultiplier();
     }

@@ -2,12 +2,10 @@ package com.mcaaiexpansion.ai;
 
 import com.mcaaiexpansion.mixin.AbstractVillagerOffersAccessor;
 import net.conczin.mca.entity.VillagerEntityMCA;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 
@@ -52,15 +50,7 @@ public final class Worth {
             Rarity r = s.getRarity();
             w *= r == Rarity.EPIC ? 8 : r == Rarity.RARE ? 4 : r == Rarity.UNCOMMON ? 2 : 1;
         }
-        ItemEnchantments ench = s.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        ItemEnchantments stored = s.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-        int levels = 0;
-        for (var e : ench.entrySet()) {
-            levels += e.getIntValue();
-        }
-        for (var e : stored.entrySet()) {
-            levels += e.getIntValue();
-        }
+        int levels = com.mcaaiexpansion.V.enchantLevels(s);
         return (w + 2.0 * levels) * ApothCompat.worthFactor(s); // an affix item is worth a good deal more
     }
 

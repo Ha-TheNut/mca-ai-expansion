@@ -86,13 +86,25 @@ public final class ClothScreen {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static AbstractConfigListEntry<?> entry(ConfigEntryBuilder eb, ModConfigSpec.ConfigValue<?> cv) {
         String key = cv.getPath().get(cv.getPath().size() - 1);
+        //#if MC>=12100
         ModConfigSpec.ValueSpec vs = cv.getSpec();
+        //#else
+        //$$ Object found = com.mcaaiexpansion.Config.SPEC.getSpec().get(cv.getPath());
+        //$$ if (!(found instanceof ModConfigSpec.ValueSpec)) {
+        //$$     found = com.mcaaiexpansion.ClientConfig.SPEC.getSpec().get(cv.getPath());
+        //$$ }
+        //$$ ModConfigSpec.ValueSpec vs = found instanceof ModConfigSpec.ValueSpec x ? x : null;
+        //#endif
         Component name = label(key);
         Component[] tip = vs != null && vs.getComment() != null && !vs.getComment().isBlank()
                 ? new Component[] {Component.literal(vs.getComment())} : new Component[0];
         Object value = cv.get();
         Object def = cv.getDefault();
+        //#if MC>=12100
         ModConfigSpec.Range<?> range = vs == null ? null : vs.getRange();
+        //#else
+        //$$ Range120 range = vs == null ? null : Range120.of(vs);
+        //#endif
         if (value instanceof Boolean b) {
             var c = (ModConfigSpec.ConfigValue<Boolean>) cv;
             return eb.startBooleanToggle(name, b).setDefaultValue((Boolean) def).setTooltip(tip).setSaveConsumer(c::set).build();
@@ -157,4 +169,42 @@ public final class ClothScreen {
 
     private ClothScreen() {
     }
+
+    //#if MC<12100
+    //$$ /** Forge 1.20.1 keeps ValueSpec's range class private: its min and max, read by reflection (null without a range). */
+    //$$ private static final class Range120 {
+    //$$     private final Object min, max;
+    //$$
+    //$$     private Range120(Object min, Object max) {
+    //$$         this.min = min;
+    //$$         this.max = max;
+    //$$     }
+    //$$
+    //$$     Object getMin() {
+    //$$         return min;
+    //$$     }
+    //$$
+    //$$     Object getMax() {
+    //$$         return max;
+    //$$     }
+    //$$
+    //$$     static Range120 of(ModConfigSpec.ValueSpec vs) {
+    //$$         try {
+    //$$             java.lang.reflect.Method m = ModConfigSpec.ValueSpec.class.getDeclaredMethod("getRange");
+    //$$             m.setAccessible(true);
+    //$$             Object r = m.invoke(vs);
+    //$$             if (r == null) {
+    //$$                 return null;
+    //$$             }
+    //$$             java.lang.reflect.Method min = r.getClass().getDeclaredMethod("getMin");
+    //$$             java.lang.reflect.Method max = r.getClass().getDeclaredMethod("getMax");
+    //$$             min.setAccessible(true);
+    //$$             max.setAccessible(true);
+    //$$             return new Range120(min.invoke(r), max.invoke(r));
+    //$$         } catch (ReflectiveOperationException e) {
+    //$$             return null;
+    //$$         }
+    //$$     }
+    //$$ }
+    //#endif
 }

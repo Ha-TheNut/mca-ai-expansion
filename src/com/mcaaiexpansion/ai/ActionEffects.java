@@ -1,11 +1,11 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.MoveState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -207,8 +207,8 @@ public final class ActionEffects {
         SimpleContainer inv = v.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            FoodProperties f = s.isEmpty() ? null : s.get(DataComponents.FOOD);
-            if (f == null || !f.effects().isEmpty() || s.has(DataComponents.CUSTOM_NAME) || s.getCount() <= Deals.heldTotal(v, s)) {
+            FoodProperties f = s.isEmpty() ? null : V.food(s);
+            if (f == null || V.hasEffects(f) || V.named(s) || s.getCount() <= Deals.heldTotal(v, s)) {
                 continue;
             }
             String name = ChatRouting.norm(s.getHoverName().getString());

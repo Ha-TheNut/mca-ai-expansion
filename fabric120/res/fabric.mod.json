@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "mca_ai_expansion",
+  "version": "${version}",
+  "name": "MCA AI Expansion",
+  "description": "Uses LLMs to bring MCA Reborn's villagers to life: they talk in character and act on what you say - follow, fight, work, guard, build and remember - within hearts, rank and personality limits. Bring your own AI key.",
+  "authors": ["Master_Nut"],
+  "contributors": [],
+  "contact": {
+    "homepage": "https://github.com/Ha-TheNut/mca-ai-expansion",
+    "sources": "https://github.com/Ha-TheNut/mca-ai-expansion",
+    "issues": "https://github.com/Ha-TheNut/mca-ai-expansion/issues"
+  },
+  "license": "GPL-3.0-only",
+  "icon": "mca_ai_expansion_icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.mcaaiexpansion.fabric.FabricMod"],
+    "client": ["com.mcaaiexpansion.fabric.FabricClient"],
+    "modmenu": ["com.mcaaiexpansion.fabric.ModMenuScreen"]
+  },
+  "mixins": [
+    "mca_ai_expansion.mixins.json",
+    "mca_ai_expansion.fabric.mixins.json",
+    "mca_ai_expansion.v120.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*",
+    "mca": ">=7.7.0",
+    "forgeconfigapiport": ">=8.0.0"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

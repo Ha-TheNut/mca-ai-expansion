@@ -1,7 +1,6 @@
 package com.mcaaiexpansion.ai;
 
 import net.conczin.mca.entity.VillagerEntityMCA;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -13,7 +12,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
@@ -261,14 +259,7 @@ public final class Combat {
         if (s.isEmpty()) {
             return 0;
         }
-        double sum = 0;
-        ItemAttributeModifiers mods = s.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        for (ItemAttributeModifiers.Entry e : mods.modifiers()) {
-            if (e.attribute().equals(Attributes.ATTACK_DAMAGE)) {
-                sum += e.modifier().amount();
-            }
-        }
-        return sum;
+        return com.mcaaiexpansion.V.attackDamage(s);
     }
 
     /** Called every 2 ticks for every villager (server). */

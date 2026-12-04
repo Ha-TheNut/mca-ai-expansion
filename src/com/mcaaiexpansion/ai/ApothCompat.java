@@ -99,14 +99,17 @@ public final class ApothCompat {
         return s;
     }
 
+    //#if MC>=12100
     private static boolean triedType;
     private static net.minecraft.core.component.DataComponentType<?> rarityType;
+    //#endif
 
     /** How much more an Apotheosis affix item is worth than a plain one: 1 for plain items (or without Apotheosis). */
     public static double worthFactor(ItemStack s) {
         if (s.isEmpty() || s.getMaxStackSize() > 1) {
             return 1;
         }
+        //#if MC>=12100
         if (!triedType) {
             triedType = true;
             rarityType = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.fromNamespaceAndPath("apotheosis", "rarity"));
@@ -118,8 +121,19 @@ public final class ApothCompat {
         if (h == null) {
             return 1;
         }
+        //#else
+        //$$ net.minecraft.nbt.CompoundTag affix = s.getTagElement("affix_data");
+        //$$ if (affix == null || !affix.contains("rarity")) {
+        //$$     return 1;
+        //$$ }
+        //$$ Object h = affix.getString("rarity");
+        //#endif
         try {
+            //#if MC>=12100
             Object id = h.getClass().getMethod("getId").invoke(h);
+            //#else
+            //$$ Object id = ResourceLocation.tryParse((String) h);
+            //#endif
             String r = id instanceof ResourceLocation rl ? rl.getPath() : String.valueOf(id);
             return switch (r) {
                 case "common" -> 1.5;

@@ -1,5 +1,6 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.google.gson.Gson;
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
@@ -203,7 +204,7 @@ public final class Quests {
         if (q == null || q.done || !q.kind.equals("fetch")) {
             return;
         }
-        boolean fits = q.item.equals("food") ? stack.get(net.minecraft.core.component.DataComponents.FOOD) != null : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(q.item);
+        boolean fits = q.item.equals("food") ? V.food(stack) != null : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(q.item);
         if (!fits) {
             return;
         }

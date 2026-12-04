@@ -1,9 +1,9 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.mcaaiexpansion.McaAiExpansion;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
@@ -17,12 +17,8 @@ import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionBrewing;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 
 import java.util.ArrayDeque;
@@ -131,8 +127,7 @@ public final class Crafting {
             return new Made(false, "", 0, "refused: you do not know any such thing as " + what);
         }
         List<Recipe<?>> recipes = new ArrayList<>();
-        for (RecipeHolder<?> h : level.getServer().getRecipeManager().getRecipes()) {
-            Recipe<?> r = h.value();
+        for (Recipe<?> r : V.recipes(level.getServer())) {
             ItemStack out = result(r, level);
             if (out.is(target) && !r.getIngredients().isEmpty() && r.getIngredients().stream().noneMatch(i -> i.test(out))) {
                 recipes.add(r);
@@ -242,8 +237,7 @@ public final class Crafting {
         }
         return BUILD_RECIPES.computeIfAbsent(target, t -> {
             List<Recipe<?>> out = new ArrayList<>();
-            for (RecipeHolder<?> h : level.getServer().getRecipeManager().getRecipes()) {
-                Recipe<?> r = h.value();
+            for (Recipe<?> r : V.recipes(level.getServer())) {
                 if (r.getType() != RecipeType.CRAFTING && r.getType() != RecipeType.STONECUTTING) {
                     continue;
                 }
@@ -483,8 +477,7 @@ public final class Crafting {
             synchronized (CRAFTING_BY_OUTPUT) {
                 if (mgr != craftingByOutputOf) {
                     CRAFTING_BY_OUTPUT.clear();
-                    for (RecipeHolder<?> h : level.getServer().getRecipeManager().getRecipes()) {
-                        Recipe<?> r = h.value();
+                    for (Recipe<?> r : V.recipes(level.getServer())) {
                         if (r.getType() != RecipeType.CRAFTING) {
                             continue;
                         }
@@ -523,25 +516,24 @@ public final class Crafting {
             return new Made(false, "", 0, "refused: you do not know a potion called " + q);
         }
         Item kind = q.contains("lingering") ? Items.LINGERING_POTION : q.contains("splash") ? Items.SPLASH_POTION : Items.POTION;
-        PotionBrewing brewing = level.potionBrewing();
         SimpleContainer inv = v.getInventory();
         List<ItemStack> sim = copy(inv);
         Map<Item, Integer> held = held(v, inv, forPlayer);
         List<Item> have = new ArrayList<>();
         for (ItemStack s : sim) {
-            if (!s.isEmpty() && brewing.isIngredient(s) && !have.contains(s.getItem())) {
+            if (!s.isEmpty() && V.isBrewingIngredient(level, s) && !have.contains(s.getItem())) {
                 have.add(s.getItem());
             }
         }
-        List<Item> path = path(brewing, have, want, kind);
+        List<Item> path = path(level, have, want, kind);
         if (path == null) {
             List<Item> all = new ArrayList<>();
             for (Item it : BuiltInRegistries.ITEM) {
-                if (brewing.isIngredient(new ItemStack(it))) {
+                if (V.isBrewingIngredient(level, new ItemStack(it))) {
                     all.add(it);
                 }
             }
-            List<Item> needs = path(brewing, all, want, kind);
+            List<Item> needs = path(level, all, want, kind);
             List<String> words = new ArrayList<>();
             if (needs != null) {
                 for (Item it : needs) {
@@ -556,8 +548,7 @@ public final class Crafting {
         Map<String, Integer> used = new LinkedHashMap<>();
         List<ItemStack> extra = new ArrayList<>();
         while (made < n) {
-            int bottles = count(sim, held, s -> s.is(Items.GLASS_BOTTLE) || s.is(Items.POTION) && s.get(DataComponents.POTION_CONTENTS) != null
-                    && s.get(DataComponents.POTION_CONTENTS).is(Potions.WATER));
+            int bottles = count(sim, held, s -> s.is(Items.GLASS_BOTTLE) || V.isWaterBottle(s));
             int batch = Math.min(3, Math.min(n - made, bottles));
             if (batch <= 0) {
                 break;
@@ -568,13 +559,12 @@ public final class Crafting {
                 ok &= take(trial, held, s -> s.is(it), used, extra);
             }
             for (int b = 0; b < batch && ok; b++) {
-                ok = take(trial, held, s -> s.is(Items.GLASS_BOTTLE) || s.is(Items.POTION) && s.get(DataComponents.POTION_CONTENTS) != null
-                        && s.get(DataComponents.POTION_CONTENTS).is(Potions.WATER), used, extra);
+                ok = take(trial, held, s -> s.is(Items.GLASS_BOTTLE) || V.isWaterBottle(s), used, extra);
             }
             if (!ok) {
                 break;
             }
-            add(trial, PotionContents.createItemStack(kind, want).copyWithCount(batch), extra);
+            add(trial, V.potion(kind, want).copyWithCount(batch), extra);
             sim = trial;
             made += batch;
         }
@@ -583,24 +573,24 @@ public final class Crafting {
                     + String.join(", ", path.stream().map(Crafting::name).toList()) + ". Tell them what you need");
         }
         commit(v, inv, sim, extra, forPlayer);
-        String pname = PotionContents.createItemStack(kind, want).getHoverName().getString();
+        String pname = V.potion(kind, want).getHoverName().getString();
         McaAiExpansion.LOG.info("[craft] {} brewed {} {} (used {})", v.getName().getString(), made, pname, used);
         Diary.add(v, "you brewed " + made + " " + pname);
-        List<ItemStack> out = pull(inv, PotionContents.createItemStack(kind, want), made);
+        List<ItemStack> out = pull(inv, V.potion(kind, want), made);
         return new Made(true, BuiltInRegistries.ITEM.getKey(kind).toString(), made, CraftJobs.queue(v, forPlayer, deliver, out, made + " " + pname, "(" + used + ")"));
     }
 
     /** The ingredients, in order, from a water bottle to the wanted potion with what is available; null if none. */
-    private static List<Item> path(PotionBrewing brewing, List<Item> have, Holder<Potion> want, Item kind) {
+    private static List<Item> path(ServerLevel level, List<Item> have, Holder<Potion> want, Item kind) {
         record Node(ItemStack stack, List<Item> path) {
         }
         ArrayDeque<Node> queue = new ArrayDeque<>();
-        queue.add(new Node(PotionContents.createItemStack(Items.POTION, Potions.WATER), List.of()));
+        queue.add(new Node(V.potion(Items.POTION, V.waterPotion()), List.of()));
         Set<String> seen = new HashSet<>();
         while (!queue.isEmpty()) {
             Node at = queue.poll();
-            PotionContents pc = at.stack().get(DataComponents.POTION_CONTENTS);
-            if (pc != null && pc.is(want) && at.stack().is(kind)) {
+            Holder<Potion> pc = V.potionOf(at.stack());
+            if (pc != null && pc.value() == want.value() && at.stack().is(kind)) {
                 return at.path();
             }
             if (at.path().size() >= 5) {
@@ -608,10 +598,10 @@ public final class Crafting {
             }
             for (Item it : have) {
                 ItemStack ing = new ItemStack(it);
-                if (brewing.hasMix(at.stack(), ing)) {
-                    ItemStack next = brewing.mix(ing, at.stack().copy());
-                    PotionContents npc = next.get(DataComponents.POTION_CONTENTS);
-                    String key = BuiltInRegistries.ITEM.getKey(next.getItem()) + "/" + (npc == null ? "" : npc.potion().map(h -> h.getRegisteredName()).orElse(""));
+                if (V.hasMix(level, at.stack(), ing)) {
+                    ItemStack next = V.mix(level, ing, at.stack().copy());
+                    Holder<Potion> npc = V.potionOf(next);
+                    String key = BuiltInRegistries.ITEM.getKey(next.getItem()) + "/" + (npc == null ? "" : V.potionId(npc));
                     if (seen.add(key)) {
                         List<Item> p = new ArrayList<>(at.path());
                         p.add(it);
@@ -648,7 +638,7 @@ public final class Crafting {
     static boolean trade(String job, ItemStack out, RecipeType<?> type) {
         Item it = out.getItem();
         String p = BuiltInRegistries.ITEM.getKey(it).getPath();
-        boolean food = out.has(DataComponents.FOOD);
+        boolean food = V.isFood(out);
         return switch (job) {
             case "toolsmith" -> it instanceof DiggerItem || it instanceof ShearsItem || p.matches(".*(pickaxe|shovel|_axe|_hoe|shears|flint_and_steel|bucket|clock|compass|chain|lantern|anvil).*");
             case "weaponsmith" -> it instanceof SwordItem || p.matches(".*(sword|_axe|mace|trident|dagger|spear).*");

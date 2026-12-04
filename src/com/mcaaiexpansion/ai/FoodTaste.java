@@ -1,14 +1,13 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.mcaaiexpansion.McaAiExpansion;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -56,8 +55,7 @@ final class FoodTaste {
         Map<Item, Set<Item>> direct = new HashMap<>();
         Map<Item, Item> oneStep = new HashMap<>();
         try {
-            for (RecipeHolder<?> h : server.getRecipeManager().getRecipes()) {
-                Recipe<?> r = h.value();
+            for (Recipe<?> r : V.recipes(server)) {
                 ItemStack out;
                 try {
                     out = r.getResultItem(server.registryAccess());
@@ -94,7 +92,7 @@ final class FoodTaste {
         Map<Item, Set<Item>> rs = new HashMap<>();
         Map<Item, Integer> count = new HashMap<>();
         for (Item it : BuiltInRegistries.ITEM) {
-            if (!new ItemStack(it).has(DataComponents.FOOD)) {
+            if (!V.isFood(new ItemStack(it))) {
                 continue;
             }
             Set<Item> r = new HashSet<>();
@@ -248,7 +246,7 @@ final class FoodTaste {
 
     /** Something you would call a food or an ingredient: edible, or tagged as a crop, food, egg, milk or the like. */
     private static boolean foodLike(Item it) {
-        if (new ItemStack(it).has(DataComponents.FOOD)) {
+        if (V.isFood(new ItemStack(it))) {
             return true;
         }
         if (path(it).matches(".*(wheat|milk|egg|sugar|cocoa|honey|flour|rice|onion|tomato|cabbage|garlic|pepper|corn|bean|grape|lemon|olive|nut|spice|salt|butter|cheese).*")) {

@@ -1,5 +1,6 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -1036,7 +1037,7 @@ public final class Brain {
             }
             sb.append("\n===== TOOL DEFINITIONS =====\n").append(toolJson).append("\n");
             String name = c.villagerName().replaceAll("[^A-Za-z0-9_-]", "_");
-            java.nio.file.Path file = server.getServerDirectory().resolve("logs").resolve("mca_ai_expansion_prompts").resolve(name + ".txt");
+            java.nio.file.Path file = V.serverDir(server).resolve("logs").resolve("mca_ai_expansion_prompts").resolve(name + ".txt");
             com.mcaaiexpansion.Persist.write(file, sb.toString());
         } catch (Exception e) {
             McaAiExpansion.LOG.debug("Could not write the prompt dump", e);
@@ -1059,7 +1060,7 @@ public final class Brain {
                         total += t.getB().length();
                     }
                     while (total > limit && mem.size() > 2) {
-                        total -= mem.removeFirst().getB().length();
+                        total -= mem.remove(0).getB().length();
                     }
                 }
                 com.mcaaiexpansion.ChatMemory.lastInteractions().put(id, villager.level().getGameTime());

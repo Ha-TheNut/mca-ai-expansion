@@ -1,11 +1,11 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.Memories;
 import net.conczin.mca.entity.ai.MoveState;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -67,7 +67,7 @@ public final class Sickness {
         if (!on() || !turning(v) || !cures(hand)) {
             return false;
         }
-        cure(v, p.hasInfiniteMaterials() ? hand.copyWithCount(1) : hand.split(1), p, null);
+        cure(v, V.infinite(p) ? hand.copyWithCount(1) : hand.split(1), p, null);
         return true;
     }
 
@@ -169,7 +169,7 @@ public final class Sickness {
         String what = one.getHoverName().getString();
         int progress = Math.round(Math.max(0, Relations.infection(v)) * 100);
         v.setInfected(false);
-        if (one.has(DataComponents.FOOD)) {
+        if (V.isFood(one)) {
             v.eat(level, one);
         } else {
             level.playSound(null, v.blockPosition(), SoundEvents.GENERIC_EAT, v.getSoundSource(), 1.0F, 1.0F);

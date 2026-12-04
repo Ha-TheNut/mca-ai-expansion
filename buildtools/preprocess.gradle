@@ -1,0 +1,127 @@
+// Source preprocessor for the Minecraft 1.20.1 builds. The code in ../src is written for 1.21.1 and compiles as it is
+// there; for 1.20.1 it is copied to build/pp-src with two kinds of changes:
+//
+// 1. Renames that are the same everywhere (the table below): class and package names that moved, factory methods.
+// 2. Version blocks, for code that really differs. The 1.21.1 code stays live, the 1.20.1 code is commented out with //$$:
+//        //#if MC>=12100
+//        stack.set(DataComponents.CUSTOM_NAME, name);
+//        //#else
+//        //$$ stack.setHoverName(name);
+//        //#endif
+//    In the 1.20.1 copy the active branch loses its "//$$ " and the other branch is blanked (line numbers stay the same,
+//    so crash reports point at the right lines in ../src).
+//
+// Usage in a build.gradle:   ext.ppMc = 12001; ext.ppSrc = ['../src', ...]; apply from: '../buildtools/preprocess.gradle'
+// then use files(ppOut) as the java source dir.
+
+def mc = project.ext.ppMc as int
+def renames = [
+        'net.neoforged.neoforge.common.ModConfigSpec' : 'net.minecraftforge.common.ForgeConfigSpec',
+        'ModConfigSpec'                                : 'ForgeConfigSpec',
+        'net.neoforged.fml.config.ModConfig'          : 'net.minecraftforge.fml.config.ModConfig',
+        'isSameItemSameComponents('                   : 'isSameItemSameTags(',
+        'net.conczin.mca.registry.ProfessionsMCA'     : 'net.conczin.mca.ProfessionsMCA',
+        'net.conczin.mca.registry.SoundsMCA'          : 'net.conczin.mca.SoundsMCA',
+        'ProfessionsMCA.NEEDS_NO_HOME'                : 'ProfessionsMCA.needsNoHome',
+        'net.minecraft.network.protocol.common.custom.CustomPacketPayload': 'com.mcaaiexpansion.v120.CustomPacketPayload',
+        'net.minecraft.network.codec.StreamCodec'     : 'com.mcaaiexpansion.v120.StreamCodec',
+        'net.minecraft.network.RegistryFriendlyByteBuf': 'net.minecraft.network.FriendlyByteBuf',
+        'RegistryFriendlyByteBuf'                      : 'FriendlyByteBuf',
+]
+project.ext.ppRenames = renames
+// pattern -> replacement, after the renames
+def regexes = [
+        // ResourceLocation factories -> 1.20.1's constructors
+        [~/(?:net\.minecraft\.resources\.)?ResourceLocation\.(?:parse|fromNamespaceAndPath|withDefaultNamespace)\(/, 'new net.minecraft.resources.ResourceLocation('],
+        // MCA 1.20.1 registers through RegistryRef handles: ProfessionsMCA.GUARD -> ProfessionsMCA.GUARD.get()
+        [~/\b(ProfessionsMCA|SoundsMCA|MemoryModuleTypeMCA)\.([A-Z][A-Z0-9_]+)\b(?!\.get\(\))/, '$1.$2.get()'],
+        // config lists: 1.20.1 has no "new element" supplier, and defineListAllowEmpty takes the path as a list
+        [~/, \(\) -> ("[^"]*"|[0-9.]+), (o2?) ->/, ', $2 ->'],
+        [~/defineListAllowEmpty\("(\w+)", (java\.util\.List\.of\([^)]*\))/, 'defineListAllowEmpty(java.util.List.of("$1"), () -> $2'],
+]
+
+def evalCond = { String c ->
+    def m = (c =~ /MC\s*(>=|<=|<|>|==|!=)\s*(\d+)/)
+    if (!m.find()) {
+        throw new GradleException("preprocess: cannot read condition '" + c + "'")
+    }
+    int v = m.group(2) as int
+    switch (m.group(1)) {
+        case '>=': return mc >= v
+        case '<=': return mc <= v
+        case '<': return mc < v
+        case '>': return mc > v
+        case '==': return mc == v
+        default: return mc != v
+    }
+}
+
+project.ext.ppLine = { String path ->
+    // state per file: stack of [active?, any branch taken?]
+    def stack = []
+    return { String line ->
+        def t = line.trim()
+        if (t.startsWith('//#if ')) {
+            def on = evalCond(t.substring(5))
+            stack.push([on, on])
+            return ''
+        }
+        if (t.startsWith('//#elseif ')) {
+            def s = stack.last()
+            def on = !s[1] && evalCond(t.substring(9))
+            s[0] = on
+            s[1] = s[1] || on
+            return ''
+        }
+        if (t == '//#else') {
+            def s = stack.last()
+            s[0] = !s[1]
+            s[1] = true
+            return ''
+        }
+        if (t == '//#endif') {
+            stack.pop()
+            return ''
+        }
+        if (stack.any { !it[0] }) {
+            return ''
+        }
+        def out = line
+        if (!stack.isEmpty()) {
+            out = out.replaceFirst(/^(\s*)\/\/\$\$ ?/, '$1')
+        }
+        renames.each { k, v -> out = out.replace(k, v) }
+        regexes.each { r -> out = r[0].matcher(out).replaceAll(r[1]) }
+        return out
+    }
+}
+
+def ppOut = layout.buildDirectory.dir('pp-src').get().asFile
+project.ext.ppOut = ppOut
+
+tasks.register('preprocessSources') {
+    def srcs = project.ext.ppSrc.collect { file(it) }
+    inputs.files(srcs).withPropertyName('sources')
+    inputs.property('mc', mc)
+    inputs.property('renames', renames.toString() + regexes.toString())
+    inputs.file(file('../buildtools/preprocess.gradle'))
+    outputs.dir(ppOut)
+    doLast {
+        project.delete(ppOut)
+        srcs.each { root ->
+            fileTree(root).each { f ->
+                def rel = root.toPath().relativize(f.toPath()).toString()
+                def dest = new File(ppOut, rel)
+                dest.parentFile.mkdirs()
+                if (f.name.endsWith('.java')) {
+                    def fn = project.ext.ppLine(rel)
+                    def lines = f.getText('UTF-8').split('\n', -1).collect { fn(it.replace('\r', '')) }
+                    dest.setText(lines.join('\n'), 'UTF-8')
+                } else {
+                    dest.bytes = f.bytes
+                }
+            }
+        }
+    }
+}
+tasks.named('compileJava') { dependsOn 'preprocessSources' }

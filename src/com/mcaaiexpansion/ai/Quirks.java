@@ -1,5 +1,6 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mcaaiexpansion.Config;
@@ -8,7 +9,6 @@ import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -353,11 +353,11 @@ public final class Quirks {
         for (Item it : BuiltInRegistries.ITEM) {
             ItemStack s = new ItemStack(it);
             String path = BuiltInRegistries.ITEM.getKey(it).getPath();
-            FoodProperties f = s.get(DataComponents.FOOD);
-            if (f != null && f.nutrition() >= 2 && f.effects().isEmpty() && !path.matches(".*(raw|rotten|poison|spider|suspicious|puffer|chorus|_seeds|kelp|cookie_dough|dough).*")) {
+            FoodProperties f = V.food(s);
+            if (f != null && V.nutrition(f) >= 2 && !V.hasEffects(f) && !path.matches(".*(raw|rotten|poison|spider|suspicious|puffer|chorus|_seeds|kelp|cookie_dough|dough).*")) {
                 fs.add(it);
             }
-            if (s.has(DataComponents.JUKEBOX_PLAYABLE)) {
+            if (V.isMusicDisc(s)) {
                 ds.add(it);
             }
         }
@@ -628,7 +628,7 @@ public final class Quirks {
         Item it = s.getItem();
         String id = BuiltInRegistries.ITEM.getKey(it).toString();
         if (!q.likes.isEmpty() || !q.dislikes.isEmpty() || !q.diet.isEmpty()) {
-            boolean food = s.has(DataComponents.FOOD);
+            boolean food = V.isFood(s);
             if (food && !FoodTaste.allowed(q.diet, it)) {
                 return -2;
             }

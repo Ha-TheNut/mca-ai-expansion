@@ -1,5 +1,6 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mcaaiexpansion.Config;
@@ -10,7 +11,6 @@ import net.conczin.mca.entity.ai.MoveState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -248,13 +248,13 @@ public final class Plans {
         var inv = v.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            FoodProperties food = s.isEmpty() ? null : s.get(DataComponents.FOOD);
-            if (food == null || !food.effects().isEmpty() || s.has(DataComponents.CUSTOM_NAME) || s.getCount() <= Deals.heldTotal(v, s)) {
+            FoodProperties food = s.isEmpty() ? null : V.food(s);
+            if (food == null || V.hasEffects(food) || V.named(s) || s.getCount() <= Deals.heldTotal(v, s)) {
                 continue;
             }
             ItemStack bite = s.copyWithCount(1);
             inv.removeItem(i, 1);
-            v.heal(food.nutrition() / 2.0F);
+            v.heal(V.nutrition(food) / 2.0F);
             v.playSound(SoundEvents.GENERIC_EAT, 0.6F, 1.0F);
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, bite), v.getX(), v.getEyeY() - 0.2, v.getZ(), 6, 0.15, 0.1, 0.15, 0.04);
             return;

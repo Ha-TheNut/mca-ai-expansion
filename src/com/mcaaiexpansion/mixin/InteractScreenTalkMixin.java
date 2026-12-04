@@ -4,7 +4,11 @@ import com.mcaaiexpansion.ClientConfig;
 import com.mcaaiexpansion.client.ClientTalk;
 import net.conczin.mca.client.gui.AbstractDynamicScreen;
 import net.conczin.mca.client.gui.InteractScreen;
+//#if MC>=12100
 import net.conczin.mca.client.gui.MCAButton;
+//#else
+//$$ import net.conczin.mca.client.gui.Button;
+//#endif
 import net.conczin.mca.entity.VillagerLike;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -70,7 +74,11 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
     }
 
     @Inject(method = "buttonPressed", at = @At("HEAD"), cancellable = true, remap = false)
+    //#if MC>=12100
     private void mcaai$talkButton(MCAButton button, CallbackInfo ci) {
+    //#else
+    //$$ private void mcaai$talkButton(Button button, CallbackInfo ci) {
+    //#endif
         if (!"gui.button.talk".equals(button.identifier()) || !ClientConfig.menuTalk()) {
             return;
         }
@@ -116,7 +124,7 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
             if (com.mcaaiexpansion.client.AddonCompat.openTownsteadDialogue(this.villager)) {
                 return;
             }
-            net.conczin.mca.network.Network.sendToServer(new net.conczin.mca.network.c2s.InteractionDialogueInitMessage(this.villager.asEntity().getUUID()));
+            com.mcaaiexpansion.McaNet.openMcaDialogue(this.villager.asEntity().getUUID());
             return;
         }
         int half = mcaai$half();
@@ -248,9 +256,13 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
 
     /** MCA's own lines while talking (the result of a custom): into the conversation instead of MCA's box. */
     @Inject(method = "setLastPhrase", at = @At("HEAD"), cancellable = true, remap = false)
+    //#if MC>=12100
     private void mcaai$mcaLine(Component text, boolean silent, CallbackInfo ci) {
+    //#else
+    //$$ private void mcaai$mcaLine(net.minecraft.network.chat.MutableComponent text, boolean silent, CallbackInfo ci) {
+    //#endif
         if (this.mcaai$talk) {
-            ClientTalk.addLocal("v|" + this.villager.transformMessage(text).getString());
+            ClientTalk.addLocal("v|" + this.villager.transformMessage(text.copy()).getString());
             ci.cancel();
         }
     }

@@ -1,7 +1,7 @@
 package com.mcaaiexpansion.ai;
 
+import com.mcaaiexpansion.V;
 import net.conczin.mca.entity.VillagerEntityMCA;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
@@ -94,7 +94,7 @@ public final class Personalities {
 
     /** Relaxed: food gifts please them half as much again (at least 1 heart more). */
     public static int giftBonus(VillagerEntityMCA v, ItemStack gift, int value) {
-        if (value <= 0 || !is(v, "relaxed") || !gift.has(DataComponents.FOOD)) {
+        if (value <= 0 || !is(v, "relaxed") || !V.isFood(gift)) {
             return 0;
         }
         return Math.max(1, Math.round(value * 0.5f));

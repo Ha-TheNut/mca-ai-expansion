@@ -16,7 +16,9 @@ import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.FoodOnAStickItem;
 import net.minecraft.world.item.ItemStack;
+//#if MC>=12100
 import net.minecraft.world.item.MaceItem;
+//#endif
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.SwordItem;
@@ -57,9 +59,17 @@ public final class Repairs {
         }
         var it = s.getItem();
         String id = BuiltInRegistries.ITEM.getKey(it).getPath();
+        //#if MC>=12100
         boolean leather = it instanceof ArmorItem a && a.getMaterial().is(ArmorMaterials.LEATHER);
+        //#else
+        //$$ boolean leather = it instanceof ArmorItem a && a.getMaterial() == ArmorMaterials.LEATHER;
+        //#endif
         return switch (job) {
+            //#if MC>=12100
             case "weaponsmith" -> it instanceof SwordItem || it instanceof AxeItem || it instanceof MaceItem || it instanceof TridentItem;
+            //#else
+            //$$ case "weaponsmith" -> it instanceof SwordItem || it instanceof AxeItem || it instanceof TridentItem;
+            //#endif
             case "toolsmith" -> it instanceof DiggerItem || it instanceof ShearsItem || it instanceof FlintAndSteelItem;
             case "armorer" -> it instanceof ArmorItem && !leather || it instanceof ShieldItem;
             case "leatherworker" -> leather || id.equals("elytra");

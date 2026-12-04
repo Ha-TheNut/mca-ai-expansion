@@ -13,7 +13,6 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 
 import java.util.ArrayList;
@@ -220,7 +219,12 @@ public final class Stock {
         if (g.id().equals("potion")) {
             var kinds = List.of(Potions.HEALING, Potions.REGENERATION, Potions.SWIFTNESS, Potions.FIRE_RESISTANCE, Potions.NIGHT_VISION, Potions.STRENGTH,
                     Potions.WATER_BREATHING, Potions.LEAPING);
-            s = PotionContents.createItemStack(level >= 3 && r.nextInt(3) == 0 ? Items.SPLASH_POTION : Items.POTION, kinds.get(r.nextInt(Math.min(kinds.size(), 3 + level))));
+            //#if MC>=12100
+            var kind = kinds.get(r.nextInt(Math.min(kinds.size(), 3 + level)));
+            //#else
+            //$$ var kind = BuiltInRegistries.POTION.wrapAsHolder(kinds.get(r.nextInt(Math.min(kinds.size(), 3 + level))));
+            //#endif
+            s = com.mcaaiexpansion.V.potion(level >= 3 && r.nextInt(3) == 0 ? Items.SPLASH_POTION : Items.POTION, kind);
         } else {
             Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(g.id())).orElse(null);
             if (item == null || item == Items.AIR) {

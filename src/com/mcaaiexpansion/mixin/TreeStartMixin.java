@@ -61,7 +61,7 @@ public abstract class TreeStartMixin {
                     continue;
                 }
                 Contracts.addYield(v, v.getInventory(), new ItemStack(state.getBlock(), 1));
-                tool.hurtAndBreak(1, v, EquipmentSlot.MAINHAND);
+                com.mcaaiexpansion.V.wearMainHand(tool, v);
             }
             ci.cancel();
         } catch (Throwable ignored) {
