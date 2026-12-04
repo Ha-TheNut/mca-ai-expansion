@@ -55,7 +55,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
     @Unique
     private boolean mcaai$on, mcaai$refused, mcaai$baseline, mcaai$spoke, mcaai$history;
     @Unique
-    private int mcaai$serial = -1, mcaai$scroll;
+    private int mcaai$serial = -1, mcaai$scroll, mcaai$ticks;
     @Unique
     private List<String> mcaai$seen = new ArrayList<>();
     @Unique
@@ -142,6 +142,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
             return;
         }
         TownsteadTalk.hideChoices(this);
+        this.mcaai$ticks++;
         if (ClientTalk.takeRefused(this.villagerUUID)) {
             ClientTalk.close(); // the server does not do menu talk: Townstead's dialogue as it is
             this.mcaai$refused = true;
@@ -155,8 +156,9 @@ public abstract class TownsteadDialogueMixin extends Screen {
         }
         if (this.mcaai$spoke) {
             TownsteadTalk.takeHeld(); // MCA's scripted lines would talk over the AI
-        } else if (this.mcaai$serial >= 0 && !ClientTalk.thinking() && this.mcaai$queue.isEmpty()) {
-            Component held = TownsteadTalk.takeHeld(); // no AI greeting is coming: the scripted line after all
+        } else if (this.mcaai$ticks > 100 && this.mcaai$serial >= 0 && !ClientTalk.thinking() && this.mcaai$queue.isEmpty()) {
+            // 5 seconds and no AI greeting (greetings off, or slow to start): the scripted line after all
+            Component held = TownsteadTalk.takeHeld();
             if (held != null) {
                 this.mcaai$show(held);
             }
