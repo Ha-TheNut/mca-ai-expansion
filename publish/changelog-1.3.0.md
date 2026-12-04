@@ -37,6 +37,7 @@ Now on Minecraft 1.20.1 (Forge and Fabric) as well as 1.21.1 (NeoForge and Fabri
 - Outlaws: villagers now know what MCA's outlaw rank means (the village's goodwill toward you adds up to below zero) and who dislikes you most, so they can tell you why you're unwelcome.
 
 **Also**
+- In the talk menu the villager stands still facing you until you close it, and one who is too far away to hear says so instead of leaving you waiting.
 - Sleeping villagers don't talk: MCA's menu buttons are greyed out while they sleep (in a bed or resting), and chat gets a sleepy "Zzz...".
 - A villager's inventory is its own: only family, your hired mercenary, or someone it trusts (75 hearts by default) may open it, even where another addon shows the button to everyone.
 - Townstead: villagers with a job stay out of the guard draft, the infection cure is checked before Townstead's gift reactions, and chat colours are added after Townstead has routed the line.
