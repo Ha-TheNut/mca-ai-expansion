@@ -155,7 +155,7 @@ When the chat AI is on, what players say to villagers, along with details about 
 - MCA Reborn 7.7 or 7.8 on 1.21.1; MCA Reborn 7.7.1-beta.6 or later on 1.20.1.
 - Install on both the server and every client, at the same version.
 - Optional: Create 6 (schematics and clipboards) and Apotheosis (villager-made gear can come out as affix items), wherever they exist: Create on NeoForge 1.21.1 and on 1.20.1, Apotheosis on NeoForge 1.21.1 and Forge 1.20.1.
-- Works alongside other MCA addons. With Townstead, the Talk button opens Townstead's RPG dialogue (when it is on) and villagers know their hunger, thirst and tiredness. Tested with MCA Capitals, MCA Quests, Romantic Expansion, MCA Descendants and the Immersive Melodies compat.
+- Works alongside other MCA addons. With Townstead, villagers know their hunger, thirst and tiredness, and when the AI is not set up the Talk button falls back to Townstead's RPG dialogue. Tested with MCA Capitals, MCA Quests, Romantic Expansion, MCA Descendants and the Immersive Melodies compat.
 
 ## Configuration
 

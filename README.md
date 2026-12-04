@@ -125,7 +125,7 @@ Sections: `mood`, `chat`, `memory`, `brain` (endpoint, model and key overrides, 
 - MCA Reborn 7.7 or 7.8 on 1.21.1 (tested with 7.7.36 and 7.8.0-beta.1; one jar for both), MCA Reborn 7.7.1-beta.6 or later on 1.20.1 (tested with 7.7.1-beta.6 and 7.7.3)
 - MCA's chat AI set up (`/mca chatAI <model> <endpoint> <key>`) for the smart villagers
 - Optional: Create 6 (builders follow Create schematics; material lists on clipboards) and Apotheosis (villager-made gear can come out as affix items), where they exist (not for Fabric 1.21.1)
-- Other MCA addons: Townstead (Talk button hands over to its RPG dialogue, its needs feed the villagers' awareness), MCA Capitals, MCA Quests, Romantic Expansion, MCA Descendants and the Immersive Melodies compat were tested alongside
+- Other MCA addons: Townstead (its needs feed the villagers' awareness; without the AI the Talk button falls back to its RPG dialogue), MCA Capitals, MCA Quests, Romantic Expansion, MCA Descendants and the Immersive Melodies compat were tested alongside
 
 The mod must be installed on both the server and the clients, at the same version.
 

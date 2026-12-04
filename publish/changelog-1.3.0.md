@@ -6,5 +6,5 @@ Now on Minecraft 1.20.1 (Forge and Fabric) as well as 1.21.1 (NeoForge and Fabri
 - On 1.20.1, Create 6 builds work too: builders follow Create schematics and write material lists on clipboards.
 
 **Works with other MCA addons**
-- **Townstead:** when Townstead's RPG dialogue is on, the Talk button opens Townstead's dialogue instead of this mod's talk panel, and chat with villagers still uses the AI. Villagers know when they are hungry, thirsty or tired from Townstead's needs and say so. Villagers with a job stay out of the guard draft. The infection cure is checked before Townstead's gift reactions, and chat colours are added after Townstead has routed the line.
+- **Townstead:** the Talk button still opens this mod's AI talk panel. If the server has no AI set up (or menu talk is off), it falls back to Townstead's RPG dialogue instead of MCA's plain one. Villagers know when they are hungry, thirsty or tired from Townstead's needs and say so. Villagers with a job stay out of the guard draft. The infection cure is checked before Townstead's gift reactions, and chat colours are added after Townstead has routed the line.
 - Tested side by side with no conflicts: MCA Capitals, MCA Quests, Romantic Expansion (1.20.1), MCA Descendants and the Immersive Melodies compat (1.21.1).
