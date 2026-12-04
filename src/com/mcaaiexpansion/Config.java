@@ -508,8 +508,8 @@ public final class Config {
         ADDON_CONFIRM = b.comment("Village options so serious that the player must say yes to them in a second message before they happen",
                         "(the option's id, as in the addon's dialogue files).")
                 .defineList("confirmOptions", java.util.List.of("mcacapitals_seize_throne", "mcacapitals_declare_for_capital", "mcacapitals_declare_capital_accept",
-                        "mcacapitals_surrender_warrant", "mcacapitals_pay_warrant_fine", "mcacapitals_petition_throne", "mcacapitals_accuse_enemy"),
-                        () -> "mcacapitals_seize_throne", o -> o instanceof String);
+                        "mcacapitals_surrender_warrant", "mcacapitals_pay_warrant_fine", "mcacapitals_petition_throne",
+                        "mcacapitals_accuse_enemy"), () -> "mcacapitals_seize_throne", o -> o instanceof String);
         ADDON_AWARENESS = b.comment("Villagers know what other addons say about them and the player: titles, houses, the crown's view of the player,",
                 "news, needs, careers, shifts, the date, quests and reputation.").define("awareness", true);
         b.pop();

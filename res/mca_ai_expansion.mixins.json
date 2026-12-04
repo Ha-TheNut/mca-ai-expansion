@@ -42,7 +42,9 @@
   ],
   "client": [
     "VillagerChatColourMixin",
-    "InteractScreenTalkMixin"
+    "InteractScreenTalkMixin",
+    "TownsteadDialogueMixin",
+    "TownsteadDialogueBoxMixin"
   ],
   "injectors": {
     "defaultRequire": 0

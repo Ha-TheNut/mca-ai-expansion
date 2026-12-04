@@ -82,6 +82,9 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
         if (!"gui.button.talk".equals(button.identifier()) || !ClientConfig.menuTalk()) {
             return;
         }
+        if (com.mcaaiexpansion.client.AddonCompat.townsteadRpg()) {
+            return; // Townstead opens its RPG dialogue; the AI talk box is added to it there (TownsteadDialogueMixin)
+        }
         ci.cancel();
         this.clearWidgets();
         this.dialogQuestionText = null;

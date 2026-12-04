@@ -43,6 +43,14 @@ public final class ClientTalk {
         }
         lines = new ArrayList<>(h.lines());
         thinking = h.thinking();
+        serial++;
+    }
+
+    private static int serial;
+
+    /** Goes up by one with every conversation update from the server (for screens that show new lines as they come). */
+    public static int serial() {
+        return serial;
     }
 
     /** A line that happened on the client side (MCA's own words for a custom), shown until the next history arrives. */

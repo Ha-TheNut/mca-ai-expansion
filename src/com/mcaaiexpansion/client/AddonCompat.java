@@ -12,6 +12,19 @@ import net.minecraft.client.gui.screens.Screen;
  * (not MCA's plain one), so neither mod's feature is lost.
  */
 public final class AddonCompat {
+    /** Is Townstead's RPG dialogue on? Then the AI talk happens inside it (TownsteadDialogueMixin) instead of MCA's menu. */
+    public static boolean townsteadRpg() {
+        if (!Platform.isModLoaded("townstead")) {
+            return false;
+        }
+        try {
+            Class<?> cfg = Class.forName("com.aetherianartificer.townstead.TownsteadConfig");
+            return (boolean) cfg.getMethod("isRpgDialogueEnabled").invoke(null);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     public static boolean openTownsteadDialogue(VillagerLike<?> villager) {
         if (!Platform.isModLoaded("townstead")) {
             return false;
