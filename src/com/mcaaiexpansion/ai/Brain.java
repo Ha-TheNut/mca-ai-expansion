@@ -640,6 +640,13 @@ public final class Brain {
             sb.append(body).append('\n');
         }
         sb.append(AddonInfo.awareness(villager, player)); // Capitals' realm, Townstead's calendar and skills
+        if (Music.loaded()) { // Immersive Melodies: what the villager can play, or that it cannot
+            net.minecraft.world.item.ItemStack inst = Music.instrumentOf(villager);
+            sb.append(inst.isEmpty()
+                    ? Prompts.t("addons.no_instrument", "You have no musical instrument, so you cannot play music (someone could give you one).")
+                    : Prompts.t("addons.instrument", "You carry a {instrument} and can play tunes on it (play_song). Tunes you know: {songs}.",
+                    "instrument", inst.getHoverName().getString(), "songs", Music.list())).append('\n');
+        }
         String mind = Concerns.prompt(villager.getUUID()); // other addons' scripted chatter, kept in mind instead of said
         if (!mind.isEmpty()) {
             sb.append(mind).append('\n');

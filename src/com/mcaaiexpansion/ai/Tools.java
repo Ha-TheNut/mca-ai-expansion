@@ -350,6 +350,10 @@ public final class Tools {
                 }
             } else if (n.equals("give_quest") && AddonInfo.questsLoaded()) {
                 continue; // MCA Quests gives the quests (open_quests); two quest systems would clash
+            } else if (n.equals("play_song") || n.equals("stop_song")) {
+                if (!Music.loaded() || Music.instrumentOf(v).isEmpty()) {
+                    continue; // only for a villager that carries an instrument (Immersive Melodies)
+                }
             } else if (n.equals("open_quests")) {
                 if (!AddonInfo.questsLoaded()) {
                     continue;
@@ -830,6 +834,17 @@ public final class Tools {
                     try { minutes = args.get("minutes").getAsInt(); } catch (Throwable ignored) { }
                     return Quests.give(ctx.villager(), ctx.speaker(), str(args, "kind"), str(args, "what"), count, minutes, str(args, "place"), str(args, "task"));
                 }));
+
+        register(tool("play_song",
+                "Play a tune on your instrument when asked to (or when you feel like it and it fits): a song from the tunes you know. "
+                        + "If you are not sure which, pick one that suits the mood.",
+                schema("song", "string", "Which tune (its name, e.g. drunken sailor, skyrim, the bard's song)"),
+                (ctx, args) -> Music.play(ctx.villager(), str(args, "song"))));
+
+        register(tool("stop_song",
+                "Stop playing your instrument.",
+                schema(),
+                (ctx, args) -> Music.stop(ctx.villager())));
 
         register(tool("open_quests",
                 "Tell the player about the jobs and favours you have for them, so they can take one on, when they ask for work or a task, "
