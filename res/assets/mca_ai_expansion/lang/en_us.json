@@ -213,6 +213,7 @@
   "mca_ai_expansion.quest.progress": "Task for %s: %s",
   "mca_ai_expansion.quest.done": "[Task done] %s: \"%s\"",
   "mca_ai_expansion.configuration.heartsTalkMax": "Most Hearts per Message",
+  "mca_ai_expansion.configuration.slowMcaHearts": "Slow MCA Hearts (Gifts and Interactions)",
   "mca_ai_expansion.configuration.heartsGiftMax": "Most Hearts per Gift",
   "mca_ai_expansion.configuration.heartsInteractionMax": "Most Hearts per MCA Interaction",
   "mca_ai_expansion.configuration.orderedPlayerAttacks": "Ordered Attacks on Players",

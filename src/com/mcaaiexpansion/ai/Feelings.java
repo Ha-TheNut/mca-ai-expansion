@@ -64,7 +64,7 @@ public final class Feelings {
         int amount = Math.max(-step, Math.min(step, Integer.parseInt(number.replace("+", ""))));
         if (amount > 0) {
             amount += Personalities.talkBonus(v, p, kind, amount) + Quirks.loveBonus(v, kind);
-            amount = Math.min(amount, Config.get(Config.CHAT_HEARTS_TALK_MAX::get, 3)); // nice words alone only go so far
+            amount = Math.min(amount, Config.get(Config.CHAT_HEARTS_TALK_MAX::get, 5)); // nice words alone only go so far
         }
         if (amount != 0) {
             change(v, p, amount, kind.isEmpty() ? "how the talk felt" : kind);
@@ -132,7 +132,7 @@ public final class Feelings {
         long day = v.level().getDayTime() / 24000L;
         Day d = GAINED.get(key);
         int gained = d == null || d.day() != day ? 0 : d.gained();
-        int allowed = Math.max(0, Math.min(want, Config.get(Config.CHAT_HEARTS_DAILY_GAIN::get, 25) - gained));
+        int allowed = Math.max(0, Math.min(want, Config.get(Config.CHAT_HEARTS_DAILY_GAIN::get, 20) - gained));
         if (allowed > 0) {
             GAINED.put(key, new Day(day, gained + allowed));
         }
@@ -156,7 +156,7 @@ public final class Feelings {
 
     /** For the prompt: how much they already won you over today. Near the limit it softly has to get on with its day. */
     public static String warmedToday(VillagerEntityMCA v, ServerPlayer p) {
-        int cap = Config.get(Config.CHAT_HEARTS_DAILY_GAIN::get, 8), got = gainedToday(v, p);
+        int cap = Config.get(Config.CHAT_HEARTS_DAILY_GAIN::get, 20), got = gainedToday(v, p);
         if (cap <= 0 || got * 10 < cap * 6) {
             return "";
         }
@@ -189,7 +189,7 @@ public final class Feelings {
             if (amount <= 0) {
                 return "you are not easily won over; it did not move you much";
             }
-            if (gainedToday(v, p) * 2 >= Config.get(Config.CHAT_HEARTS_DAILY_GAIN::get, 8)) {
+            if (gainedToday(v, p) * 2 >= Config.get(Config.CHAT_HEARTS_DAILY_GAIN::get, 20)) {
                 amount = Math.min(amount, 1); // past half the day's warmth: it still likes them, but slowly
             }
             amount = budget(v, p, amount);

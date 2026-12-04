@@ -32,6 +32,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue CHAT_HEARTS_TALK_MAX;
     public static final ModConfigSpec.IntValue CHAT_HEARTS_GIFT_MAX;
     public static final ModConfigSpec.IntValue CHAT_HEARTS_INTERACTION_MAX;
+    public static final ModConfigSpec.BooleanValue CHAT_HEARTS_SLOW_MCA;
     public static final ModConfigSpec.BooleanValue GROUP_ENABLED;
     public static final ModConfigSpec.IntValue GROUP_MAX;
 
@@ -205,15 +206,20 @@ public final class Config {
         CHAT_HEARTS_FROM_TALK = b.comment("The villager's AI may change its hearts with you from what you say or do in conversation, through MCA's own hearts",
                 "(particles, mood, interaction fatigue).").define("heartsFromTalk", true);
         CHAT_HEARTS_MAX_STEP = b.comment("Most hearts one change can move (MCA's joke or hug is about 5).").defineInRange("heartsMaxStep", 5, 1, 20);
-        CHAT_HEARTS_DAILY_GAIN = b.comment("Daily warmth: most hearts a player can gain with one villager per Minecraft day from conversation AND gifts",
-                        "together (losses are not capped). Gains never add MCA's interaction fatigue; losses do. Finished tasks go past it but count toward it.",
+        CHAT_HEARTS_DAILY_GAIN = b.comment("Daily warmth: most hearts a player can gain with one villager per Minecraft day from conversation with the AI",
+                        "(losses are not capped). With slowMcaHearts on, gifts and MCA's own interactions count toward it too. Gains never add MCA's",
+                        "interaction fatigue; losses do. Finished tasks go past it but count toward it.",
                         "Past half of it gains are at most 1 at a time, and near it the villager softly has to get on with its day.")
-                .defineInRange("heartsDailyGain", 8, 0, 1000);
-        CHAT_HEARTS_TALK_MAX = b.comment("Most hearts one nice message can earn (personality bonus included). Gifts, rescues and tasks are separate.")
-                .defineInRange("heartsTalkMax", 3, 1, 20);
-        CHAT_HEARTS_GIFT_MAX = b.comment("Most hearts one gift can give. MCA's gift value is turned into hearts on a curve (value^0.6: 1 -> 1, 10 -> 4, 31 -> 8),",
-                "then capped here, then counted in the daily limit.").defineInRange("heartsGiftMax", 5, 1, 50);
-        CHAT_HEARTS_INTERACTION_MAX = b.comment("MCA's own Interact actions (chat, joke, hug, flirt, kiss...) give half their usual hearts, at most this many,",
+                .defineInRange("heartsDailyGain", 20, 0, 1000);
+        CHAT_HEARTS_TALK_MAX = b.comment("Most hearts one nice message can earn (personality bonus included), about what MCA gives for a good chat or joke.",
+                "Gifts, rescues and tasks are separate.").defineInRange("heartsTalkMax", 5, 1, 20);
+        CHAT_HEARTS_SLOW_MCA = b.comment("Off (default): MCA's own hearts are left as MCA (and other MCA addons) made them: gifts and Interact actions",
+                        "(chat, joke, hug, flirt, kiss...) give their usual hearts. On: slower relationships everywhere: gifts give hearts on a curve",
+                        "(heartsGiftMax), Interact actions give half (heartsInteractionMax), and both count in the daily limit.")
+                .define("slowMcaHearts", false);
+        CHAT_HEARTS_GIFT_MAX = b.comment("With slowMcaHearts on: most hearts one gift can give. MCA's gift value is turned into hearts on a curve",
+                "(value^0.6: 1 -> 1, 10 -> 4, 31 -> 8), then capped here, then counted in the daily limit.").defineInRange("heartsGiftMax", 5, 1, 50);
+        CHAT_HEARTS_INTERACTION_MAX = b.comment("With slowMcaHearts on: MCA's own Interact actions give half their usual hearts, at most this many,",
                 "and count in the daily limit. Losses are unchanged.").defineInRange("heartsInteractionMax", 4, 1, 50);
         GROUP_ENABLED = b.comment("Group orders: \"everyone ...\", \"all of you ...\", \"guards, ...\" go to every villager within range in one AI request.")
                 .define("groupOrders", true);
@@ -271,16 +277,16 @@ public final class Config {
         POLICY_ARMOR_HEARTS = b.comment("Hearts needed to make a villager put on or take off armour.")
                 .defineInRange("armorHearts", 30, -1000, 1000);
         POLICY_WORK_HEARTS = b.comment("Hearts needed before a villager will do a chore (chop, harvest, fish, hunt, mine) or guard a spot for a player.")
-                .defineInRange("workHearts", 40, -1000, 1000);
+                .defineInRange("workHearts", 50, -1000, 1000);
         POLICY_FAVOUR_HEARTS = b.comment("Hearts needed before a villager will do a chore for a player as a favour (unpaid, up to 20 minutes, once every 3 days per player).",
                         "Paid work (hired with a price) only needs the villager not to dislike the player.")
-                .defineInRange("favourHearts", 60, -1000, 1000);
+                .defineInRange("favourHearts", 75, -1000, 1000);
         POLICY_NIGHT_WORK_HEARTS = b.comment("Work stops at night (except for guards). Hearts needed before a villager may agree to keep working through the night.")
-                .defineInRange("nightWorkHearts", 60, -1000, 1000);
+                .defineInRange("nightWorkHearts", 75, -1000, 1000);
         POLICY_PATROL_RANK = b.comment("Village rank that may set or change a guard's patrol route without enough hearts (outlaw, peasant, merchant, noble, mayor, monarch).")
                 .define("patrolRank", "noble");
         POLICY_PATROL_HEARTS = b.comment("Hearts with a guard needed to set or change its patrol route without that rank (directing the village's guards should take real trust).")
-                .defineInRange("patrolHearts", 60, -1000, 1000);
+                .defineInRange("patrolHearts", 75, -1000, 1000);
         POLICY_GUARD_FREE_MINUTES = b.comment("Minutes a guard or archer follows or guards for a player as a favour; after that its personality decides:",
                         "carry on for free, ask for payment, or go back to duty. Mayors and monarchs command guards for free.")
                 .defineInRange("guardFreeMinutes", 10, 1, 1440);

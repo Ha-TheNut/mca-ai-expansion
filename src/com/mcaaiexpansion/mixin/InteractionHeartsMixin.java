@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-// MCA's own interactions (Interact: chat, joke, hug, flirt, kiss...) reward hearts through rewardHearts, outside the
-// daily warmth limit and at 3 to 12 a time. Gains there are scaled down, capped and count toward the same daily limit
-// as talk and gifts. Losses are left alone (the expansion only calls this itself for losses).
+// MCA's own interactions (Interact: chat, joke, hug, flirt, kiss...) reward hearts through rewardHearts, at 3 to 12 a
+// time, and so do other MCA addons. Only with slowMcaHearts on are gains there scaled down, capped and counted in the
+// daily warmth limit; by default they are left alone. Losses are always left alone.
 @Mixin(value = VillagerBrain.class, remap = false)
 public abstract class InteractionHeartsMixin {
     @Shadow(remap = false)
@@ -22,8 +22,9 @@ public abstract class InteractionHeartsMixin {
 
     @ModifyVariable(method = "rewardHearts", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
     private int mcaai$dailyWarmth(int hearts, ServerPlayer player) {
-        if (hearts <= 0 || player == null || !(this.entity instanceof VillagerEntityMCA v)) {
-            return hearts;
+        if (hearts <= 0 || player == null || !(this.entity instanceof VillagerEntityMCA v)
+                || !Config.get(Config.CHAT_HEARTS_SLOW_MCA::get, false)) {
+            return hearts; // by default MCA's (and other addons') hearts are left as they are
         }
         try {
             int max = Config.get(Config.CHAT_HEARTS_INTERACTION_MAX::get, 4);

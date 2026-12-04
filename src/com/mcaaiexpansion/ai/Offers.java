@@ -278,7 +278,7 @@ public final class Offers {
                 && com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_MAYOR_OVERRIDES::get, true);
         boolean mercenary = "mercenary".equals(Tools.job(v));
         boolean family = Relations.family(v, p) != null;
-        int need = com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_FAVOUR_HEARTS::get, 60);
+        int need = com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_FAVOUR_HEARTS::get, 75);
         int have = Relations.hearts(v, p);
         if (!leader && !mercenary && !family && have < need) {
             return "refused: you only do chores for nothing for people you are close to (" + have + " hearts, need " + need

@@ -1821,7 +1821,7 @@ public final class Tools {
                     }
                     Rank rank = Relations.rank(v, ctx.speaker());
                     boolean mayor = rank != null && rank.isAtLeast(Rank.MAYOR);
-                    int need = Personalities.nightWorkHearts(v, com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_NIGHT_WORK_HEARTS::get, 60));
+                    int need = Personalities.nightWorkHearts(v, com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_NIGHT_WORK_HEARTS::get, 75));
                     if (!mayor && Relations.hearts(v, ctx.speaker()) < need) {
                         return "refused: you do not trust " + ctx.speaker().getScoreboardName() + " enough to risk the night for them";
                     }

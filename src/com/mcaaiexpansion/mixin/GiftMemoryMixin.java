@@ -122,8 +122,9 @@ public abstract class GiftMemoryMixin {
                 memories.modHearts(bonus);
                 value += bonus;
             }
-            if (value > 0) {
-                // MCA's value can be 30+ for a diamond block: hearts grow more slowly than the gift's worth, and one gift gives at most a few
+            boolean slow = com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.CHAT_HEARTS_SLOW_MCA::get, false);
+            if (value > 0 && slow) {
+                // slow hearts: MCA's value can be 30+ for a diamond block, so hearts grow more slowly than the gift's worth
                 int max = com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.CHAT_HEARTS_GIFT_MAX::get, 5);
                 int scaled = Math.max(1, Math.min(max, (int) Math.round(Math.pow(value, 0.6))));
                 if (scaled != value) {
@@ -131,8 +132,8 @@ public abstract class GiftMemoryMixin {
                     value = scaled;
                 }
             }
-            if (value > 0) {
-                // one daily warmth budget for gifts and talk together: what is over today's budget is not gained
+            if (value > 0 && slow) {
+                // slow hearts: one daily warmth budget for gifts and talk together: what is over today's budget is not gained
                 int allowed = com.mcaaiexpansion.ai.Feelings.budget(v, player, value);
                 if (allowed < value) {
                     memories.modHearts(allowed - value);

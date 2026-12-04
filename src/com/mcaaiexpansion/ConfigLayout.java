@@ -9,7 +9,7 @@ import java.util.Set;
 public final class ConfigLayout {
     private static final Set<String> EVERYDAY = Set.of(
             "brain.enabled", "brain.endpoint", "brain.model", "brain.token", "brain.promptStyle",
-            "chat.range", "chat.instantReplies", "chat.menuTalk", "chat.menuGreeting", "chat.heartsFromTalk", "chat.groupOrders",
+            "chat.range", "chat.instantReplies", "chat.menuTalk", "chat.menuGreeting", "chat.heartsFromTalk", "chat.slowMcaHearts", "chat.groupOrders",
             "memory.persist", "memory.forgetAfterDays", "memory.lastingMemories",
             "policy.heartsLimits", "policy.followHearts", "policy.workHearts", "policy.romance", "policy.secretRomance",
             "policy.jobChanges", "policy.villageDefence", "policy.attackPlayers",

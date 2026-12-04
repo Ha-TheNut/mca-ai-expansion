@@ -45,7 +45,7 @@ public final class Policy {
             case FOLLOW -> Config.get(Config.POLICY_FOLLOW_HEARTS::get, 10);
             case SMALL -> Config.get(Config.POLICY_SMALL_ORDER_HEARTS::get, -10);
             case ARMOR -> Config.get(Config.POLICY_ARMOR_HEARTS::get, 30);
-            case WORK -> Config.get(Config.POLICY_WORK_HEARTS::get, 40);
+            case WORK -> Config.get(Config.POLICY_WORK_HEARTS::get, 50);
         };
         int have = Relations.hearts(v, asker);
         String key = v.getUUID() + "/" + asker.getUUID();
@@ -232,7 +232,7 @@ public final class Policy {
             return no;
         }
         int have = Relations.hearts(v, asker);
-        int needHearts = Config.get(Config.POLICY_PATROL_HEARTS::get, 60);
+        int needHearts = Config.get(Config.POLICY_PATROL_HEARTS::get, 75);
         if (have < needHearts) {
             return "you only take patrol orders from village leaders or people you trust deeply (" + have + " hearts, need " + needHearts + ")";
         }
