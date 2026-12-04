@@ -75,7 +75,6 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Inject(method = {"init", "m_7856_"}, at = @At("HEAD"), remap = false, require = 0)
     private void mcaai$room(CallbackInfo ci) {
-        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] init screen {} on={} box={}", System.identityHashCode(this), this.mcaai$on, this.mcaai$box != null);
         if (!this.mcaai$on && !this.mcaai$refused && this.mcaai$box == null && ClientConfig.menuTalk()) {
             this.mcaai$on = true;
             TownsteadTalk.takeHeld();
@@ -122,7 +121,6 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Inject(method = {"removed", "m_7861_"}, at = @At("HEAD"), remap = false, require = 0)
     private void mcaai$closed(CallbackInfo ci) {
-        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] screen {} removed", System.identityHashCode(this));
         if (this.mcaai$on) {
             ClientTalk.close();
             com.mcaaiexpansion.Platform.sendToServer(new com.mcaaiexpansion.net.TalkPayloads.Close(this.villagerUUID));
@@ -134,8 +132,6 @@ public abstract class TownsteadDialogueMixin extends Screen {
     /** MCA's scripted lines (sent twice on opening, silent and spoken): held whole, so Townstead's frame is not reset either. */
     @Inject(method = "setLastPhrase", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void mcaai$holdPhrase(Component line, boolean silent, CallbackInfo ci) {
-        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] screen {} MCA phrase (silent={}, ours={}, held={}): {}", System.identityHashCode(this), silent,
-                TownsteadTalk.ours, this.mcaai$on && !TownsteadTalk.ours, line.getString());
         if (this.mcaai$on && !TownsteadTalk.ours) {
             if (!silent) {
                 TownsteadTalk.hold(line);
@@ -148,7 +144,6 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Unique
     private void mcaai$show(Component line) {
-        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] screen {} shows: {}", System.identityHashCode(this), line.getString());
         TownsteadTalk.ours = true;
         try {
             this.setIncomingChatLine(line);
@@ -312,16 +307,8 @@ public abstract class TownsteadDialogueMixin extends Screen {
     }
 
     @Unique
-    private boolean mcaai$lastPaged;
-
-    @Unique
     private boolean mcaai$paged() {
-        boolean p = TownsteadTalk.pagedOn(this, this.mcaai$current);
-        if (p != this.mcaai$lastPaged) {
-            this.mcaai$lastPaged = p;
-            com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] reply in the frame {} its first page", p ? "moved past" : "is on");
-        }
-        return p;
+        return TownsteadTalk.pagedOn(this, this.mcaai$current);
     }
 
     /** The conversation up to the line in the frame, above the frame, newest at the bottom. */
