@@ -739,6 +739,12 @@ public final class Brain {
         if (!standing.isEmpty()) {
             sb.append(standing).append('\n');
         }
+        if (rank == net.conczin.mca.resources.Rank.OUTLAW) {
+            String why = Relations.outlawWhy(villager, player); // who dislikes them, so the villager can say why
+            if (!why.isEmpty()) {
+                sb.append(why).append('\n');
+            }
+        }
         String kin = Relations.familyLine(villager, player);
         if (!kin.isEmpty()) {
             sb.append(kin).append("\n");

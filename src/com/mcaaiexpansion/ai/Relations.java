@@ -53,7 +53,8 @@ public final class Relations {
             return "";
         }
         return switch (rank) {
-            case OUTLAW -> who + " is an outlaw of your village: banished for crimes against it, shunned and distrusted by decent folk.";
+            case OUTLAW -> who + " is an outlaw of your village: people here, taken together, think badly of them (the village's goodwill toward them "
+                    + "adds up to below zero), so they are distrusted and not welcome.";
             case PEASANT -> who + " is a peasant here: an ordinary newcomer with no standing in the village yet.";
             case MERCHANT -> who + " is a merchant of your village: a known face who trades and has done the village some good; people deal with them readily.";
             case NOBLE -> who + " is a noble of your village: respected for what they have done for it; most villagers listen when they speak.";
@@ -61,6 +62,35 @@ public final class Relations {
             case MONARCH -> who + " is the monarch who rules your village and the lands around it: the highest authority there is, whose word is law for its people, "
                     + "who commands its guards and its work. How you feel about being ruled is your own.";
         };
+    }
+
+    /**
+     * Why the speaker is an outlaw: the village's total goodwill and the people who dislike them most, so the villager
+     * can tell them plainly when asked ("" if not an outlaw or nothing is known). Server thread.
+     */
+    static String outlawWhy(VillagerEntityMCA v, net.minecraft.server.level.ServerPlayer p) {
+        try {
+            Village village = home(v).orElse(null);
+            if (village == null) {
+                return "";
+            }
+            int total = village.getReputation(p);
+            java.util.List<String> worst = new java.util.ArrayList<>();
+            village.getResidents((net.minecraft.server.level.ServerLevel) v.level()).stream()
+                    .map(r -> java.util.Map.entry(r, r.getVillagerBrain().getMemoriesForPlayer(p).getHearts()))
+                    .filter(e -> e.getValue() < 0)
+                    .sorted(java.util.Map.Entry.comparingByValue())
+                    .limit(4)
+                    .forEach(e -> worst.add((e.getKey() == v ? "you" : e.getKey().getName().getString()) + " (" + e.getValue() + " hearts)"));
+            String s = "The village's goodwill toward " + p.getScoreboardName() + " adds up to " + total + ".";
+            if (!worst.isEmpty()) {
+                s += " Those who dislike them most: " + String.join(", ", worst) + ".";
+            }
+            return s + " If they ask why they are unwelcome, you may tell them plainly what you know of this (and what you remember them doing);"
+                    + " winning people over again (kindness, gifts, help) is how an outlaw becomes welcome.";
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     public static String personality(VillagerEntityMCA v) {
