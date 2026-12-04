@@ -155,6 +155,7 @@ public final class Brain {
             final java.util.Set<String> allowed = onServer(server, () -> {
                 if (!greeting && !event) {
                     Secrets.talked(villager, player, msg); // a spouse who knows turns cold
+                    AddonInfo.questsTalked(player, villager); // MCA Quests: a talk counts for its "talk to ..." objectives
                     Meals.heard(villager, player, msg); // the answer to "may I eat your food?"
                     Dates.talked(villager, player);
                     Follows.talked(villager, player);

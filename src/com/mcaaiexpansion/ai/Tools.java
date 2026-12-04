@@ -348,6 +348,12 @@ public final class Tools {
                 if (!guardSpot) {
                     continue;
                 }
+            } else if (n.equals("give_quest") && AddonInfo.questsLoaded()) {
+                continue; // MCA Quests gives the quests (open_quests); two quest systems would clash
+            } else if (n.equals("open_quests")) {
+                if (!AddonInfo.questsLoaded()) {
+                    continue;
+                }
             } else if (n.equals("village_option")) {
                 if (CURRENT_SPEAKER.get() == null || DialogueBridge.options(v, CURRENT_SPEAKER.get()).isEmpty()) {
                     continue; // only when another addon has a choice for this player here
@@ -824,6 +830,12 @@ public final class Tools {
                     try { minutes = args.get("minutes").getAsInt(); } catch (Throwable ignored) { }
                     return Quests.give(ctx.villager(), ctx.speaker(), str(args, "kind"), str(args, "what"), count, minutes, str(args, "place"), str(args, "task"));
                 }));
+
+        register(tool("open_quests",
+                "Show the player the tasks and commissions you have for them (the village's quest list) when they ask for work, a task or a quest, "
+                        + "or ask what they can do for you.",
+                schema(),
+                (ctx, args) -> AddonInfo.openQuests(ctx.speaker(), ctx.villager())));
 
         register(tool("end_quest",
                 "Call off the task you gave this player: they give up, or you no longer need it.",

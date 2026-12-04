@@ -283,6 +283,37 @@ public final class AddonInfo {
         }
     }
 
+    // ---- MCA Quests: quests and commissions from villagers ----
+
+    private static final String QU = "dev.otectus.mcaquests.";
+
+    public static boolean questsLoaded() {
+        return Platform.isModLoaded("mcaquests");
+    }
+
+    /** A player talked with this villager through the AI: counts for MCA Quests' "talk to ..." objectives. Server thread. */
+    public static void questsTalked(net.minecraft.server.level.ServerPlayer p, VillagerEntityMCA v) {
+        if (!questsLoaded() || p == null) {
+            return;
+        }
+        call(m(QU + "api.McaQuestsApi", "notifyVillagerConversation", net.minecraft.server.level.ServerPlayer.class, net.minecraft.world.entity.Entity.class), null, p, v);
+    }
+
+    /** Opens MCA Quests' quest menu for this villager on the player's screen. Server thread. */
+    public static String openQuests(net.minecraft.server.level.ServerPlayer p, VillagerEntityMCA v) {
+        Method open = m(QU + "quest.QuestManager", "open", net.minecraft.server.level.ServerPlayer.class, net.minecraft.world.entity.Entity.class);
+        if (open == null) {
+            return "refused: there is no quest board here";
+        }
+        try {
+            open.invoke(null, p, v);
+            return "done: your tasks are now in front of them (the quest list on their screen); say a few words at most";
+        } catch (Throwable t) {
+            com.mcaaiexpansion.McaAiExpansion.warnOnce("quests:open", "Could not open MCA Quests' menu", t);
+            return "refused: something went wrong";
+        }
+    }
+
     private AddonInfo() {
     }
 }
