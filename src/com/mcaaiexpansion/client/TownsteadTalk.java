@@ -148,12 +148,22 @@ public final class TownsteadTalk {
         return call(field(screen, "dialogueBox"), "getTypewriter", new Class<?>[0]);
     }
 
-    /** Is Townstead still typing out a line (its greeting, or one of ours)? */
+    /** Is a line still going: being typed out, or with more pages to come? */
     public static boolean typing(Object screen) {
         Object tw = typewriter(screen);
         Object done = call(tw, "isComplete", new Class<?>[0]);
         Object has = call(tw, "hasText", new Class<?>[0]);
-        return Boolean.TRUE.equals(has) && Boolean.FALSE.equals(done);
+        return Boolean.TRUE.equals(has) && (Boolean.FALSE.equals(done) || Boolean.TRUE.equals(call(tw, "hasMorePages", new Class<?>[0])));
+    }
+
+    /** Has the frame filled a page and is waiting to turn to the next? */
+    public static boolean waitingForPage(Object screen) {
+        Object tw = typewriter(screen);
+        return Boolean.TRUE.equals(call(tw, "needsPageAdvance", new Class<?>[0])) || Boolean.TRUE.equals(call(tw, "isPaused", new Class<?>[0]));
+    }
+
+    public static void nextPage(Object screen) {
+        call(typewriter(screen), "advancePage", new Class<?>[0]);
     }
 
     /** The line just set types out from its first letter, whatever state the screen was in. */

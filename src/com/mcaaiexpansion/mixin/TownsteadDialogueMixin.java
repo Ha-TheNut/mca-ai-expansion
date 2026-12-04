@@ -55,7 +55,10 @@ public abstract class TownsteadDialogueMixin extends Screen {
     @Unique
     private boolean mcaai$on, mcaai$refused, mcaai$baseline, mcaai$spoke, mcaai$history, mcaai$waiting, mcaai$noGreeting;
     @Unique
-    private int mcaai$serial = -1, mcaai$scroll, mcaai$ticks, mcaai$restUntil;
+    private int mcaai$serial = -1, mcaai$scroll, mcaai$ticks, mcaai$restUntil, mcaai$pageAt = -1;
+    /** The player's own line is in the frame (its pages turn by themselves). */
+    @Unique
+    private boolean mcaai$own;
     @Unique
     private List<String> mcaai$seen = new ArrayList<>();
     @Unique
@@ -188,10 +191,20 @@ public abstract class TownsteadDialogueMixin extends Screen {
             this.mcaai$spoke = true; // either way: from now on only what the villager says
         }
         // one line at a time: the next waits until the one before is typed out
+        if (this.mcaai$own && TownsteadTalk.waitingForPage(this)) {
+            if (this.mcaai$pageAt < 0) {
+                this.mcaai$pageAt = this.mcaai$ticks + 20; // the player's own long line: its next page after a moment
+            } else if (this.mcaai$ticks >= this.mcaai$pageAt) {
+                TownsteadTalk.nextPage(this);
+                this.mcaai$pageAt = -1;
+            }
+        }
         if (TownsteadTalk.typing(this)) {
             this.mcaai$restUntil = this.mcaai$ticks + 20; // a line stays a moment after it is typed out, to be read
         }
         if (!this.mcaai$queue.isEmpty() && !TownsteadTalk.typing(this) && this.mcaai$ticks >= this.mcaai$restUntil) {
+            this.mcaai$own = false;
+            this.mcaai$pageAt = -1;
             this.mcaai$current = this.mcaai$queue.poll();
             this.mcaai$show(Component.literal(this.mcaai$current));
             this.mcaai$spoke = true;
@@ -238,6 +251,8 @@ public abstract class TownsteadDialogueMixin extends Screen {
         this.mcaai$scroll = 0;
         if (this.minecraft != null && this.minecraft.player != null) {
             TownsteadTalk.showOwn(this, this.minecraft.player.getName(), text, this.font); // in the frame while they think
+            this.mcaai$own = true;
+            this.mcaai$pageAt = -1;
         }
     }
 
