@@ -60,6 +60,8 @@ public final class MenuTalk {
         }
         OPEN.put(p.getUUID(), v.getUUID());
         long now = v.level().getGameTime();
+        // stand still facing the player while the talk is open (MCA does not always hold a villager for its menu)
+        Attention.start(v.getUUID(), p.getUUID(), now + 20L * 60 * 10);
         Long last = LAST.get(key(p, v));
         boolean fresh = last == null || now - last > FRESH_TICKS;
         boolean greet = fresh && Config.get(Config.CHAT_MENU_GREETING::get, true) && !BUSY.contains(p.getUUID());
@@ -120,7 +122,13 @@ public final class MenuTalk {
     }
 
     public static void close(ServerPlayer p) {
-        OPEN.remove(p.getUUID());
+        UUID v = OPEN.remove(p.getUUID());
+        if (v != null) {
+            Attention.Entry a = Attention.get(v);
+            if (a != null && a.player().equals(p.getUUID())) {
+                Attention.stop(v); // back to what they were doing
+            }
+        }
     }
 
     /** Send the conversation again (after an answer, or when something happened while the menu is open). */
