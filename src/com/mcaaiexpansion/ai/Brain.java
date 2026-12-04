@@ -622,6 +622,7 @@ public final class Brain {
         if (!body.isEmpty()) {
             sb.append(body).append('\n');
         }
+        sb.append(AddonInfo.awareness(villager, player)); // Capitals' realm, Townstead's calendar and skills
         sb.append(Prompts.t("self.personality", "Your personality: {personality}.", "personality", personality(villager))).append('\n');
         sb.append(Prompts.t("self.undertone", "Your personality is an undertone, not a script: it shows now and then, and above all in how you face big moments and decisions "
                 + "(asked whether a plan will work, a gloomy villager doubts it; before a fight an anxious one worries). Most of what you say is ordinary, "

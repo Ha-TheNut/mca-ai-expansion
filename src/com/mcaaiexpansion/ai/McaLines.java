@@ -188,6 +188,12 @@ public final class McaLines {
         return resolve(Component.translatable(key), player);
     }
 
+    /** The English words for a translation key, or null (no player to ask for a language). */
+    public static String textAny(String key) {
+        String out = pick(pool("en_us"), new ArrayList<>(), key);
+        return out == null ? null : out.replaceAll("§.", "");
+    }
+
     /** "villager.grieving" -> its variants, from every mca* namespace in MCA's jar (and the addons' jars), for one language. */
     private static Map<String, List<String>> pool(String lang) {
         return POOLS.computeIfAbsent(lang, l -> {
