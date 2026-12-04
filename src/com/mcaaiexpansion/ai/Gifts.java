@@ -47,7 +47,8 @@ public final class Gifts {
         g.fromName = fromName;
         g.value = Math.max(0, value);
         GIFTS.computeIfAbsent(v.getUUID(), k -> new CopyOnWriteArrayList<>()).add(g);
-        Diary.add(v, fromName + " gave you " + (count > 1 ? count + " " : "") + g.name);
+        String note = AddonItems.note(stack); // what another addon's item means (a royal pardon, a love letter...)
+        Diary.add(v, fromName + " gave you " + (count > 1 ? count + " " : "") + g.name + (note.isEmpty() ? "" : " (" + note + ")"));
         save(v.getServer());
     }
 
