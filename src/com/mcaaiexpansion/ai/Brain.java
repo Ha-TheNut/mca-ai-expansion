@@ -143,6 +143,19 @@ public final class Brain {
                 return Optional.empty();
             }
         }
+        boolean asleep;
+        try {
+            asleep = onServer(server, villager::isSleeping);
+        } catch (Exception e) {
+            asleep = false;
+        }
+        if (asleep) { // fast asleep: no conversation (and no AI request) until they are up
+            if (event) {
+                return Optional.empty();
+            }
+            McaAiExpansion.LOG.info("[villager talk] {} is asleep", villager.getName().getString());
+            return Optional.of(Prompts.t("asleep.reply", "*Zzz...*"));
+        }
         net.conczin.mca.Config mca = net.conczin.mca.Config.getInstance();
         String endpoint = pick(Config.BRAIN_ENDPOINT, mca.villagerChatAIEndpoint);
         String model = pick(Config.BRAIN_MODEL, mca.villagerChatAIModel);
@@ -622,13 +635,6 @@ public final class Brain {
         sb.append(Prompts.t("self.status", "Your name is {name}. Right now: health {health}/{max}, holding {holding}, {doing}, mood {mood}.",
                 "name", vname, "health", (int) villager.getHealth(), "max", (int) villager.getMaxHealth(), "holding", Tools.stack(villager.getMainHandItem()),
                 "doing", Tools.doing(villager), "mood", Relations.moodWords(mood))).append('\n');
-        if (villager.isSleeping()) {
-            // talked to in bed: they wake up (and go back to sleep later on their own), and answer like someone just woken
-            villager.stopSleeping();
-            sb.append(Prompts.t("self.woken", "You were fast asleep in bed and {player} just woke you by talking to you. You are groggy and "
-                    + "it shows: short, sleepy answers, more grumpy the less you like them; you may ask them to let you sleep.",
-                    "player", player.getScoreboardName())).append('\n');
-        }
         String body = AddonInfo.needs(villager); // other addons' needs (Townstead)
         if (!body.isEmpty()) {
             sb.append(body).append('\n');
