@@ -640,6 +640,10 @@ public final class Brain {
             sb.append(body).append('\n');
         }
         sb.append(AddonInfo.awareness(villager, player)); // Capitals' realm, Townstead's calendar and skills
+        String mind = Concerns.prompt(villager.getUUID()); // other addons' scripted chatter, kept in mind instead of said
+        if (!mind.isEmpty()) {
+            sb.append(mind).append('\n');
+        }
         String shown = AddonItems.note(player.getMainHandItem());
         if (!shown.isEmpty()) {
             sb.append(player.getScoreboardName()).append(" is holding ").append(player.getMainHandItem().getHoverName().getString())

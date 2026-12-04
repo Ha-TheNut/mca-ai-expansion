@@ -42,6 +42,14 @@ public abstract class VillagerLinesMixin {
         if (!(payload instanceof VillagerMessage m) || player == null) {
             return;
         }
+        if (com.mcaaiexpansion.ai.Brain.ready() && com.mcaaiexpansion.ai.Concerns.chatter(McaNet.message(m))) {
+            // other addons' scripted chatter on a timer (Townstead's "no rod in my pack"): not said in chat; the villager
+            // keeps it in mind and says it in its own words when talked to
+            String words = com.mcaaiexpansion.ai.McaLines.resolve(McaNet.message(m), player, McaNet.villager(m));
+            com.mcaaiexpansion.ai.Concerns.note(McaNet.villager(m), words == null ? McaNet.message(m).getString() : words);
+            ci.cancel();
+            return;
+        }
         if (com.mcaaiexpansion.ai.Gifts.reacting(McaNet.villager(m)) && McaNet.message(m).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
                 && t.getKey().contains("gift.")) {
             ci.cancel(); // MCA's scripted thanks for a gift: the villager says it in its own words instead (Gifts.react)

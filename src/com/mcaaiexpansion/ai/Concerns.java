@@ -1,0 +1,74 @@
+package com.mcaaiexpansion.ai;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * What is on a villager's mind from other addons' scripted chatter (Townstead's "no rod in my pack", "I'm starving"...):
+ * with the AI on, those lines no longer go to chat on a timer; the villager knows them and brings them up in its own
+ * words when someone talks to it. Kept for a while, the newest few.
+ */
+public final class Concerns {
+    private static final long KEEP_MS = 20 * 60 * 1000L;
+    private static final int MAX = 4;
+
+    private record Note(String text, long at) {
+    }
+
+    private static final Map<UUID, Deque<Note>> NOTES = new ConcurrentHashMap<>();
+
+    public static void note(UUID villager, String text) {
+        if (villager == null || text == null || text.isBlank()) {
+            return;
+        }
+        String t = Emotes.strip(text).replaceAll("§.", "").trim();
+        Deque<Note> d = NOTES.computeIfAbsent(villager, k -> new ArrayDeque<>());
+        synchronized (d) {
+            d.removeIf(n -> n.text().equals(t));
+            d.addLast(new Note(t, System.currentTimeMillis()));
+            while (d.size() > MAX) {
+                d.removeFirst();
+            }
+        }
+    }
+
+    /** For the prompt, or "". */
+    public static String prompt(UUID villager) {
+        Deque<Note> d = NOTES.get(villager);
+        if (d == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        long now = System.currentTimeMillis();
+        synchronized (d) {
+            d.removeIf(n -> now - n.at() > KEEP_MS);
+            for (Note n : d) {
+                sb.append(sb.length() == 0 ? "" : " / ").append(n.text());
+            }
+        }
+        return sb.length() == 0 ? "" : Prompts.t("addons.concerns", "On your mind lately (your own thoughts, as you might have said them; bring them up in your own words "
+                + "when it fits, for example ask for help with them): {thoughts}", "thoughts", sb.toString());
+    }
+
+    /** Is this one of the scripted chatter lines other addons send on a timer (Townstead's dialogue.chat.*)? */
+    public static boolean chatter(net.minecraft.network.chat.Component line) {
+        if (!(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t)) {
+            return false;
+        }
+        String k = t.getKey();
+        while (k.startsWith("#")) {
+            int dot = k.indexOf('.');
+            if (dot < 0) {
+                break;
+            }
+            k = k.substring(dot + 1);
+        }
+        return k.startsWith("dialogue.chat.");
+    }
+
+    private Concerns() {
+    }
+}
