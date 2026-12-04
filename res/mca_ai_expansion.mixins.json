@@ -37,6 +37,7 @@
     "ActivityNameMixin",
     "VillagerLinesMixin",
     "InteractionHeartsMixin",
+    "InventoryTrustMixin",
     "IdleLaughMixin",
     "ScaffoldClimbMixin"
   ],

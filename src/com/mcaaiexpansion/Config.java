@@ -81,6 +81,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue POLICY_NIGHT_WORK_HEARTS;
     public static final ModConfigSpec.ConfigValue<String> POLICY_PATROL_RANK;
     public static final ModConfigSpec.IntValue POLICY_PATROL_HEARTS;
+    public static final ModConfigSpec.IntValue POLICY_INVENTORY_HEARTS;
     public static final ModConfigSpec.IntValue POLICY_GUARD_FREE_MINUTES;
     public static final ModConfigSpec.IntValue POLICY_SHARE_HEARTS;
     public static final ModConfigSpec.DoubleValue POLICY_SHARE_PER_EMERALD;
@@ -290,6 +291,9 @@ public final class Config {
                 .define("patrolRank", "noble");
         POLICY_PATROL_HEARTS = b.comment("Hearts with a guard needed to set or change its patrol route without that rank (directing the village's guards should take real trust).")
                 .defineInRange("patrolHearts", 75, -1000, 1000);
+        POLICY_INVENTORY_HEARTS = b.comment("Hearts needed to open a villager's inventory from MCA's menu, for anyone who is not family or the player's own",
+                "mercenary (what a villager carries is its own: gifts, earnings, things held for deals). Other addons that show the button to everyone",
+                "(Townstead) still need this.").defineInRange("inventoryHearts", 75, -1000, 1000);
         POLICY_GUARD_FREE_MINUTES = b.comment("Minutes a guard or archer follows or guards for a player as a favour; after that its personality decides:",
                         "carry on for free, ask for payment, or go back to duty. Mayors and monarchs command guards for free.")
                 .defineInRange("guardFreeMinutes", 10, 1, 1440);
