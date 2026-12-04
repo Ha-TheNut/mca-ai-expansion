@@ -180,32 +180,48 @@ public final class McaLines {
         return null;
     }
 
-    /** "villager.grieving" -> its variants, from every mca* namespace in MCA's jar, for one language. */
+    /** MCA addons whose lines and dialogue labels are read as well (their whole jar; MCA's own: its mca* namespaces). */
+    private static final List<String> ADDONS = List.of("mcacapitals", "townstead", "mcaquests", "mca_descendants");
+
+    /** The words for a translation key (an MCA or addon line or dialogue label) in the player's language, or null. */
+    public static String text(String key, ServerPlayer player) {
+        return resolve(Component.translatable(key), player);
+    }
+
+    /** "villager.grieving" -> its variants, from every mca* namespace in MCA's jar (and the addons' jars), for one language. */
     private static Map<String, List<String>> pool(String lang) {
         return POOLS.computeIfAbsent(lang, l -> {
             Map<String, List<String>> m = new HashMap<>();
-            try {
-                Path assets = com.mcaaiexpansion.Platform.modPath("mca", "assets");
-                if (assets == null) {
-                    throw new java.io.IOException("MCA's assets not found");
-                }
-                try (var dirs = Files.list(assets)) {
-                    for (Path dir : dirs.toList()) {
-                        String ns = dir.getFileName().toString().replace("/", "");
-                        Path file = dir.resolve("lang").resolve(l + ".json");
-                        if (!ns.startsWith("mca") || !Files.exists(file)) {
-                            continue;
+            List<String> mods = new ArrayList<>();
+            mods.add("mca");
+            mods.addAll(ADDONS);
+            for (String mod : mods) {
+                try {
+                    Path assets = com.mcaaiexpansion.Platform.modPath(mod, "assets");
+                    if (assets == null) {
+                        if (mod.equals("mca")) {
+                            throw new java.io.IOException("MCA's assets not found");
                         }
-                        JsonObject o = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-                        for (Map.Entry<String, JsonElement> e : o.entrySet()) {
-                            if (e.getValue().isJsonPrimitive()) {
-                                m.computeIfAbsent(e.getKey().replaceAll("/[0-9]+$", ""), x -> new ArrayList<>()).add(e.getValue().getAsString());
+                        continue; // that addon is not installed
+                    }
+                    try (var dirs = Files.list(assets)) {
+                        for (Path dir : dirs.toList()) {
+                            String ns = dir.getFileName().toString().replace("/", "");
+                            Path file = dir.resolve("lang").resolve(l + ".json");
+                            if (mod.equals("mca") && !ns.startsWith("mca") || !Files.exists(file)) {
+                                continue;
+                            }
+                            JsonObject o = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+                            for (Map.Entry<String, JsonElement> e : o.entrySet()) {
+                                if (e.getValue().isJsonPrimitive()) {
+                                    m.computeIfAbsent(e.getKey().replaceAll("/[0-9]+$", ""), x -> new ArrayList<>()).add(e.getValue().getAsString());
+                                }
                             }
                         }
                     }
+                } catch (Throwable t) {
+                    McaAiExpansion.LOG.debug("Could not read {}'s {} lines", mod, l, t);
                 }
-            } catch (Throwable t) {
-                McaAiExpansion.LOG.debug("Could not read MCA's {} lines", l, t);
             }
             return m;
         });

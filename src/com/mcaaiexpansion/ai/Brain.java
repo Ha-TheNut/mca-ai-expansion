@@ -807,6 +807,12 @@ public final class Brain {
         }
         sb.append("\n\n");
         sb.append(rules(tools, villager));
+        if (tools.contains("village_option")) {
+            String opts = DialogueBridge.promptLine(villager, player); // other addons' Talk choices (Capitals' petitions...)
+            if (!opts.isEmpty()) {
+                sb.append("- ").append(opts).append("\n");
+            }
+        }
         if (tools.contains(Feelings.MARK_KEY)) {
             if (Promises.quiet(said) || FUTURE_TALK.matcher(" " + ChatRouting.norm(said) + " ").matches() || Promises.hasOpen(villager, player)) {
                 sb.append(Promises.promptFor(villager, player, said));

@@ -348,6 +348,10 @@ public final class Tools {
                 if (!guardSpot) {
                     continue;
                 }
+            } else if (n.equals("village_option")) {
+                if (CURRENT_SPEAKER.get() == null || DialogueBridge.options(v, CURRENT_SPEAKER.get()).isEmpty()) {
+                    continue; // only when another addon has a choice for this player here
+                }
             } else if (n.equals("start_work")) {
                 if (!Offers.hasWorkOffer(v)) {
                     continue;
@@ -1389,6 +1393,14 @@ public final class Tools {
                         + "Being paid for a job (chopping, farming...) is offer_work, not hire.",
                 schema("action", "string", "Which custom"),
                 (ctx, args) -> Feelings.mcaAction(ctx.villager(), ctx.speaker(), str(args, "action"))));
+
+        register(tool("village_option",
+                "Act on one of the village options listed in your instructions (things other parts of the village offer, like petitions to the crown or "
+                        + "paying a fine), for the player you talk to, when they ask for it and you are willing. The village then decides what happens.",
+                schema("id", "string", "The option's id from the list", "confirmed", "boolean",
+                        "true only after the player answered yes to your question whether they are sure (serious options ask for it)"),
+                (ctx, args) -> DialogueBridge.choose(ctx.villager(), ctx.speaker(), str(args, "id"),
+                        args != null && args.has("confirmed") && args.get("confirmed").getAsBoolean())));
 
         register(tool("end_conversation",
                 "The chat is over (the player wraps up, or you are done): go back to what you were doing. Ends no job or order.",

@@ -21,6 +21,7 @@ public final class ConfigLayout {
             "rules.enabled",
             "building.enabled", "building.progressBar", "building.allowClearEverything",
             "trades.inPrompt",
+            "addons.villageOptions", "addons.awareness",
             // client settings: all of them (there are only a few)
             "chat.colour", "chat.nameColour", "chat.speechColour", "menu.talk");
 

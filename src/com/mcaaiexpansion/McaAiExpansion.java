@@ -22,6 +22,9 @@ public final class McaAiExpansion {
     public static void playerLoggedOut(net.minecraft.world.entity.player.Player p) {
         com.mcaaiexpansion.ai.MenuTalk.forgetPlayer(p.getUUID());
         com.mcaaiexpansion.ai.Offers.forgetPlayer(p.getUUID());
+        if (p instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.mcaaiexpansion.ai.DialogueBridge.forget(sp);
+        }
     }
 
     public static void serverStopping(net.minecraft.server.MinecraftServer server) {

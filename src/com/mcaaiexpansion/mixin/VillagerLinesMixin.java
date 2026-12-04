@@ -35,6 +35,10 @@ public abstract class VillagerLinesMixin {
     //#else
     //$$ private static void mcaai$mirror(Message payload, ServerPlayer player, CallbackInfo ci) {
     //#endif
+        if (com.mcaaiexpansion.ai.DialogueBridge.capture(payload, player)) {
+            ci.cancel(); // a village option chosen through chat: MCA's dialogue screen update goes to the AI instead
+            return;
+        }
         if (!(payload instanceof VillagerMessage m) || player == null) {
             return;
         }

@@ -68,6 +68,22 @@ public final class McaNet {
         //#endif
     }
 
+    /** A chat component kept as JSON text (MCA's 1.20.1 packets), or null. */
+    public static Component fromJson(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            //#if MC>=12100
+            return Component.Serializer.fromJson(json, net.minecraft.core.RegistryAccess.EMPTY);
+            //#else
+            //$$ return Component.Serializer.fromJson(json);
+            //#endif
+        } catch (Exception e) {
+            return Component.literal(json);
+        }
+    }
+
     private McaNet() {
     }
 }

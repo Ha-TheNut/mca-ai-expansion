@@ -160,6 +160,9 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue BUILD_ALLOW_CLEAR_EVERYTHING;
 
     public static final ModConfigSpec.BooleanValue TRADES_IN_PROMPT;
+    public static final ModConfigSpec.BooleanValue ADDON_OPTIONS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ADDON_CONFIRM;
+    public static final ModConfigSpec.BooleanValue ADDON_AWARENESS;
     public static final ModConfigSpec.IntValue TRADES_MAX;
 
     static {
@@ -496,6 +499,19 @@ public final class Config {
                 .define("inPrompt", true);
         TRADES_MAX = b.comment("Most trades listed.")
                 .defineInRange("max", 12, 1, 64);
+        b.pop();
+
+        b.comment("Other MCA addons (MCA Capitals, Townstead, MCA Quests...). None of them is needed; what is installed is used.").push("addons");
+        ADDON_OPTIONS = b.comment("Village options: the choices other addons add to MCA's Talk dialogue (Capitals' petitions, pardons, fines...) can be asked",
+                        "for in normal chat. The AI decides whether to go ahead; the addon decides what happens, exactly as if the player had clicked it.")
+                .define("villageOptions", true);
+        ADDON_CONFIRM = b.comment("Village options so serious that the player must say yes to them in a second message before they happen",
+                        "(the option's id, as in the addon's dialogue files).")
+                .defineList("confirmOptions", java.util.List.of("mcacapitals_seize_throne", "mcacapitals_declare_for_capital", "mcacapitals_declare_capital_accept",
+                        "mcacapitals_surrender_warrant", "mcacapitals_pay_warrant_fine", "mcacapitals_petition_throne", "mcacapitals_accuse_enemy"),
+                        () -> "mcacapitals_seize_throne", o -> o instanceof String);
+        ADDON_AWARENESS = b.comment("Villagers know what other addons say about them and the player: titles, houses, the crown's view of the player,",
+                "news, needs, careers, shifts, the date, quests and reputation.").define("awareness", true);
         b.pop();
 
         SPEC = b.build();
