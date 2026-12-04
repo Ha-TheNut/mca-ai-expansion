@@ -92,8 +92,22 @@ public final class TownsteadTalk {
             call(box, "setVillagerName", new Class<?>[]{net.minecraft.network.chat.Component.class}, name);
             call(box, "setText", new Class<?>[]{net.minecraft.network.chat.Component.class, net.minecraft.client.gui.Font.class},
                     net.minecraft.network.chat.Component.literal(text).withStyle(net.minecraft.ChatFormatting.GRAY), font);
+            typeFromStart(screen);
+            playing(screen); // Townstead only types a line out while its screen is in its "typing" state
         } finally {
             ours = false;
+        }
+    }
+
+    /** Puts Townstead's screen in its "typing a line" state, so the line in the frame is typed out letter by letter. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void playing(Object screen) {
+        try {
+            Field f = screen.getClass().getDeclaredField("state");
+            f.setAccessible(true);
+            f.set(screen, Enum.valueOf((Class<Enum>) f.getType(), "TYPEWRITER_PLAYING"));
+        } catch (Throwable ignored) {
+            // another Townstead: the line just shows
         }
     }
 

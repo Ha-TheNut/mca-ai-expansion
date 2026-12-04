@@ -55,7 +55,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
     @Unique
     private boolean mcaai$on, mcaai$refused, mcaai$baseline, mcaai$spoke, mcaai$history, mcaai$waiting, mcaai$noGreeting;
     @Unique
-    private int mcaai$serial = -1, mcaai$scroll, mcaai$ticks;
+    private int mcaai$serial = -1, mcaai$scroll, mcaai$ticks, mcaai$restUntil;
     @Unique
     private List<String> mcaai$seen = new ArrayList<>();
     @Unique
@@ -188,7 +188,10 @@ public abstract class TownsteadDialogueMixin extends Screen {
             this.mcaai$spoke = true; // either way: from now on only what the villager says
         }
         // one line at a time: the next waits until the one before is typed out
-        if (!this.mcaai$queue.isEmpty() && !TownsteadTalk.typing(this)) {
+        if (TownsteadTalk.typing(this)) {
+            this.mcaai$restUntil = this.mcaai$ticks + 20; // a line stays a moment after it is typed out, to be read
+        }
+        if (!this.mcaai$queue.isEmpty() && !TownsteadTalk.typing(this) && this.mcaai$ticks >= this.mcaai$restUntil) {
             this.mcaai$current = this.mcaai$queue.poll();
             this.mcaai$show(Component.literal(this.mcaai$current));
             this.mcaai$spoke = true;
