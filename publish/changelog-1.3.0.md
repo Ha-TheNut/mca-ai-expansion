@@ -20,7 +20,7 @@ Now on Minecraft 1.20.1 (Forge and Fabric) as well as 1.21.1 (NeoForge and Fabri
 **Villagers know what the addons know**
 - **MCA Capitals:** a villager knows its title, its House, its office at court, who rules its capital and whether the capital is in mourning. It also knows whether you are a friend or an enemy of the crown and whether you are wanted, and it gossips about the latest news from the capital's chronicle.
 - **Townstead:** a villager knows the date, its age and birthday, its culture, its stage of life and the skills it has learned at its trade, as well as its hunger, thirst and tiredness.
-- **MCA Quests:** talking with a villager through the AI counts for quests that ask you to talk to someone. Ask a villager for work and it opens its quest list. This mod's own quests step aside while MCA Quests is installed, so you never get two quest systems.
+- **MCA Quests:** villagers know the jobs you have taken on: the one who gave it knows how far along you are, others know what you're busy with. Talking with a villager through the AI counts for quests that ask you to talk to someone. Ask a villager for work and it opens its quest list. This mod's own quests step aside while MCA Quests is installed, so you never get two quest systems.
 - **Items:** villagers know what other addons' items mean: Capitals' decrees, pardons, seals and chronicles, Romantic Expansion's rings, bouquets, gift boxes and love letters (they can read a letter you give them), and instruments. They notice when you are holding one.
 
 **Townstead's dialogue screen**
