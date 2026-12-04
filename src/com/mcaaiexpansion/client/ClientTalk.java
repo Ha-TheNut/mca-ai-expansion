@@ -34,6 +34,8 @@ public final class ClientTalk {
     }
 
     public static void accept(TalkPayloads.History h) {
+        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] history: enabled={} thinking={} lines={} last={}", h.enabled(), h.thinking(), h.lines().size(),
+                h.lines().isEmpty() ? "" : h.lines().get(h.lines().size() - 1));
         if (!h.villager().equals(villager)) {
             return;
         }

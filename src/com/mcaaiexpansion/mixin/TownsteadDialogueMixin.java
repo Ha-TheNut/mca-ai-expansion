@@ -72,6 +72,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Inject(method = {"init", "m_7856_"}, at = @At("HEAD"), remap = false, require = 0)
     private void mcaai$room(CallbackInfo ci) {
+        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] init screen {} on={} box={}", System.identityHashCode(this), this.mcaai$on, this.mcaai$box != null);
         if (!this.mcaai$on && !this.mcaai$refused && this.mcaai$box == null && ClientConfig.menuTalk()) {
             this.mcaai$on = true;
             TownsteadTalk.takeHeld();
@@ -114,6 +115,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Inject(method = {"removed", "m_7861_"}, at = @At("HEAD"), remap = false, require = 0)
     private void mcaai$closed(CallbackInfo ci) {
+        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] screen {} removed", System.identityHashCode(this));
         if (this.mcaai$on) {
             ClientTalk.close();
             com.mcaaiexpansion.Platform.sendToServer(new com.mcaaiexpansion.net.TalkPayloads.Close(this.villagerUUID));
@@ -125,6 +127,8 @@ public abstract class TownsteadDialogueMixin extends Screen {
     /** MCA's scripted lines (sent twice on opening, silent and spoken): held whole, so Townstead's frame is not reset either. */
     @Inject(method = "setLastPhrase", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void mcaai$holdPhrase(Component line, boolean silent, CallbackInfo ci) {
+        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] screen {} MCA phrase (silent={}, ours={}, held={}): {}", System.identityHashCode(this), silent,
+                TownsteadTalk.ours, this.mcaai$on && !TownsteadTalk.ours, line.getString());
         if (this.mcaai$on && !TownsteadTalk.ours) {
             if (!silent) {
                 TownsteadTalk.hold(line);
@@ -137,6 +141,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Unique
     private void mcaai$show(Component line) {
+        com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] screen {} shows: {}", System.identityHashCode(this), line.getString());
         TownsteadTalk.ours = true;
         try {
             this.setIncomingChatLine(line);
@@ -196,10 +201,15 @@ public abstract class TownsteadDialogueMixin extends Screen {
         }
         this.mcaai$baseline = false;
         this.mcaai$seen = new ArrayList<>(now);
+        // lines that came in together are one reply (what they do and what they say): shown as one, not one after another
+        StringBuilder reply = new StringBuilder();
         for (String l : fresh) {
             if (l.startsWith("v|")) {
-                this.mcaai$queue.add(l.substring(2));
+                reply.append(reply.length() == 0 ? "" : " ").append(l.substring(2));
             }
+        }
+        if (reply.length() > 0) {
+            this.mcaai$queue.add(reply.toString());
         }
     }
 
@@ -285,10 +295,19 @@ public abstract class TownsteadDialogueMixin extends Screen {
         // what the frame shows is not repeated: the player's line while they wait, else the villager's line in the frame
         if (!lines.isEmpty()) {
             String last = lines.get(lines.size() - 1);
-            boolean ownInFrame = ClientTalk.thinking() && last.startsWith("y|");
-            boolean replyInFrame = this.mcaai$current != null && last.equals("v|" + this.mcaai$current) && !TownsteadTalk.pagedOn(this);
-            if (ownInFrame || replyInFrame) { // a reply that turned a page is kept: its start is no longer in the frame
+            if (ClientTalk.thinking() && last.startsWith("y|")) {
                 lines.remove(lines.size() - 1);
+            } else if (this.mcaai$current != null && !TownsteadTalk.pagedOn(this)) {
+                // the reply in the frame may be several lines joined: leave out the last lines that make it up
+                // (a reply that turned a page is kept: its start is no longer in the frame)
+                String joined = "";
+                for (int k = lines.size() - 1; k >= 0 && lines.get(k).startsWith("v|"); k--) {
+                    joined = joined.isEmpty() ? lines.get(k).substring(2) : lines.get(k).substring(2) + " " + joined;
+                    if (joined.equals(this.mcaai$current)) {
+                        lines.subList(k, lines.size()).clear();
+                        break;
+                    }
+                }
             }
         }
         String me = this.minecraft != null && this.minecraft.player != null ? this.minecraft.player.getName().getString() : "You";
