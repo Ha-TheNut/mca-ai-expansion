@@ -1,7 +1,6 @@
 package com.mcaaiexpansion.ai;
 
 import com.mcaaiexpansion.McaAiExpansion;
-import com.mcaaiexpansion.mixin.OpenAIChatAIAccessor;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.conczin.mca.entity.VillagerEntityMCA;
@@ -601,7 +600,7 @@ public final class Offers {
             }
         }
         try {
-            List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().computeIfAbsent(v.getUUID(), k -> new LinkedList<>());
+            List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().computeIfAbsent(v.getUUID(), k -> new LinkedList<>());
             synchronized (mem) {
                 mem.add(new Tuple<>("user", note));
                 mem.add(new Tuple<>("assistant", "(Done.)"));

@@ -96,7 +96,7 @@ public final class Beds {
                         + " ranks high enough in your village to give it to you anyway if they insist (then call claim_bed with replace=true)";
             }
             owner.ifPresent(o -> {
-                o.getResidency().leaveHome();
+                com.mcaaiexpansion.McaCompat.leaveHome(o);
                 o.getBrain().eraseMemory(MemoryModuleType.HOME);
             });
             poi.release(head);
@@ -107,7 +107,7 @@ public final class Beds {
             return "refused: you cannot claim that bed (it may be blocked or not a proper bed spot)";
         }
         if (mine.isPresent()) {
-            v.getResidency().leaveHome();
+            com.mcaaiexpansion.McaCompat.leaveHome(v);
             if (mine.get().dimension().equals(level.dimension())) {
                 poi.release(mine.get().pos());
             }
@@ -139,7 +139,7 @@ public final class Beds {
         // never join the village and would vanish when the timer ran out
         if (now != null && v.getDespawnDelay() > 0 && !net.conczin.mca.registry.ProfessionsMCA.NEEDS_NO_HOME.contains(v.getProfession())) {
             v.setDespawnDelay(0);
-            v.getResidency().seekHome();
+            com.mcaaiexpansion.McaCompat.seekHome(v);
             com.mcaaiexpansion.McaAiExpansion.LOG.info("[jobs] {} had settled but still had a wanderer's despawn timer: cleared, joined {}",
                     v.getName().getString(), v.getResidency().getHomeVillage().map(vi -> vi.getName()).orElse("no village yet"));
         }

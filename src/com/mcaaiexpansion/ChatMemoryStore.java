@@ -5,7 +5,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.mcaaiexpansion.mixin.OpenAIChatAIAccessor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.level.storage.LevelResource;
@@ -45,7 +44,7 @@ public final class ChatMemoryStore {
                 return;
             }
             try {
-                Map<UUID, List<Tuple<String, String>>> memory = OpenAIChatAIAccessor.mcaai$memory();
+                Map<UUID, List<Tuple<String, String>>> memory = com.mcaaiexpansion.ChatMemory.memory();
                 JsonObject root = JsonParser.parseString(Files.readString(from, StandardCharsets.UTF_8)).getAsJsonObject();
                 int n = 0;
                 for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("memory").entrySet()) {
@@ -58,7 +57,7 @@ public final class ChatMemoryStore {
                     n++;
                 }
                 for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("last").entrySet()) {
-                    OpenAIChatAIAccessor.mcaai$lastInteractions().putIfAbsent(UUID.fromString(e.getKey()), e.getValue().getAsLong());
+                    com.mcaaiexpansion.ChatMemory.lastInteractions().putIfAbsent(UUID.fromString(e.getKey()), e.getValue().getAsLong());
                 }
                 McaAiExpansion.LOG.info("Loaded chat memory for {} villagers from {}", n, from.getFileName());
             } catch (Exception ex) {
@@ -98,7 +97,7 @@ public final class ChatMemoryStore {
 
     private static JsonObject snapshot() {
         JsonObject mem = new JsonObject();
-        for (Map.Entry<UUID, List<Tuple<String, String>>> e : OpenAIChatAIAccessor.mcaai$memory().entrySet()) {
+        for (Map.Entry<UUID, List<Tuple<String, String>>> e : com.mcaaiexpansion.ChatMemory.memory().entrySet()) {
             JsonArray lines = new JsonArray();
             for (Tuple<String, String> t : List.copyOf(e.getValue())) {
                 JsonArray pair = new JsonArray();
@@ -109,7 +108,7 @@ public final class ChatMemoryStore {
             mem.add(e.getKey().toString(), lines);
         }
         JsonObject last = new JsonObject();
-        for (Map.Entry<UUID, Long> e : OpenAIChatAIAccessor.mcaai$lastInteractions().entrySet()) {
+        for (Map.Entry<UUID, Long> e : com.mcaaiexpansion.ChatMemory.lastInteractions().entrySet()) {
             last.addProperty(e.getKey().toString(), e.getValue());
         }
         JsonObject root = new JsonObject();

@@ -2,7 +2,6 @@ package com.mcaaiexpansion.ai;
 
 import com.mcaaiexpansion.ChatMemoryStore;
 import com.mcaaiexpansion.Config;
-import com.mcaaiexpansion.mixin.OpenAIChatAIAccessor;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -63,7 +62,7 @@ public final class Mirror {
         LAST_AT.put(key, now);
         LAST_TEXT.put(key, text);
         ChatMemoryStore.load(server);
-        List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().computeIfAbsent(villager, k -> new LinkedList<>());
+        List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().computeIfAbsent(villager, k -> new LinkedList<>());
         synchronized (mem) {
             if (!mem.isEmpty() && text.equals(Brain.stripActions(mem.get(mem.size() - 1).getB()).trim())) {
                 return; // already in the conversation (an AI answer MCA delivered its own way)

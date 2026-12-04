@@ -18,4 +18,11 @@ public abstract class HuntYieldMixin {
     private static ItemStack mcaai$yield(SimpleContainer inventory, ItemStack stack, VillagerEntityMCA villager, ItemEntity entity) {
         return Contracts.addYield(villager, inventory, stack);
     }
+
+    /** MCA 7.8 picks loot up inside tick itself (no lambda). */
+    @Redirect(method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/conczin/mca/entity/VillagerEntityMCA;J)V", require = 0, remap = false,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/SimpleContainer;addItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;"))
+    private ItemStack mcaai$yieldInTick(SimpleContainer inventory, ItemStack stack, net.minecraft.server.level.ServerLevel level, VillagerEntityMCA villager, long time) {
+        return Contracts.addYield(villager, inventory, stack);
+    }
 }

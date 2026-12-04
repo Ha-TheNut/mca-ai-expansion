@@ -35,11 +35,7 @@ public final class McaAiExpansion {
             // MCA runs some work (rumour locations, destiny spawn search) on a plain single-thread executor whose thread is not
             // a daemon: once used, it keeps the JVM alive after a dedicated server has stopped and saved, so the process never
             // exits (a restart script waits forever). Shut it down here; a dedicated server is going away anyway.
-            try {
-                net.conczin.mca.MCA.executorService.shutdown();
-            } catch (Throwable ignored) {
-                // an MCA without it
-            }
+            McaCompat.shutdownMcaExecutor();
         }
     }
 

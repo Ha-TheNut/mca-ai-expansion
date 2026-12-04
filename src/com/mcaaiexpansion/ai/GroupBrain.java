@@ -7,7 +7,6 @@ import com.google.gson.JsonParser;
 import com.mcaaiexpansion.ChatMemoryStore;
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
-import com.mcaaiexpansion.mixin.OpenAIChatAIAccessor;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.resources.Rank;
 import net.minecraft.network.chat.Component;
@@ -287,7 +286,7 @@ public final class GroupBrain {
             Brain.onServer(server, () -> {
                 long now = player.level().getGameTime();
                 for (VillagerEntityMCA v : members) {
-                    List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().computeIfAbsent(v.getUUID(), k -> new LinkedList<>());
+                    List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().computeIfAbsent(v.getUUID(), k -> new LinkedList<>());
                     String reply = said.getOrDefault(v, "(said nothing)");
                     List<String> acts = did.get(v);
                     if (acts != null && !acts.isEmpty()) {
@@ -305,7 +304,7 @@ public final class GroupBrain {
                             total -= mem.removeFirst().getB().length();
                         }
                     }
-                    OpenAIChatAIAccessor.mcaai$lastInteractions().put(v.getUUID(), now);
+                    com.mcaaiexpansion.ChatMemory.lastInteractions().put(v.getUUID(), now);
                 }
                 return null;
             });

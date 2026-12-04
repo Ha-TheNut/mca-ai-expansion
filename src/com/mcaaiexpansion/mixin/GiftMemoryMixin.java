@@ -81,7 +81,7 @@ public abstract class GiftMemoryMixin {
             }
             boolean deal = com.mcaaiexpansion.ai.Deals.expecting(v, player, gift);
             boolean forBuild = deal && com.mcaaiexpansion.ai.Deals.forBuild(v, player.getUUID(), gift);
-            List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().computeIfAbsent(v.getUUID(), k -> new LinkedList<>());
+            List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().computeIfAbsent(v.getUUID(), k -> new LinkedList<>());
             synchronized (mem) {
                 if (forBuild) {
                     mem.add(new Tuple<>("user", "(" + player.getScoreboardName() + " gave you " + got + " " + gift.getHoverName().getString()
@@ -101,7 +101,7 @@ public abstract class GiftMemoryMixin {
                     mem.add(new Tuple<>("assistant", "(You accepted it. It is yours now, in your inventory.)"));
                 }
             }
-            OpenAIChatAIAccessor.mcaai$lastInteractions().put(v.getUUID(), v.level().getGameTime());
+            com.mcaaiexpansion.ChatMemory.lastInteractions().put(v.getUUID(), v.level().getGameTime());
             int value = memories.getHearts() - (int) before[3];
             if (deal) {
                 // payment, a lent tool, the player's side of a trade: no hearts for it, and not the villager's own

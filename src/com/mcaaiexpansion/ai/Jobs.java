@@ -276,7 +276,7 @@ public final class Jobs {
             // an adventurer comes with a despawn timer like a wandering trader: while it runs MCA never takes the
             // villager into a village (and when it ends the villager vanishes). Settled now: no timer, join the village.
             v.setDespawnDelay(0);
-            v.getResidency().seekHome();
+            com.mcaaiexpansion.McaCompat.seekHome(v);
             McaAiExpansion.LOG.info("[jobs] {} settled down: no longer a wanderer, joined {}", v.getName().getString(),
                     v.getResidency().getHomeVillage().map(vi -> vi.getName()).orElse("no village yet"));
         }

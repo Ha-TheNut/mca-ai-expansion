@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
-import com.mcaaiexpansion.mixin.OpenAIChatAIAccessor;
 import com.mcaaiexpansion.net.TalkPayloads;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.MoveState;
@@ -411,7 +410,7 @@ public final class Plans {
     }
 
     static String recent(VillagerEntityMCA v, ServerPlayer p) {
-        List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().get(v.getUUID());
+        List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().get(v.getUUID());
         if (mem == null) {
             return "You have not talked much yet. Say your line.";
         }

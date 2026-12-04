@@ -2,7 +2,6 @@ package com.mcaaiexpansion.ai;
 
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
-import com.mcaaiexpansion.mixin.OpenAIChatAIAccessor;
 import com.mcaaiexpansion.net.TalkPayloads;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.server.level.ServerPlayer;
@@ -162,7 +161,7 @@ public final class MenuTalk {
     }
 
     private static List<String> historyLines(ServerPlayer p, VillagerEntityMCA v) {
-        List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().get(v.getUUID());
+        List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().get(v.getUUID());
         List<String> out = new ArrayList<>();
         if (mem == null) {
             return out;

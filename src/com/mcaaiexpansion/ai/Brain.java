@@ -7,7 +7,6 @@ import com.google.gson.JsonParser;
 import com.mcaaiexpansion.ChatMemoryStore;
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
-import com.mcaaiexpansion.mixin.OpenAIChatAIAccessor;
 import net.conczin.mca.MCA;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.Messenger;
@@ -552,8 +551,8 @@ public final class Brain {
         // forget old conversations, like MCA (memory.forgetAfterDays)
         UUID id = villager.getUUID();
         long now = villager.level().getGameTime();
-        Map<UUID, List<Tuple<String, String>>> memory = OpenAIChatAIAccessor.mcaai$memory();
-        Map<UUID, Long> last = OpenAIChatAIAccessor.mcaai$lastInteractions();
+        Map<UUID, List<Tuple<String, String>>> memory = com.mcaaiexpansion.ChatMemory.memory();
+        Map<UUID, Long> last = com.mcaaiexpansion.ChatMemory.lastInteractions();
         if (now - last.getOrDefault(id, 0L) > 24000L * Config.get(Config.MEMORY_DAYS::get, 7)) {
             memory.remove(id);
         }
@@ -1046,7 +1045,7 @@ public final class Brain {
         try {
             onServer(server, () -> {
                 UUID id = villager.getUUID();
-                List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().computeIfAbsent(id, k -> new LinkedList<>());
+                List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().computeIfAbsent(id, k -> new LinkedList<>());
                 int limit = Config.get(Config.MEMORY_CHARS::get, 4000);
                 synchronized (mem) {
                     mem.add(new Tuple<>("user", userLine));
@@ -1059,7 +1058,7 @@ public final class Brain {
                         total -= mem.removeFirst().getB().length();
                     }
                 }
-                OpenAIChatAIAccessor.mcaai$lastInteractions().put(id, villager.level().getGameTime());
+                com.mcaaiexpansion.ChatMemory.lastInteractions().put(id, villager.level().getGameTime());
                 return null;
             });
         } catch (Exception e) {
@@ -1147,7 +1146,7 @@ public final class Brain {
 
     /** The last two things said to it in this conversation (not notes or greetings), for choosing tools. */
     private static String recentAsks(VillagerEntityMCA v) {
-        java.util.List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().get(v.getUUID());
+        java.util.List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().get(v.getUUID());
         if (mem == null) {
             return "";
         }

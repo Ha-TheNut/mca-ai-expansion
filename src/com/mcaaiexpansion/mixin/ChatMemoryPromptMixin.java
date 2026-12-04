@@ -19,7 +19,7 @@ public abstract class ChatMemoryPromptMixin {
     @Inject(method = "apply", at = @At("TAIL"), remap = false)
     private static void mcaai$memoryContext(List<String> input, VillagerEntityMCA villager, ServerPlayer player, CallbackInfo ci) {
         try {
-            List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().get(villager.getUUID());
+            List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().get(villager.getUUID());
             int said = 0;
             if (mem != null) {
                 for (Tuple<String, String> t : mem) {
@@ -32,7 +32,7 @@ public abstract class ChatMemoryPromptMixin {
                 input.add("You do not remember talking with anyone recently.");
                 return;
             }
-            Long last = OpenAIChatAIAccessor.mcaai$lastInteractions().get(villager.getUUID());
+            Long last = com.mcaaiexpansion.ChatMemory.lastInteractions().get(villager.getUUID());
             String when = "";
             if (last != null) {
                 long ticks = Math.max(0, villager.level().getGameTime() - last);

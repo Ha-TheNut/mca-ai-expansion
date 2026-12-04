@@ -5,7 +5,6 @@ import com.google.gson.reflect.TypeToken;
 import com.mcaaiexpansion.ChatMemoryStore;
 import com.mcaaiexpansion.Config;
 import com.mcaaiexpansion.McaAiExpansion;
-import com.mcaaiexpansion.mixin.OpenAIChatAIAccessor;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -298,7 +297,7 @@ public final class Diary {
     /** Its last few lines in conversation, so new thoughts do not repeat them. */
     private static String recentlySaid(MinecraftServer server, UUID id) {
         ChatMemoryStore.load(server);
-        List<Tuple<String, String>> mem = OpenAIChatAIAccessor.mcaai$memory().get(id);
+        List<Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory().get(id);
         if (mem == null) {
             return "";
         }

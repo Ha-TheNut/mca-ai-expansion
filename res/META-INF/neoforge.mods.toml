@@ -34,6 +34,6 @@ side="BOTH"
 [[dependencies.mca_ai_expansion]]
 modId="mca"
 type="required"
-versionRange="[7.7,7.8-alpha)" # 7.7.x only: MCA 7.8 changed the chat AI, memory and homes
+versionRange="[7.7,7.9-alpha)" # 7.7 and 7.8 (7.8 changed the chat AI, memory and homes: see BrainMixin, ChatMemory, McaCompat)
 ordering="AFTER"
 side="BOTH"
