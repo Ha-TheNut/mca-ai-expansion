@@ -22,12 +22,16 @@ import java.util.zip.ZipOutputStream;
  * With --only DIR, only entries under DIR are kept, with DIR removed from their path (plus non-class resources at the root).
  */
 public class Relocate {
+    abstract static class Fixer extends Remapper {
+        abstract String fix(String s);
+    }
+
     public static void main(String[] a) throws Exception {
         Path in = Path.of(a[0]), out = Path.of(a[1]);
         String from = a[2], to = a[3];
         String only = a.length > 5 && a[4].equals("--only") ? a[5] : null;
         String fromDot = from.replace('/', '.'), toDot = to.replace('/', '.');
-        Remapper r = new Remapper() {
+        Fixer r = new Fixer() {
             @Override
             public String map(String internalName) {
                 return internalName.startsWith(from) ? to + internalName.substring(from.length()) : internalName;
@@ -41,7 +45,7 @@ public class Relocate {
                 return super.mapValue(value);
             }
 
-            private String fix(String s) {
+            public String fix(String s) {
                 // "Lnet/conczin/mca/X;..." descriptors, "net/conczin/mca/X" and "net.conczin.mca.X" names, but never twice
                 String t = replaceAll(s, from, to);
                 return replaceAll(t, fromDot, toDot);
@@ -92,6 +96,9 @@ public class Relocate {
                     data = cw.toByteArray();
                     name = r.map(name.substring(0, name.length() - 6)) + ".class";
                     n++;
+                } else if (only == null && name.endsWith(".json") && name.contains("refmap")) {
+                    // mixin refmaps name target classes and descriptors as text
+                    data = r.fix(new String(data, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
                 } else if (only != null && name.equals("META-INF/MANIFEST.MF")) {
                     // a compile-only copy: Loom refuses jars "built with a newer Loom", which does not matter here
                     data = new String(data, StandardCharsets.UTF_8).replaceAll("(?m)^Fabric-Loom-Version:.*\r?\n", "")

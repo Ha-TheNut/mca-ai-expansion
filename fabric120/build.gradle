@@ -65,3 +65,25 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 17
     options.compilerArgs << '-Xmaxerrs' << '2000'
 }
+
+// MCA 1.20.1 keeps its Fabric classes under fabric/net/conczin/mca: point our finished jar's MCA references there.
+configurations { relocator }
+repositories { mavenCentral() }
+dependencies { relocator 'org.ow2.asm:asm-commons:9.7.1' }
+def relocated = layout.buildDirectory.file("libs/mca_ai_expansion-fabric-1.20.1-${project.version}.jar")
+tasks.register('relocateJar', Exec) {
+    dependsOn 'remapJar'
+    def inJar = tasks.named('remapJar').flatMap { it.archiveFile }
+    inputs.file(inJar)
+    inputs.file('../buildtools/Relocate.java')
+    outputs.file(relocated)
+    def javaHome = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }.get().executablePath.asFile
+    doFirst {
+        commandLine javaHome, '-cp', configurations.relocator.asPath, file('../buildtools/Relocate.java'),
+                inJar.get().asFile, relocated.get().asFile, 'net/conczin/mca/', 'fabric/net/conczin/mca/'
+    }
+}
+remapJar {
+    archiveClassifier = 'unrelocated'
+}
+build.dependsOn relocateJar

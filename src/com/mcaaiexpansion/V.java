@@ -263,7 +263,7 @@ public final class V {
         //#if MC>=12100
         return p.clientInformation().language();
         //#else
-        //$$ return ((com.mcaaiexpansion.v120.mixin.ServerPlayerLanguage) p).mcaai$language();
+        //$$ return ((com.mcaaiexpansion.v120.ServerPlayerLanguageAccess) p).mcaai$language();
         //#endif
     }
 

@@ -14,7 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntity.class)
 public abstract class DeathLootMixin {
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
+    //#if MC>=12100
     private void mcaai$startCapture(ServerLevel level, DamageSource source, CallbackInfo ci) {
+    //#else
+    //$$ private void mcaai$startCapture(DamageSource source, CallbackInfo ci) {
+    //#endif
         var v = Harvest.lootKeeper((LivingEntity) (Object) this, source);
         if (v != null) {
             LootCapture.start((LivingEntity) (Object) this, v);
@@ -22,7 +26,11 @@ public abstract class DeathLootMixin {
     }
 
     @Inject(method = "dropAllDeathLoot", at = @At("RETURN"))
+    //#if MC>=12100
     private void mcaai$endCapture(ServerLevel level, DamageSource source, CallbackInfo ci) {
+    //#else
+    //$$ private void mcaai$endCapture(DamageSource source, CallbackInfo ci) {
+    //#endif
         LootCapture.end((LivingEntity) (Object) this);
     }
 }
