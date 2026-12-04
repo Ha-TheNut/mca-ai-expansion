@@ -161,6 +161,15 @@ public final class WorkArea {
         return net.conczin.mca.entity.ai.TaskUtils.getNearbyBlocks(origin, level, what, rx, ry);
     }
 
+    /** Where this villager's chore searches from: its work area under contract, its unpaid chore spot, else null. */
+    public static BlockPos centre(VillagerEntityMCA v) {
+        Contracts.Contract k = Contracts.working(v);
+        if (k != null) {
+            return BlockPos.of(k.anchor);
+        }
+        return Rest.choreSpot(v);
+    }
+
     public static List<BlockPos> search(BlockPos origin, Level level, Predicate<BlockState> what) {
         VillagerEntityMCA v = CHORE.get();
         if (v == null || v.level() != level || origin.distManhattan(v.blockPosition()) > 3) {

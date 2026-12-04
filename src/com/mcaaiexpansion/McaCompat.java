@@ -73,6 +73,47 @@ public final class McaCompat {
         }
     }
 
+    private static Method startFood;
+    private static boolean lookedFood;
+
+    /**
+     * The villager eats the food now in its hand (taken from its inventory), then gets {@code before} back in that hand.
+     * MCA 7.7: MCA's own eating (animation, particles) through its private startRecoveryFoodUse(food, true, before).
+     * MCA 7.8 dropped that form (its own picks the first food in the inventory, not ours): the villager eats it at once.
+     * Returns false if nothing was eaten (the caller puts the food back).
+     */
+    public static boolean eatHeld(VillagerEntityMCA v, net.minecraft.world.food.FoodProperties food, net.minecraft.world.item.ItemStack before) {
+        synchronized (McaCompat.class) {
+            if (!lookedFood) {
+                lookedFood = true;
+                try {
+                    startFood = VillagerEntityMCA.class.getDeclaredMethod("startRecoveryFoodUse",
+                            net.minecraft.world.food.FoodProperties.class, boolean.class, net.minecraft.world.item.ItemStack.class);
+                    startFood.setAccessible(true);
+                } catch (Throwable t) {
+                    startFood = null;
+                }
+            }
+        }
+        if (startFood != null) {
+            try {
+                return (boolean) startFood.invoke(v, food, true, before);
+            } catch (Throwable t) {
+                McaAiExpansion.warnOnce("compat:startFood", "MCA's eating failed", t);
+                return false;
+            }
+        }
+        net.minecraft.world.InteractionHand hand = v.getDominantHand();
+        net.minecraft.world.item.ItemStack bite = v.getItemInHand(hand);
+        if (bite.isEmpty() || food == null) {
+            return false;
+        }
+        v.eat(v.level(), bite.copy(), food);
+        v.setItemInHand(hand, before);
+        v.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT, 0.8F, 1.0F);
+        return true;
+    }
+
     /** MCA 7.7 keeps a thread that stops a dedicated server's JVM from exiting: shut it down (newer MCA has none). */
     public static void shutdownMcaExecutor() {
         try {

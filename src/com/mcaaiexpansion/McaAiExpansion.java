@@ -234,6 +234,7 @@ public final class McaAiExpansion {
         com.mcaaiexpansion.ai.Prompts.load(server);
         com.mcaaiexpansion.ai.Leftovers.load(server);
         forgetTheDead(server);
+        SelfTest.run();
     }
 
     /**

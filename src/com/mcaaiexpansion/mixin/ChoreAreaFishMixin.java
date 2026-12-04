@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 /** Fishing: under a work contract (or an unpaid chore) MCA's block search looks in the work area only (WorkArea.search). */
 @Mixin(value = FishingTask.class, remap = false)
 public abstract class ChoreAreaFishMixin {
-    @Redirect(method = {"tick"}, require = 1, remap = false, at = @At(value = "INVOKE",
+    @Redirect(method = {"tick"}, require = 0, remap = false, at = @At(value = "INVOKE",
             target = "Lnet/conczin/mca/entity/ai/TaskUtils;getNearbyBlocks(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/Level;Ljava/util/function/Predicate;II)Ljava/util/List;"))
     private List<BlockPos> mcaai$inArea(BlockPos origin, Level level, Predicate<BlockState> what, int rx, int ry) {
         return WorkArea.searchOrNearby(origin, level, what, rx, ry);

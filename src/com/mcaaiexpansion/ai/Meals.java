@@ -1,7 +1,6 @@
 package com.mcaaiexpansion.ai;
 
 import com.mcaaiexpansion.McaAiExpansion;
-import com.mcaaiexpansion.mixin.VillagerFoodInvoker;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -93,7 +92,7 @@ public final class Meals {
         inv.setChanged();
         v.setItemInHand(hand, bite);
         try {
-            if (((VillagerFoodInvoker) v).mcaai$startFood(food, true, before)) {
+            if (com.mcaaiexpansion.McaCompat.eatHeld(v, food, before)) {
                 return Optional.of(name);
             }
             return Optional.empty(); // MCA already put it back
