@@ -134,7 +134,7 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
         int wrap = half * 2 - 12;
         Component name = this.villager.asEntity().getName();
         List<FormattedCharSequence> rows = new ArrayList<>();
-        for (String line : ClientTalk.lines()) {
+        for (String line : ClientTalk.plainLines()) {
             if (line.length() < 2) {
                 continue;
             }

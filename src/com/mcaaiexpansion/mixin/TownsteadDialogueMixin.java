@@ -360,7 +360,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
             if (l.length() < 2) {
                 continue;
             }
-            String text = l.substring(2);
+            String text = com.mcaaiexpansion.ai.Emotes.strip(l.substring(2));
             Component c = switch (l.charAt(0)) {
                 case 'y' -> Component.literal(me + ": ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(ChatFormatting.WHITE));
                 case 'v' -> Component.literal(them + ": ").withStyle(ChatFormatting.GOLD).append(Component.literal(text).withStyle(ChatFormatting.WHITE));

@@ -78,6 +78,6 @@ public abstract class BrainMixin {
             com.mcaaiexpansion.ai.GroupBrain.answer(player, group, msg);
             return Optional.empty();
         }
-        return Brain.answer(player, villager, msg);
+        return Brain.answer(player, villager, msg).map(com.mcaaiexpansion.ai.Emotes::strip); // chat shows no effect tags
     }
 }

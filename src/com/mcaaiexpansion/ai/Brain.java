@@ -833,6 +833,9 @@ public final class Brain {
                 sb.append("- ").append(opts).append("\n");
             }
         }
+        if (Emotes.offered(player, villager)) {
+            sb.append(Emotes.prompt()).append("\n"); // Townstead's dialogue screen plays emotion tags as effects
+        }
         if (tools.contains(Feelings.MARK_KEY)) {
             if (Promises.quiet(said) || FUTURE_TALK.matcher(" " + ChatRouting.norm(said) + " ").matches() || Promises.hasOpen(villager, player)) {
                 sb.append(Promises.promptFor(villager, player, said));

@@ -21,10 +21,17 @@ public final class Speech {
         return Boolean.TRUE.equals(OURS.get());
     }
 
+    /** Townstead's emotion tags never show in chat (only its dialogue screen plays them). */
+    private static Component clean(Component text) {
+        String s = text.getString();
+        return s.indexOf('<') < 0 ? text : Component.literal(Emotes.strip(s)).withStyle(text.getStyle());
+    }
+
     public static void say(VillagerEntityMCA v, Component text) {
         if (!(v.level() instanceof ServerLevel level)) {
             return;
         }
+        text = clean(text);
         boolean baby = Ages.babbles(v);
         String babble = baby ? (Ages.isBabble(v, text.getString()) ? text.getString() : Ages.babble(v, text.getString())) : null;
         OURS.set(true);
@@ -52,6 +59,7 @@ public final class Speech {
 
     /** A line for one player (server thread). */
     public static void tell(VillagerEntityMCA v, Component text, ServerPlayer p) {
+        text = clean(text);
         OURS.set(true);
         try {
             if (Ages.babbles(v)) {

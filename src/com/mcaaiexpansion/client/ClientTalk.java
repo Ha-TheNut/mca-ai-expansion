@@ -78,6 +78,15 @@ public final class ClientTalk {
         return out;
     }
 
+    /** The lines as plain text (Townstead's emotion tags left out), for showing them anywhere but Townstead's frame. */
+    public static List<String> plainLines() {
+        List<String> out = new ArrayList<>();
+        for (String l : lines()) {
+            out.add(com.mcaaiexpansion.ai.Emotes.strip(l));
+        }
+        return out;
+    }
+
     /** The villager's open offer {id, kind, a, b, c}, or null. */
     public static String[] offer() {
         for (String l : lines) {
