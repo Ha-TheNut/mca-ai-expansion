@@ -53,7 +53,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
     @Unique
     private EditBox mcaai$box;
     @Unique
-    private boolean mcaai$on, mcaai$refused, mcaai$baseline, mcaai$spoke, mcaai$history;
+    private boolean mcaai$on, mcaai$refused, mcaai$baseline, mcaai$spoke, mcaai$history, mcaai$waiting, mcaai$noGreeting;
     @Unique
     private int mcaai$serial = -1, mcaai$scroll, mcaai$ticks;
     @Unique
@@ -96,6 +96,10 @@ public abstract class TownsteadDialogueMixin extends Screen {
         this.mcaai$box.setFocused(true);
         this.addWidget(this.mcaai$box); // typing reaches it; Townstead draws itself, so the box is drawn below
         this.setFocused(this.mcaai$box);
+        if (!this.mcaai$spoke && !this.mcaai$waiting) {
+            this.mcaai$waiting = true; // while the greeting is being written: their name and "..." rather than an empty frame
+            this.mcaai$show(Component.literal("..."));
+        }
     }
 
     @Unique
@@ -172,7 +176,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
         }
         if (this.mcaai$spoke) {
             TownsteadTalk.takeHeld(); // MCA's scripted lines would talk over the AI
-        } else if (this.mcaai$ticks > 100 && this.mcaai$serial >= 0 && !ClientTalk.thinking() && this.mcaai$queue.isEmpty()) {
+        } else if ((this.mcaai$noGreeting || this.mcaai$ticks > 100) && this.mcaai$serial >= 0 && !ClientTalk.thinking() && this.mcaai$queue.isEmpty()) {
             // 5 seconds and no AI greeting (greetings off, or slow to start): the scripted line after all
             Component held = TownsteadTalk.takeHeld();
             if (held != null) {
@@ -198,6 +202,9 @@ public abstract class TownsteadDialogueMixin extends Screen {
                 from = at < 0 ? Math.max(0, now.size() - 1) : at + 1;
             }
             fresh.addAll(now.subList(Math.min(from, now.size()), now.size()));
+        }
+        if (this.mcaai$baseline && !ClientTalk.thinking()) {
+            this.mcaai$noGreeting = true; // the server is not writing a greeting (talked recently, or greetings off)
         }
         this.mcaai$baseline = false;
         this.mcaai$seen = new ArrayList<>(now);
