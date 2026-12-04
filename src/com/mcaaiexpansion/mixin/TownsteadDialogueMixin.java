@@ -3,11 +3,14 @@ package com.mcaaiexpansion.mixin;
 import com.mcaaiexpansion.ClientConfig;
 import com.mcaaiexpansion.client.ClientTalk;
 import com.mcaaiexpansion.client.TownsteadTalk;
+import net.conczin.mca.entity.VillagerLike;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,60 +20,61 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 /**
- * Townstead's RPG dialogue (the large frame at the bottom, the camera on the speaker) gets the AI talk box underneath:
- * what the player types goes to the villager's AI, and its replies play in Townstead's frame with Townstead's own
- * typewriter, log and voice. Townstead's choices (and other addons' options) stay as they are. If the server does not
- * do menu talk, the box goes away and Townstead's dialogue is as before. Only when Townstead is installed (@Pseudo).
+ * Townstead's RPG dialogue (the large frame at the bottom, the camera on the speaker) with the AI talk box underneath:
+ * what the player types goes to the villager's AI, the player's line shows in the frame while the villager thinks, and
+ * the villager's replies type out in the frame one after another. Townstead's click choices are hidden (the player says
+ * what they want; other addons' options are reached by asking). Beside the box: a back button (MCA's own menu) and a
+ * history button (the conversation so far, above the frame, live). If the server does not do menu talk, the box goes
+ * away and Townstead's dialogue is as before. Only when Townstead is installed (@Pseudo).
  * Method names: NeoForge 1.21.1 (Mojang names) and Forge 1.20.1 (SRG names) builds of Townstead.
  */
 @Pseudo
 @Mixin(targets = "com.aetherianartificer.townstead.client.gui.dialogue.RpgDialogueScreen", remap = false)
 public abstract class TownsteadDialogueMixin extends Screen {
     @Shadow(remap = false)
-    @org.spongepowered.asm.mixin.Final
+    @Final
     private UUID villagerUUID;
+
+    @Shadow(remap = false)
+    @Final
+    private VillagerLike<?> villager;
 
     @Shadow(remap = false)
     public abstract void setIncomingChatLine(Component line);
 
-    @Shadow(remap = false)
-    public abstract void setLastPhrase(Component line, boolean silent);
-
+    @Unique
+    private static final int MCAAI_BTN = 16;
     @Unique
     private EditBox mcaai$box;
     @Unique
-    private boolean mcaai$on;
+    private boolean mcaai$on, mcaai$refused, mcaai$baseline, mcaai$spoke, mcaai$history;
     @Unique
-    private boolean mcaai$refused;
-    @Unique
-    private int mcaai$serial = -1;
-    @Unique
-    private boolean mcaai$baseline;
+    private int mcaai$serial = -1, mcaai$scroll;
     @Unique
     private List<String> mcaai$seen = new ArrayList<>();
     @Unique
-    private final java.util.ArrayDeque<String> mcaai$queue = new java.util.ArrayDeque<>();
-    /** Townstead's (MCA's) scripted line, held back while the AI greets instead; shown if no AI line comes. */
+    private final ArrayDeque<String> mcaai$queue = new ArrayDeque<>();
+    /** The villager line now in the frame (left out of the history panel, which shows what came before it). */
     @Unique
-    private Component mcaai$held;
-    @Unique
-    private boolean mcaai$heldSilent, mcaai$spoke, mcaai$releasing;
-    @Unique
-    private static final int MCAAI_ARROW = 16;
+    private String mcaai$current;
 
     protected TownsteadDialogueMixin(Component title) {
         super(title);
     }
 
+    // ---- opening and closing ----
+
     @Inject(method = {"init", "m_7856_"}, at = @At("HEAD"), remap = false, require = 0)
     private void mcaai$room(CallbackInfo ci) {
         if (!this.mcaai$on && !this.mcaai$refused && this.mcaai$box == null && ClientConfig.menuTalk()) {
             this.mcaai$on = true;
+            TownsteadTalk.takeHeld();
             ClientTalk.open(this.villagerUUID);
             this.mcaai$baseline = true; // the first history is the conversation so far: not replayed
         }
@@ -83,7 +87,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
             return;
         }
         String old = this.mcaai$box == null ? "" : this.mcaai$box.getValue();
-        this.mcaai$box = new EditBox(this.font, 20, this.height - 10 - TownsteadTalk.ROOM + 3, this.width - 40 - MCAAI_ARROW - 2, 14,
+        this.mcaai$box = new EditBox(this.font, 20, this.height - 10 - TownsteadTalk.ROOM + 3, this.width - 40 - 2 * (MCAAI_BTN + 2), 14,
                 Component.translatable("mca_ai_expansion.talk.box"));
         this.mcaai$box.setMaxLength(com.mcaaiexpansion.net.TalkPayloads.MAX_TEXT);
         this.mcaai$box.setHint(Component.translatable("mca_ai_expansion.talk.hint", this.mcaai$name()).withStyle(ChatFormatting.DARK_GRAY));
@@ -95,14 +99,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
 
     @Unique
     private Component mcaai$name() {
-        if (this.minecraft != null && this.minecraft.level != null) {
-            for (net.minecraft.world.entity.Entity e : this.minecraft.level.entitiesForRendering()) {
-                if (e.getUUID().equals(this.villagerUUID)) {
-                    return e.getName();
-                }
-            }
-        }
-        return Component.literal("");
+        return this.villager == null ? Component.literal("") : this.villager.asEntity().getName();
     }
 
     @Unique
@@ -115,35 +112,59 @@ public abstract class TownsteadDialogueMixin extends Screen {
         TownsteadTalk.set(false);
     }
 
+    @Inject(method = {"removed", "m_7861_"}, at = @At("HEAD"), remap = false, require = 0)
+    private void mcaai$closed(CallbackInfo ci) {
+        if (this.mcaai$on) {
+            ClientTalk.close();
+            com.mcaaiexpansion.Platform.sendToServer(new com.mcaaiexpansion.net.TalkPayloads.Close(this.villagerUUID));
+        }
+        TownsteadTalk.set(false);
+        TownsteadTalk.takeHeld();
+    }
+
+    // ---- the conversation ----
+
+    @Unique
+    private void mcaai$show(Component line) {
+        TownsteadTalk.ours = true;
+        try {
+            this.setIncomingChatLine(line);
+            TownsteadTalk.typeFromStart(this);
+        } finally {
+            TownsteadTalk.ours = false;
+        }
+    }
+
     @Inject(method = {"tick", "m_86600_"}, at = @At("TAIL"), remap = false, require = 0)
     private void mcaai$tick(CallbackInfo ci) {
         if (!this.mcaai$on) {
             return;
         }
         TownsteadTalk.hideChoices(this);
-        if (this.mcaai$held != null && (this.mcaai$spoke || this.mcaai$serial >= 0 && !ClientTalk.thinking() && this.mcaai$queue.isEmpty())) {
-            if (!this.mcaai$spoke) { // no AI greeting is coming: the scripted line after all
-                this.mcaai$releasing = true;
-                try {
-                    this.setLastPhrase(this.mcaai$held, this.mcaai$heldSilent);
-                } finally {
-                    this.mcaai$releasing = false;
-                }
-            }
-            this.mcaai$held = null;
-        }
-        // one line at a time: the next waits until Townstead has typed out the one before (its greeting, or ours)
-        if (!this.mcaai$queue.isEmpty() && !TownsteadTalk.typing(this)) {
-            this.setIncomingChatLine(Component.literal(this.mcaai$queue.poll()));
-            TownsteadTalk.typeFromStart(this);
-            this.mcaai$spoke = true;
-        }
         if (ClientTalk.takeRefused(this.villagerUUID)) {
             ClientTalk.close(); // the server does not do menu talk: Townstead's dialogue as it is
             this.mcaai$refused = true;
             this.mcaai$off();
+            Component held = TownsteadTalk.takeHeld();
+            if (held != null) {
+                this.setIncomingChatLine(held);
+            }
             this.init(this.minecraft, this.width, this.height);
             return;
+        }
+        if (this.mcaai$spoke) {
+            TownsteadTalk.takeHeld(); // MCA's scripted lines would talk over the AI
+        } else if (this.mcaai$serial >= 0 && !ClientTalk.thinking() && this.mcaai$queue.isEmpty()) {
+            Component held = TownsteadTalk.takeHeld(); // no AI greeting is coming: the scripted line after all
+            if (held != null) {
+                this.mcaai$show(held);
+            }
+        }
+        // one line at a time: the next waits until the one before is typed out
+        if (!this.mcaai$queue.isEmpty() && !TownsteadTalk.typing(this)) {
+            this.mcaai$current = this.mcaai$queue.poll();
+            this.mcaai$show(Component.literal(this.mcaai$current));
+            this.mcaai$spoke = true;
         }
         if (ClientTalk.serial() == this.mcaai$serial) {
             return;
@@ -164,11 +185,25 @@ public abstract class TownsteadDialogueMixin extends Screen {
         for (String l : fresh) {
             if (l.startsWith("v|")) {
                 this.mcaai$queue.add(l.substring(2));
-            } else if (l.startsWith("y|")) {
-                TownsteadTalk.logPlayer(this, l.substring(2)); // the player's side of the talk, in Townstead's log
             }
         }
     }
+
+    @Unique
+    private void mcaai$send() {
+        String text = this.mcaai$box.getValue().trim();
+        if (text.isEmpty() || ClientTalk.thinking()) {
+            return;
+        }
+        ClientTalk.say(text);
+        this.mcaai$box.setValue("");
+        this.mcaai$scroll = 0;
+        if (this.minecraft != null && this.minecraft.player != null) {
+            TownsteadTalk.showOwn(this, this.minecraft.player.getName(), text, this.font); // in the frame while they think
+        }
+    }
+
+    // ---- drawing: the box, the two buttons, the history above the frame ----
 
     @Inject(method = {"render", "m_88315_"}, at = @At("HEAD"), remap = false, require = 0)
     private void mcaai$noChoices(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
@@ -177,30 +212,120 @@ public abstract class TownsteadDialogueMixin extends Screen {
         }
     }
 
+    @Unique
+    private int mcaai$backX() {
+        return this.width - 20 - 2 * MCAAI_BTN - 2;
+    }
+
+    @Unique
+    private int mcaai$historyX() {
+        return this.width - 20 - MCAAI_BTN;
+    }
+
+    @Unique
+    private static boolean mcaai$in(double mx, double my, int x, int y) {
+        return mx >= x && mx < x + MCAAI_BTN && my >= y && my < y + 14;
+    }
+
+    @Unique
+    private static void mcaai$button(GuiGraphics g, int x, int y, boolean hover, int dir) {
+        g.fill(x, y, x + MCAAI_BTN, y + 14, hover ? 0xE0606060 : 0xC0202020);
+        g.renderOutline(x, y, MCAAI_BTN, 14, 0xFFA0A0A0);
+        int cx = x + MCAAI_BTN / 2, cy = y + 7;
+        for (int i = 0; i < 4; i++) { // a small triangle: 0 = up, 1 = down, 2 = left
+            switch (dir) {
+                case 0 -> g.fill(cx - i, cy - 2 + i, cx + i + 1, cy - 1 + i, 0xFFFFFFFF);
+                case 1 -> g.fill(cx - i, cy + 1 - i, cx + i + 1, cy + 2 - i, 0xFFFFFFFF);
+                default -> g.fill(cx - 2 + i, cy - i, cx - 1 + i, cy + i + 1, 0xFFFFFFFF);
+            }
+        }
+    }
+
     @Inject(method = {"render", "m_88315_"}, at = @At("TAIL"), remap = false, require = 0)
-    private void mcaai$drawBox(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
+    private void mcaai$draw(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
         if (this.mcaai$box == null) {
             return;
         }
         this.mcaai$box.render(g, mx, my, pt);
-        // the arrow: opens Townstead's log of the conversation so far above the box
-        int ax = this.width - 20 - MCAAI_ARROW, ay = this.mcaai$box.getY();
-        boolean hover = mx >= ax && mx < ax + MCAAI_ARROW && my >= ay && my < ay + 14;
-        g.fill(ax, ay, ax + MCAAI_ARROW, ay + 14, hover ? 0xC0505050 : 0xA0000000);
-        g.drawCenteredString(this.font, TownsteadTalk.logOpen(this) ? "▼" : "▲", ax + MCAAI_ARROW / 2, ay + 3, 0xFFFFFF);
+        int by = this.mcaai$box.getY();
+        mcaai$button(g, this.mcaai$backX(), by, mcaai$in(mx, my, this.mcaai$backX(), by), 2);
+        mcaai$button(g, this.mcaai$historyX(), by, mcaai$in(mx, my, this.mcaai$historyX(), by), this.mcaai$history ? 1 : 0);
         if (ClientTalk.thinking()) {
-            g.drawString(this.font, "...", this.width - 36, this.mcaai$box.getY() + 3, 0xAAAAAA);
+            g.drawString(this.font, "...", this.mcaai$box.getX() + this.mcaai$box.getWidth() - 14, by + 3, 0xAAAAAA);
+        }
+        if (this.mcaai$history) {
+            this.mcaai$drawHistory(g);
         }
     }
 
+    /** The conversation up to the line in the frame, above the frame, newest at the bottom. */
+    @Unique
+    private void mcaai$drawHistory(GuiGraphics g) {
+        int frame = TownsteadTalk.frameTop(this);
+        int bottom = (frame < 0 ? this.height / 2 : frame) - 20; // above Townstead's name tab
+        int top = 10, left = 20, right = this.width - 20;
+        if (bottom - top < 30) {
+            return;
+        }
+        List<String> lines = new ArrayList<>(ClientTalk.lines());
+        // what the frame shows is not repeated: the player's line while they wait, else the villager's line in the frame
+        if (!lines.isEmpty()) {
+            String last = lines.get(lines.size() - 1);
+            if (ClientTalk.thinking() && last.startsWith("y|") || this.mcaai$current != null && last.equals("v|" + this.mcaai$current)) {
+                lines.remove(lines.size() - 1);
+            }
+        }
+        String me = this.minecraft != null && this.minecraft.player != null ? this.minecraft.player.getName().getString() : "You";
+        String them = this.mcaai$name().getString();
+        List<FormattedCharSequence> rows = new ArrayList<>();
+        int wrap = right - left - 12;
+        for (String l : lines) {
+            if (l.length() < 2) {
+                continue;
+            }
+            String text = l.substring(2);
+            Component c = switch (l.charAt(0)) {
+                case 'y' -> Component.literal(me + ": ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(ChatFormatting.WHITE));
+                case 'v' -> Component.literal(them + ": ").withStyle(ChatFormatting.GOLD).append(Component.literal(text).withStyle(ChatFormatting.WHITE));
+                default -> Component.literal(text).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            };
+            rows.addAll(this.font.split(c, wrap));
+        }
+        int fit = (bottom - top - 8) / 10;
+        int maxScroll = Math.max(0, rows.size() - fit);
+        this.mcaai$scroll = Math.max(0, Math.min(this.mcaai$scroll, maxScroll));
+        int shown = Math.min(fit, rows.size());
+        int h = shown * 10 + 8;
+        int y0 = bottom - h;
+        g.fill(left, y0, right, bottom, 0xB0000000);
+        g.renderOutline(left, y0, right - left, h, 0x80A0A0A0);
+        int first = rows.size() - shown - this.mcaai$scroll;
+        for (int i = 0; i < shown; i++) {
+            g.drawString(this.font, rows.get(first + i), left + 6, y0 + 4 + i * 10, 0xFFFFFF);
+        }
+        if (rows.isEmpty()) {
+            g.drawString(this.font, Component.translatable("mca_ai_expansion.talk.no_history").withStyle(ChatFormatting.GRAY), left + 6, y0 + 4, 0xAAAAAA);
+        }
+    }
+
+    // ---- input ----
+
     @Inject(method = {"mouseClicked", "m_6375_"}, at = @At("HEAD"), cancellable = true, remap = false, require = 0)
-    private void mcaai$arrow(double mx, double my, int button, CallbackInfoReturnable<Boolean> cir) {
+    private void mcaai$click(double mx, double my, int button, CallbackInfoReturnable<Boolean> cir) {
         if (this.mcaai$box == null || button != 0) {
             return;
         }
-        int ax = this.width - 20 - MCAAI_ARROW, ay = this.mcaai$box.getY();
-        if (mx >= ax && mx < ax + MCAAI_ARROW && my >= ay && my < ay + 14) {
-            TownsteadTalk.toggleLog(this);
+        int by = this.mcaai$box.getY();
+        if (mcaai$in(mx, my, this.mcaai$historyX(), by)) {
+            this.mcaai$history = !this.mcaai$history;
+            this.mcaai$scroll = 0;
+            cir.setReturnValue(true);
+        } else if (mcaai$in(mx, my, this.mcaai$backX(), by)) {
+            // back to MCA's own menu for this villager (the conversation is kept: Talk again carries on)
+            VillagerLike<?> v = this.villager;
+            if (this.minecraft != null && v != null) {
+                this.minecraft.setScreen(new net.conczin.mca.client.gui.InteractScreen(v));
+            }
             cir.setReturnValue(true);
         } else if (this.mcaai$box.isMouseOver(mx, my)) {
             this.mcaai$box.mouseClicked(mx, my, button);
@@ -209,14 +334,32 @@ public abstract class TownsteadDialogueMixin extends Screen {
         }
     }
 
-    @Inject(method = "setLastPhrase", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
-    private void mcaai$holdScripted(Component line, boolean silent, CallbackInfo ci) {
-        if (this.mcaai$on && !this.mcaai$releasing && !this.mcaai$spoke && this.mcaai$held == null) {
-            this.mcaai$held = line; // the AI greets instead; shown later only if it does not
-            this.mcaai$heldSilent = silent;
-            ci.cancel();
-        } else if (this.mcaai$on && !this.mcaai$releasing && this.mcaai$spoke) {
-            ci.cancel(); // once the AI talks, MCA's scripted lines would talk over it
+    @Unique
+    private boolean mcaai$scrolled(double my, double amount) {
+        if (!this.mcaai$history || this.mcaai$box == null) {
+            return false;
+        }
+        int frame = TownsteadTalk.frameTop(this);
+        if (my > (frame < 0 ? this.height / 2 : frame) - 20) {
+            return false; // over the frame: Townstead's own scrolling
+        }
+        this.mcaai$scroll += amount > 0 ? 3 : -3;
+        return true;
+    }
+
+    // NeoForge 1.21.1 (two scroll amounts)
+    @Inject(method = "mouseScrolled(DDDD)Z", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    private void mcaai$scroll(double mx, double my, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
+        if (this.mcaai$scrolled(my, dy)) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    // Forge 1.20.1 (one scroll amount)
+    @Inject(method = "m_6050_(DDD)Z", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    private void mcaai$scroll120(double mx, double my, double amount, CallbackInfoReturnable<Boolean> cir) {
+        if (this.mcaai$scrolled(my, amount)) {
+            cir.setReturnValue(true);
         }
     }
 
@@ -230,28 +373,22 @@ public abstract class TownsteadDialogueMixin extends Screen {
             if (empty) {
                 return;
             }
-            if (!ClientTalk.thinking()) {
-                ClientTalk.say(this.mcaai$box.getValue().trim());
-                this.mcaai$box.setValue("");
-            }
+            this.mcaai$send();
             cir.setReturnValue(true);
             return;
         }
         if (empty && key == 32) {
             return; // nothing typed: space moves Townstead's text on, as usual
         }
+        if (key == 266 || key == 267) { // Page Up / Down: the history
+            this.mcaai$history = true;
+            this.mcaai$scroll += key == 266 ? 5 : -5;
+            cir.setReturnValue(true);
+            return;
+        }
         this.mcaai$box.setFocused(true);
         this.setFocused(this.mcaai$box);
         this.mcaai$box.keyPressed(key, scan, mods);
         cir.setReturnValue(true); // typing never reaches anything else
-    }
-
-    @Inject(method = {"removed", "m_7861_"}, at = @At("HEAD"), remap = false, require = 0)
-    private void mcaai$closed(CallbackInfo ci) {
-        if (this.mcaai$on) {
-            ClientTalk.close();
-            com.mcaaiexpansion.Platform.sendToServer(new com.mcaaiexpansion.net.TalkPayloads.Close(this.villagerUUID));
-        }
-        TownsteadTalk.set(false);
     }
 }

@@ -113,6 +113,7 @@
   "mca_ai_expansion.configuration.workHearts": "Work hearts",
   "mca_ai_expansion.talk.box": "Message",
   "mca_ai_expansion.talk.hint": "Say something to %s...",
+  "mca_ai_expansion.talk.no_history": "Nothing said before this yet.",
   "mca_ai_expansion.talk.you": "You: ",
   "mca_ai_expansion.talk.empty": "%s is listening.",
   "mca_ai_expansion.configuration.menuTalk": "Talk in MCA's menu",

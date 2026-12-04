@@ -12,6 +12,20 @@ public final class TownsteadTalk {
     /** Height kept free under Townstead's dialogue frame for the box. */
     public static final int ROOM = 20;
     private static boolean on;
+    /** True while we put a line in Townstead's frame ourselves; any other line waits (see hold). */
+    public static boolean ours;
+    private static net.minecraft.network.chat.Component held;
+
+    /** A line Townstead (or MCA) wanted to show while the AI talk is on: kept back, the latest one only. */
+    public static void hold(net.minecraft.network.chat.Component line) {
+        held = line;
+    }
+
+    public static net.minecraft.network.chat.Component takeHeld() {
+        net.minecraft.network.chat.Component h = held;
+        held = null;
+        return h;
+    }
 
     public static boolean room() {
         return on;
@@ -62,6 +76,25 @@ public final class TownsteadTalk {
 
     public static boolean logOpen(Object screen) {
         return Boolean.TRUE.equals(call(field(screen, "log"), "isOpen", new Class<?>[0]));
+    }
+
+    /** The frame's top edge (Townstead's dialogue box), or -1. */
+    public static int frameTop(Object screen) {
+        Object y = call(field(screen, "dialogueBox"), "getY", new Class<?>[0]);
+        return y instanceof Integer i ? i : -1;
+    }
+
+    /** The player's own line in the frame, under their name, while the villager thinks about it. */
+    public static void showOwn(Object screen, net.minecraft.network.chat.Component name, String text, net.minecraft.client.gui.Font font) {
+        Object box = field(screen, "dialogueBox");
+        ours = true;
+        try {
+            call(box, "setVillagerName", new Class<?>[]{net.minecraft.network.chat.Component.class}, name);
+            call(box, "setText", new Class<?>[]{net.minecraft.network.chat.Component.class, net.minecraft.client.gui.Font.class},
+                    net.minecraft.network.chat.Component.literal(text).withStyle(net.minecraft.ChatFormatting.GRAY), font);
+        } finally {
+            ours = false;
+        }
     }
 
     private static Object typewriter(Object screen) {
