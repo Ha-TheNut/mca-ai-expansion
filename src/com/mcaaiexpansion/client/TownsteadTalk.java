@@ -102,11 +102,27 @@ public final class TownsteadTalk {
         call(field(screen, "dialogueBox"), "setVillagerName", new Class<?>[]{net.minecraft.network.chat.Component.class}, name);
     }
 
-    /** Has the line in the frame moved on past its first page (its start no longer to be seen)? */
-    public static boolean pagedOn(Object screen) {
+    /**
+     * Has the line in the frame moved on past its first page (its start no longer to be seen)? Townstead's page count,
+     * or else: the first line the frame shows is not the start of the reply.
+     */
+    public static boolean pagedOn(Object screen, String reply) {
         Object tw = typewriter(screen);
         Object off = tw == null ? null : field(tw, "pageOffset");
-        return off instanceof Integer i && i > 0;
+        if (off instanceof Integer i && i > 0) {
+            return true;
+        }
+        Object rows = call(tw, "getRevealedLines", new Class<?>[0]);
+        if (reply != null && rows instanceof java.util.List<?> list && !list.isEmpty() && list.get(0) instanceof net.minecraft.util.FormattedCharSequence seq) {
+            StringBuilder first = new StringBuilder();
+            seq.accept((pos, style, cp) -> {
+                first.appendCodePoint(cp);
+                return true;
+            });
+            String f = first.toString().trim();
+            return !f.isEmpty() && !reply.trim().startsWith(f);
+        }
+        return false;
     }
 
     /** Does the frame's line have another page to come? (the dialogue box itself) */

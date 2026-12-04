@@ -289,6 +289,19 @@ public abstract class TownsteadDialogueMixin extends Screen {
         }
     }
 
+    @Unique
+    private boolean mcaai$lastPaged;
+
+    @Unique
+    private boolean mcaai$paged() {
+        boolean p = TownsteadTalk.pagedOn(this, this.mcaai$current);
+        if (p != this.mcaai$lastPaged) {
+            this.mcaai$lastPaged = p;
+            com.mcaaiexpansion.McaAiExpansion.LOG.info("[talk-ui] reply in the frame {} its first page", p ? "moved past" : "is on");
+        }
+        return p;
+    }
+
     /** The conversation up to the line in the frame, above the frame, newest at the bottom. */
     @Unique
     private void mcaai$drawHistory(GuiGraphics g) {
@@ -304,7 +317,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
             String last = lines.get(lines.size() - 1);
             if (ClientTalk.thinking() && last.startsWith("y|")) {
                 lines.remove(lines.size() - 1);
-            } else if (this.mcaai$current != null && !TownsteadTalk.pagedOn(this)) {
+            } else if (this.mcaai$current != null && !this.mcaai$paged()) {
                 // the reply in the frame may be several lines joined: leave out the last lines that make it up
                 // (a reply that turned a page is kept: its start is no longer in the frame)
                 String joined = "";
