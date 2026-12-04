@@ -284,6 +284,11 @@ public final class V {
         //#endif
     }
 
+    /** Asleep: in a bed (MCA), or lying down asleep some other way (Townstead's resting uses the sleeping pose only). */
+    public static boolean asleep(net.minecraft.world.entity.LivingEntity e) {
+        return e.isSleeping() || e.getPose() == net.minecraft.world.entity.Pose.SLEEPING;
+    }
+
     /** One point of wear on the main-hand tool. */
     public static void wearMainHand(ItemStack tool, net.minecraft.world.entity.LivingEntity user) {
         //#if MC>=12100

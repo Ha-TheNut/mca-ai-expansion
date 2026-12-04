@@ -145,7 +145,7 @@ public final class Brain {
         }
         boolean asleep;
         try {
-            asleep = onServer(server, villager::isSleeping);
+            asleep = onServer(server, () -> com.mcaaiexpansion.V.asleep(villager));
         } catch (Exception e) {
             asleep = false;
         }
