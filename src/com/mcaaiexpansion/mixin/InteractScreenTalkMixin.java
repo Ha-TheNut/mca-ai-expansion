@@ -116,6 +116,14 @@ public abstract class InteractScreenTalkMixin extends AbstractDynamicScreen {
         }
     }
 
+    /** A sleeping villager: MCA's buttons are greyed out (back when it wakes). */
+    @Inject(method = "drawTextPopups", at = @At("HEAD"), remap = false)
+    private void mcaai$sleepGate(GuiGraphics g, CallbackInfo ci) {
+        if (!this.mcaai$talk) {
+            com.mcaaiexpansion.client.SleepGate.apply(this.children(), this.villager.asEntity().isSleeping());
+        }
+    }
+
     @Inject(method = "drawTextPopups", at = @At("TAIL"), remap = false)
     private void mcaai$drawTalk(GuiGraphics g, CallbackInfo ci) {
         if (!this.mcaai$talk) {
