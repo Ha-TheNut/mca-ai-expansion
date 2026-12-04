@@ -22,10 +22,15 @@ public abstract class TownsteadDialogueBoxMixin {
     @Shadow(remap = false)
     private int y;
 
+    @Shadow(remap = false)
+    private int height;
+
     @Inject(method = "layout", at = @At("RETURN"), remap = false, require = 0)
-    private void mcaai$roomForTalk(int width, int height, CallbackInfo ci) {
+    private void mcaai$roomForTalk(int screenWidth, int screenHeight, CallbackInfo ci) {
         if (TownsteadTalk.room()) {
-            this.y -= TownsteadTalk.ROOM;
+            int taller = screenHeight * 7 / 100; // a little taller, so most replies fit without turning a page
+            this.height += taller;
+            this.y -= TownsteadTalk.ROOM + taller;
         }
     }
 
@@ -39,8 +44,8 @@ public abstract class TownsteadDialogueBoxMixin {
 
     @Inject(method = "renderIndicator", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void mcaai$noNextMarker(GuiGraphics g, Font font, float alpha, CallbackInfo ci) {
-        if (TownsteadTalk.room()) {
-            ci.cancel();
+        if (TownsteadTalk.room() && !TownsteadTalk.morePages(this)) {
+            ci.cancel(); // only when there is a next page to turn to
         }
     }
 }

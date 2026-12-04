@@ -97,6 +97,23 @@ public final class TownsteadTalk {
         }
     }
 
+    /** The name over the frame (the speaker): the villager's again after the player's own line was shown. */
+    public static void setName(Object screen, net.minecraft.network.chat.Component name) {
+        call(field(screen, "dialogueBox"), "setVillagerName", new Class<?>[]{net.minecraft.network.chat.Component.class}, name);
+    }
+
+    /** Has the line in the frame moved on past its first page (its start no longer to be seen)? */
+    public static boolean pagedOn(Object screen) {
+        Object tw = typewriter(screen);
+        Object off = tw == null ? null : field(tw, "pageOffset");
+        return off instanceof Integer i && i > 0;
+    }
+
+    /** Does the frame's line have another page to come? (the dialogue box itself) */
+    public static boolean morePages(Object dialogueBox) {
+        return Boolean.TRUE.equals(call(call(dialogueBox, "getTypewriter", new Class<?>[0]), "hasMorePages", new Class<?>[0]));
+    }
+
     private static Object typewriter(Object screen) {
         return call(field(screen, "dialogueBox"), "getTypewriter", new Class<?>[0]);
     }

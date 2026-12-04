@@ -129,6 +129,7 @@ public abstract class TownsteadDialogueMixin extends Screen {
         TownsteadTalk.ours = true;
         try {
             this.setIncomingChatLine(line);
+            TownsteadTalk.setName(this, this.mcaai$name()); // after the player's own line, the villager's name again
             TownsteadTalk.typeFromStart(this);
         } finally {
             TownsteadTalk.ours = false;
@@ -271,7 +272,9 @@ public abstract class TownsteadDialogueMixin extends Screen {
         // what the frame shows is not repeated: the player's line while they wait, else the villager's line in the frame
         if (!lines.isEmpty()) {
             String last = lines.get(lines.size() - 1);
-            if (ClientTalk.thinking() && last.startsWith("y|") || this.mcaai$current != null && last.equals("v|" + this.mcaai$current)) {
+            boolean ownInFrame = ClientTalk.thinking() && last.startsWith("y|");
+            boolean replyInFrame = this.mcaai$current != null && last.equals("v|" + this.mcaai$current) && !TownsteadTalk.pagedOn(this);
+            if (ownInFrame || replyInFrame) { // a reply that turned a page is kept: its start is no longer in the frame
                 lines.remove(lines.size() - 1);
             }
         }
