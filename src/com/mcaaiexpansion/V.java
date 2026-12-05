@@ -284,9 +284,69 @@ public final class V {
         //#endif
     }
 
-    /** Asleep: in a bed (MCA), or lying down asleep some other way (Townstead's resting uses the sleeping pose only). */
+    /**
+     * Asleep: in a bed (MCA), or lying down some other way: Townstead's resting (the sleeping pose), its bed rest, or
+     * collapsed from exhaustion. Client and server.
+     */
     public static boolean asleep(net.minecraft.world.entity.LivingEntity e) {
-        return e.isSleeping() || e.getPose() == net.minecraft.world.entity.Pose.SLEEPING;
+        return e.isSleeping() || e.getPose() == net.minecraft.world.entity.Pose.SLEEPING || townsteadDown(e);
+    }
+
+    private static java.lang.reflect.Method tsBedRest, tsGet, tsClientCollapsed, tsLyingDown, tsClientLyingDown;
+    private static boolean tsLooked;
+
+    private static boolean townsteadDown(net.minecraft.world.entity.LivingEntity e) {
+        if (!Platform.isModLoaded("townstead")) {
+            return false;
+        }
+        if (!tsLooked) {
+            tsLooked = true;
+            try {
+                tsBedRest = Class.forName("com.aetherianartificer.townstead.fatigue.BedRest").getMethod("active", net.minecraft.world.entity.LivingEntity.class);
+            } catch (Throwable ignored) {
+                // older Townstead
+            }
+            try {
+                tsGet = Class.forName("com.aetherianartificer.townstead.villager.TownsteadVillagers").getMethod("get", net.conczin.mca.entity.VillagerEntityMCA.class);
+            } catch (Throwable ignored) {
+                // older Townstead
+            }
+            try { // lying down asleep (in a bed by Townstead's rest, sleeping rough, collapsed): its "collapse" performance
+                tsLyingDown = Class.forName("com.aetherianartificer.townstead.performance.CollapsePlayback").getMethod("active", net.conczin.mca.entity.VillagerEntityMCA.class);
+            } catch (Throwable ignored) {
+                // older Townstead
+            }
+            try {
+                tsClientLyingDown = Class.forName("com.aetherianartificer.townstead.client.animation.nativeclip.NativePlaybackRegistry").getMethod("hasCollapse", int.class, long.class);
+            } catch (Throwable ignored) {
+                // older Townstead, or the server
+            }
+            try {
+                tsClientCollapsed = Class.forName("com.aetherianartificer.townstead.fatigue.FatigueClientStore").getMethod("isCollapsed", int.class);
+            } catch (Throwable ignored) {
+                // older Townstead
+            }
+        }
+        try {
+            if (tsBedRest != null && Boolean.TRUE.equals(tsBedRest.invoke(null, e))) {
+                return true;
+            }
+            if (e.level().isClientSide()) {
+                return tsClientCollapsed != null && Boolean.TRUE.equals(tsClientCollapsed.invoke(null, e.getId()))
+                        || tsClientLyingDown != null && Boolean.TRUE.equals(tsClientLyingDown.invoke(null, e.getId(), e.level().getGameTime()));
+            }
+            if (tsLyingDown != null && e instanceof net.conczin.mca.entity.VillagerEntityMCA lv && Boolean.TRUE.equals(tsLyingDown.invoke(null, lv))) {
+                return true;
+            }
+            if (tsGet != null && e instanceof net.conczin.mca.entity.VillagerEntityMCA v) {
+                Object tv = tsGet.invoke(null, v);
+                Object needs = tv == null ? null : tv.getClass().getMethod("needs").invoke(tv);
+                return needs != null && Boolean.TRUE.equals(needs.getClass().getMethod("collapsed").invoke(needs));
+            }
+        } catch (Throwable ignored) {
+            // not known: awake
+        }
+        return false;
     }
 
     /** One point of wear on the main-hand tool. */

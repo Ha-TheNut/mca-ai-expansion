@@ -79,6 +79,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue POLICY_WORK_HEARTS;
     public static final ModConfigSpec.IntValue POLICY_FAVOUR_HEARTS;
     public static final ModConfigSpec.IntValue POLICY_NIGHT_WORK_HEARTS;
+    public static final ModConfigSpec.IntValue POLICY_FAVOUR_MINUTES;
+    public static final ModConfigSpec.IntValue POLICY_FAVOUR_DAYS;
     public static final ModConfigSpec.ConfigValue<String> POLICY_PATROL_RANK;
     public static final ModConfigSpec.IntValue POLICY_PATROL_HEARTS;
     public static final ModConfigSpec.IntValue POLICY_INVENTORY_HEARTS;
@@ -282,9 +284,14 @@ public final class Config {
                 .defineInRange("armorHearts", 30, -1000, 1000);
         POLICY_WORK_HEARTS = b.comment("Hearts needed before a villager will do a chore (chop, harvest, fish, hunt, mine) or guard a spot for a player.")
                 .defineInRange("workHearts", 50, -1000, 1000);
-        POLICY_FAVOUR_HEARTS = b.comment("Hearts needed before a villager will do a chore for a player as a favour (unpaid, up to 20 minutes, once every 3 days per player).",
-                        "Paid work (hired with a price) only needs the villager not to dislike the player.")
+        POLICY_FAVOUR_HEARTS = b.comment("Hearts needed before a villager will do a chore for a player as a favour (unpaid; see favourMinutes and favourDays).",
+                        "Paid work (hired with a price) only needs the villager not to dislike the player.",
+                        "For free work like other addons' villagers (Townstead's Order Sheets): favourHearts -1000, favourMinutes 240, favourDays 0.")
                 .defineInRange("favourHearts", 75, -1000, 1000);
+        POLICY_FAVOUR_MINUTES = b.comment("Longest chore a villager does as a favour, in minutes (village leaders and hired mercenaries: up to 240).")
+                .defineInRange("favourMinutes", 20, 5, 240);
+        POLICY_FAVOUR_DAYS = b.comment("In-game days before the same villager does another favour for the same player (0 = no wait).")
+                .defineInRange("favourDays", 3, 0, 30);
         POLICY_NIGHT_WORK_HEARTS = b.comment("Work stops at night (except for guards). Hearts needed before a villager may agree to keep working through the night.")
                 .defineInRange("nightWorkHearts", 75, -1000, 1000);
         POLICY_PATROL_RANK = b.comment("Village rank that may set or change a guard's patrol route without enough hearts (outlaw, peasant, merchant, noble, mayor, monarch).")
@@ -440,7 +447,8 @@ public final class Config {
                 "(novice 30% .. master 80%); mostly common or uncommon, rare from journeymen up, epic only now and then from experts and masters, never beyond epic.").define("craftAffixes", true);
         LIFE_STOCK = b.comment("Craftspeople make a few goods of their trade on their own while at their workstation (a weaponsmith a weapon now and then, a fisherman a catch,",
                 "a fletcher arrows...): better with trade level, with Apotheosis sometimes affix gear. Theirs to barter or use; only a few at a time, more once some are gone.",
-                "Farmers make nothing (they harvest real crops).").define("ownGoods", true);
+                "Farmers make nothing (they harvest real crops). Steps aside while Townstead's \"Work and worksites\" system is on (its villagers make real goods).")
+                .define("ownGoods", true);
         LIFE_REPAIRS = b.comment("Craftspeople mend worn things of their trade for a price they name, or as a favour: weaponsmiths weapons, toolsmiths tools, armourers",
                 "armour and shields, leatherworkers leather armour and elytra, fletchers bows, fishermen rods. Done at their workstation, brought back whole.").define("repairs", true);
         LIFE_THOUGHTS = b.comment("Villagers keep a short diary of real things that happened to them (frights, rescues, gifts, things they made, promises kept, dates),",

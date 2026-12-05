@@ -53,6 +53,8 @@ public abstract class TownsteadDialogueMixin extends Screen {
     @Unique
     private EditBox mcaai$box;
     @Unique
+    private int mcaai$storyWait;
+    @Unique
     private boolean mcaai$on, mcaai$refused, mcaai$baseline, mcaai$spoke, mcaai$history, mcaai$waiting, mcaai$noGreeting;
     @Unique
     private int mcaai$serial = -1, mcaai$scroll, mcaai$ticks, mcaai$restUntil, mcaai$pageAt = -1;
@@ -166,12 +168,32 @@ public abstract class TownsteadDialogueMixin extends Screen {
         if (!this.mcaai$on) {
             return;
         }
+        if (this.mcaai$storyWait > 0) {
+            this.mcaai$storyWait--;
+        }
         TownsteadTalk.story = TownsteadTalk.storyActive(this);
+        if (TownsteadTalk.story) {
+            this.mcaai$storyWait = 0;
+        }
+        TownsteadTalk.story |= this.mcaai$storyWait > 0; // asked for: waiting for its first line
         if (TownsteadTalk.story) {
             return; // Townstead is telling one of its stories (a lesson): its own lines and choices; the talk waits
         }
         TownsteadTalk.hideChoices(this);
         this.mcaai$ticks++;
+        if (this.mcaai$box != null && this.villager != null) { // asleep, resting in bed or collapsed: no talking
+            boolean asleep = com.mcaaiexpansion.V.asleep(this.villager.asEntity());
+            if (asleep == this.mcaai$box.isActive()) {
+                this.mcaai$box.setEditable(!asleep);
+                this.mcaai$box.active = !asleep;
+                this.mcaai$box.setHint(asleep
+                        ? Component.translatable("mca_ai_expansion.talk.asleep", this.mcaai$name()).withStyle(ChatFormatting.DARK_GRAY)
+                        : Component.translatable("mca_ai_expansion.talk.hint", this.mcaai$name()).withStyle(ChatFormatting.DARK_GRAY));
+                if (asleep) {
+                    this.mcaai$box.setValue("");
+                }
+            }
+        }
         if (ClientTalk.takeRefused(this.villagerUUID)) {
             ClientTalk.close(); // the server does not do menu talk: Townstead's dialogue as it is
             this.mcaai$refused = true;
@@ -314,7 +336,36 @@ public abstract class TownsteadDialogueMixin extends Screen {
         }
         if (this.mcaai$history) {
             this.mcaai$drawHistory(g);
+        } else {
+            Component offer = this.mcaai$storyLabel();
+            if (offer != null) { // a story of Townstead's waiting for the player: one click starts it
+                int[] r = this.mcaai$offerRect(offer);
+                boolean over = mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
+                g.fill(r[0] - 3, r[1] - 2, r[0] + r[2] + 3, r[1] + r[3], over ? 0xC0806020 : 0xA0302010);
+                net.minecraft.resources.ResourceLocation mark = TownsteadTalk.storyMark(this.villager == null ? null : this.villager.asEntity());
+                if (mark != null) { // Townstead's own "!" mark, as over the villager's head
+                    g.blit(mark, r[0], r[1] - 1, 11, 11, 0, 0, 16, 16, 16, 16);
+                    g.drawString(this.font, offer, r[0] + 14, r[1], over ? 0xFFFFE080 : 0xFFFFD040);
+                } else {
+                    g.drawString(this.font, Component.literal("! ").append(offer), r[0], r[1], over ? 0xFFFFE080 : 0xFFFFD040);
+                }
+            }
         }
+    }
+
+    /** The story button's label: from the villager's side (they asked for a word), not Townstead's player-line choice. */
+    @Unique
+    private Component mcaai$storyLabel() {
+        return TownsteadTalk.storyOffer(this) == null ? null : Component.translatable("mca_ai_expansion.talk.story", this.mcaai$name());
+    }
+
+    /** Where the story offer sits: right-aligned just above Townstead's frame (its name tab is on the left). */
+    @Unique
+    private int[] mcaai$offerRect(Component offer) {
+        int w = 14 + this.font.width(offer);
+        int frame = TownsteadTalk.frameTop(this);
+        int y = (frame < 0 ? this.height / 2 : frame) - 14;
+        return new int[]{this.width - 24 - w, y, w, 11};
     }
 
     @Unique
@@ -391,6 +442,17 @@ public abstract class TownsteadDialogueMixin extends Screen {
             return;
         }
         int by = this.mcaai$box.getY();
+        Component offer = this.mcaai$history ? null : this.mcaai$storyLabel();
+        if (offer != null) {
+            int[] r = this.mcaai$offerRect(offer);
+            if (mx >= r[0] - 3 && mx < r[0] + r[2] + 3 && my >= r[1] - 2 && my < r[1] + r[3]) {
+                TownsteadTalk.story = true; // Townstead's own lines and choices from here until the story ends
+                this.mcaai$storyWait = 100;
+                TownsteadTalk.startStory(this);
+                cir.setReturnValue(true);
+                return;
+            }
+        }
         if (mcaai$in(mx, my, this.mcaai$historyX(), by)) {
             this.mcaai$history = !this.mcaai$history;
             this.mcaai$scroll = 0;

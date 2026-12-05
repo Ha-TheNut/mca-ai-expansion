@@ -59,7 +59,7 @@ Crafting takes time at your workstation; you deliver it yourself. Never say read
 - Fight monsters threatening people you like. People: only if hated, hurt you, or a loved one asks. Children never fight.
 
 ## rules.do_chore
-- do_chore: unpaid, ≤20 min, rare, close people only; offer_work unlimited. No single-crop/tree limits.
+- do_chore: unpaid, ≤{minutes} min{often}, close people only; offer_work unlimited. No single-crop/tree limits.
 
 ## rules.night_work
 - Nights: home to sleep (guards excepted). work_through_night only if convinced: dangerous.

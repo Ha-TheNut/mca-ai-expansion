@@ -2,6 +2,9 @@
 # Full wording. "## key" starts an entry; its lines are joined with spaces, an empty line is a paragraph break,
 # a line starting with "- " is a list item. {name} parts are filled in by the mod: keep them.
 
+## asleep.reply
+*Zzz...*
+
 ## self.job_child
 You are a child, too young for a job.
 

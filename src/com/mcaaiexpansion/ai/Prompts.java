@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Prompts {
     /** In prompt order. */
     static final List<String> FILES = List.of("01-opening.txt", "02-self.txt", "03-rules.txt", "04-tools.txt", "05-group.txt",
-            "06-promises-quests-dates.txt", "07-diary.txt", "08-memories.txt", "09-background.txt");
+            "06-promises-quests-dates.txt", "07-diary.txt", "08-memories.txt", "09-background.txt", "10-addons.txt");
 
     private static final Map<String, String> FULL = new ConcurrentHashMap<>();
     private static final Map<String, String> CONDENSED = new ConcurrentHashMap<>();

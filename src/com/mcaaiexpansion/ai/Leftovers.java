@@ -115,7 +115,7 @@ public final class Leftovers {
         }
         Entry e = list.get(0);
         if (!e.dimension.equals(level.dimension().location().toString()) || !Errands.free(v) || Infirmary.resting(v) || Sickness.treating(v)
-                || Seats.sitting(v) || Builds.activeJobOf(v).isPresent() || Rest.night(level) && !Rest.mayWorkAtNight(v)) {
+                || Seats.sitting(v) || Builds.activeJobOf(v).isPresent() || Rest.offHours(v) && !Rest.mayWorkAtNight(v)) {
             return;
         }
         if (Contracts.has(v) && e.waited < HAND_OVER) {

@@ -299,7 +299,7 @@ public final class Offers {
             Deals.expect(v, p.getUUID()); // the tool they hand over next is lent for this job
             return "refused: you need " + tool + " for that and have none; they could lend you one";
         }
-        minutes = Math.max(5, Math.min(mercenary || leader ? 240 : 20, minutes <= 0 ? 20 : minutes));
+        minutes = Math.max(5, Math.min(mercenary || leader ? 240 : com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_FAVOUR_MINUTES::get, 20), minutes <= 0 ? 20 : minutes));
         BlockPos at;
         boolean snapped = false;
         java.util.List<Long> chest = new java.util.ArrayList<>();

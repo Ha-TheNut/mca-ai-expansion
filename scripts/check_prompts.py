@@ -1,14 +1,14 @@
 """Check the prompt files: every full entry reads back exactly as the code's wording, and every condensed key exists in full.
 
-usage: py -3 check_prompts.py   (from tools/mca-ai-expansion, after extract_prompts.py)
+usage: py -3 scripts/check_prompts.py   (after scripts/extract_prompts.py)
 The parser below is the same as Prompts.parse in the mod.
 """
 import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, ROOT)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_prompts as ex  # noqa: E402  (re-runs the extraction in memory, writes the same files)
 
 

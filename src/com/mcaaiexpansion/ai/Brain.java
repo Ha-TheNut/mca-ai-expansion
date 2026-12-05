@@ -999,8 +999,10 @@ public final class Brain {
             r.append(Prompts.t("rules.attack", "- You choose who you fight for and against: monsters threatening people you like, yes; people only if you truly hate them, they hurt you, or someone you are very loyal to asks. Children never fight.")).append('\n');
         }
         if (tools.contains("do_chore")) {
-            r.append(Prompts.t("rules.do_chore", "- A chore as a favour (do_chore) is unpaid, at most 20 minutes, once every few days, for people you are close to; paid work (offer_work) has no such limit. "
-                    + "Chores cannot be limited to one crop or tree type; say so honestly.")).append('\n');
+            int favMin = com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_FAVOUR_MINUTES::get, 20);
+            int favDays = com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_FAVOUR_DAYS::get, 3);
+            r.append(Prompts.t("rules.do_chore", "- A chore as a favour (do_chore) is unpaid, at most {minutes} minutes{often}, for people you are close to; paid work (offer_work) has no such limit. Chores cannot be limited to one crop or tree type; say so honestly.",
+                    "minutes", favMin, "often", favDays > 0 ? ", once every few days" : "")).append('\n');
         }
         if (tools.contains("work_through_night")) {
             r.append(Prompts.t("rules.night_work", "- Work stops at night (home to sleep, back in the morning); real guards work nights. You may agree to work_through_night if convinced, or refuse: it is dangerous.")).append('\n');

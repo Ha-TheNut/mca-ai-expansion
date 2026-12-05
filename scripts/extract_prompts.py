@@ -1,6 +1,6 @@
 """Write res/prompts/full/*.txt from the built-in wording in the code (every Prompts.t("key", "text", ...) call).
 
-usage: py -3 extract_prompts.py        (run from tools/mca-ai-expansion; rerun after changing prompt text in the code)
+usage: py -3 scripts/extract_prompts.py   (rerun after changing prompt text in the code)
 
 The full tool descriptions (04-tools.txt) are not written here: the mod writes them from its own tools on first start.
 res/prompts/condensed/*.txt are written by hand and never touched by this script.
@@ -8,19 +8,20 @@ res/prompts/condensed/*.txt are written by hand and never touched by this script
 import os
 import re
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src", "com", "mcaaiexpansion")
 OUT = os.path.join(ROOT, "res", "prompts", "full")
 
 FILES = [
     ("01-opening.txt", ["opening."], "The opening of every villager prompt: who they are, the greeting and event wrappers, language."),
-    ("02-self.txt", ["self.", "job."], "The villager itself: its state, personality, job, and what it is doing. {name} parts are filled in by the mod."),
+    ("02-self.txt", ["self.", "job.", "asleep."], "The villager itself: its state, personality, job, and what it is doing. {name} parts are filled in by the mod."),
     ("03-rules.txt", ["rules."], "\"How this works\": the rules sent with each reply (only the ones that fit the tools offered)."),
     ("05-group.txt", ["group."], "Talking to a whole group at once."),
     ("06-promises-quests-dates.txt", ["promise.", "quest.", "date.", "follow."], "Promises, quests, dates and following."),
     ("07-diary.txt", ["diary."], "The diary and the daily thoughts (written by the AI once a day per villager)."),
     ("08-memories.txt", ["memories."], "Rewriting a villager's lasting memories of a player."),
     ("09-background.txt", ["bg."], "Short lines villagers say on their own (greetings, asking for food when hurt, thanks for a rescue)."),
+    ("10-addons.txt", ["addons."], "Other mods' features: Immersive Melodies instruments, addon villagers' own concerns, addon Talk-menu options, emotion tags."),
 ]
 
 ORDER = ["Brain.java", "GroupBrain.java", "Promises.java", "Quests.java", "Dates.java", "Follows.java", "Diary.java", "Bonds.java",

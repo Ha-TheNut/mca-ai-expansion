@@ -176,7 +176,7 @@ public final class Tools {
         }
         com.mcaaiexpansion.build.Builds.jobOf(v).ifPresent(j -> busy.add("building the " + j.name + " (" + j.id + ")"
                 + (j.waiting ? com.mcaaiexpansion.build.Builds.waitingNote(j, (net.minecraft.server.level.ServerLevel) v.level())
-                : Rest.night(v.level()) && !Rest.mayWorkAtNight(v) ? ", stopped for the night" : "")));
+                : Rest.offHours(v) && !Rest.mayWorkAtNight(v) ? (Rest.night(v.level()) ? ", stopped for the night" : ", stopped: outside your work hours") : "")));
         if (Rest.resting(v)) {
             busy.add("resting for the night, back to your work in the morning");
         }
@@ -1174,9 +1174,9 @@ public final class Tools {
 
         register(tool("do_chore",
                 "Offer to do a chore for the player as a favour, without pay: chop (needs an axe), harvest (a hoe), fish (a fishing rod), hunt (a sword), "
-                        + "mine (a pickaxe), for up to 20 minutes in an area where they point. They agree with one click; what you gather is theirs. Only for people "
-                        + "you are close to, once every few days; otherwise they can pay you (offer_work). Only offer it if you really want to.",
-                schema("chore", "string", "chop, harvest, fish, hunt or mine", "minutes", "integer", "How long, at most 20",
+                        + "mine (a pickaxe), for a limited time in an area where they point. They agree with one click; what you gather is theirs. Only for people "
+                        + "you are close to, now and then; otherwise they can pay you (offer_work). Only offer it if you really want to.",
+                schema("chore", "string", "chop, harvest, fish, hunt or mine", "minutes", "integer", "How long in minutes (default 20)",
                         "radius", "integer", "Size of the area in blocks (default 12)",
                         "area", "string", "A work area the player saved, by name (instead of where they point)"),
                 (ctx, args) -> {

@@ -91,6 +91,29 @@ public final class Concerns {
                 + "what it means (if you are calling them over for something, do that).");
     }
 
+    /**
+     * Townstead called the player over for one of its stories (the line went to chat as Townstead sends it): into the
+     * villager's conversation memory, as something it said, with why, so a reply in chat makes sense to it.
+     */
+    public static void calledOver(net.conczin.mca.entity.VillagerEntityMCA v, net.minecraft.server.level.ServerPlayer p, String text) {
+        String t = Emotes.strip(text == null ? "" : text).replaceAll("§.", "").replaceAll("<[^>]*>", "").trim();
+        if (t.isEmpty()) {
+            return;
+        }
+        java.util.List<net.minecraft.util.Tuple<String, String>> mem = com.mcaaiexpansion.ChatMemory.memory()
+                .computeIfAbsent(v.getUUID(), k -> new java.util.LinkedList<>());
+        synchronized (mem) {
+            if (!mem.isEmpty() && t.equals(mem.get(mem.size() - 1).getB())) {
+                return; // already noted
+            }
+            mem.add(new net.minecraft.util.Tuple<>("user", "(Not a player message: you saw " + p.getScoreboardName()
+                    + " nearby and called them over, because you have something of your own to talk over with them, a matter you have been"
+                    + " meaning to raise. It is told when they open the Talk menu with you and pick it there; if they answer in chat,"
+                    + " say you have something to ask and to come and talk properly.)"));
+            mem.add(new net.minecraft.util.Tuple<>("assistant", t));
+        }
+    }
+
     /** Is this one of the scripted chatter lines other addons send on a timer (Townstead's dialogue.chat.*)? */
     public static boolean chatter(net.minecraft.network.chat.Component line) {
         if (!(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t)) {

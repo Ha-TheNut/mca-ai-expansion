@@ -46,7 +46,7 @@ When the chat AI is on, what players say to villagers, along with details about 
 - MCA Reborn 7.7 or 7.8 on 1.21.1; MCA Reborn 7.7.1-beta.6 or later on 1.20.1.
 - Install on both the server and every client, at the same version.
 - Optional: Create 6 (schematics and clipboards) and Apotheosis (villager-made gear can come out as affix items), wherever they exist: Create on NeoForge 1.21.1 and on 1.20.1, Apotheosis on NeoForge 1.21.1 and Forge 1.20.1.
-- Works hand in hand with other MCA addons, none of them required. Ask in chat for MCA Capitals' petitions, pardons and fines. Villagers know their Capitals titles and Houses, the crown's view of you and the capital's news, and Townstead's date, skills and needs. MCA Quests' "talk to" quests count your chats. With Townstead's RPG dialogue on, you talk in Townstead's dialogue screen with a text box underneath. Also tested with Romantic Expansion, MCA Descendants and the Immersive Melodies compat.
+- Works hand in hand with other MCA addons, none of them required. Ask in chat for MCA Capitals' petitions, pardons and fines. Villagers know their Capitals titles and Houses, the crown's view of you and the capital's news, and Townstead's date, skills and needs. MCA Quests' "talk to" quests count your chats. With Townstead's RPG dialogue on, you talk in Townstead's dialogue screen with a text box underneath, and a "Hear them out" button starts a villager's story when it calls you over. Townstead's work hours and work system are respected. Also tested with Romantic Expansion, MCA Descendants and the Immersive Melodies compat.
 
 ## Configuration
 

@@ -37,7 +37,8 @@ public final class Stock {
     }
 
     static boolean enabled() {
-        return Config.get(Config.LIFE_STOCK::get, true);
+        // Townstead's work system has its villagers make real goods at their worksites: no second economy beside it
+        return Config.get(Config.LIFE_STOCK::get, true) && !AddonInfo.townsteadWork();
     }
 
     private static int level(VillagerEntityMCA v) {
@@ -257,7 +258,7 @@ public final class Stock {
 
     /** For the prompt (trade talk): the goods on its shelf, or "". */
     public static String describe(VillagerEntityMCA v) {
-        if (!enabled()) {
+        if (!Config.get(Config.LIFE_STOCK::get, true)) { // with Townstead's work on: what it made there and carries is still its to barter
             return "";
         }
         List<String> out = new ArrayList<>();

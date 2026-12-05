@@ -1,6 +1,6 @@
 # What goes into a villager's prompt
 
-A map of every piece of text the mod can send to the AI when a villager answers, in the order it appears, where it comes from, and when it is included. Token counts are rough (about 4 characters per token). Kept up to date with the code; written for 1.1.59.
+A map of every piece of text the mod can send to the AI when a villager answers, in the order it appears, where it comes from, and when it is included. Token counts are rough (about 4 characters per token). First written for 1.1.59; the parts and their order still hold, but for the exact text of the current version use `brain.dumpPrompts` below.
 
 To see a real prompt: set `brain.dumpPrompts = true` in `config/mca_ai_expansion-common.toml`; each reply writes `logs/mca_ai_expansion_prompts/<villager>.txt` with every part and its token estimate.
 
@@ -13,8 +13,8 @@ Every instruction listed here now lives in text files, by key, in prompt order:
 06-promises-quests-dates, 07-diary, 08-memories, 09-background; see the README.txt there). `brain.promptStyle`
 picks `full` (default) or `condensed` (keyword lists, about a third fewer tokens). Missing condensed keys use the
 full text; missing keys everywhere use the code's built-in wording (`Prompts.t(key, builtIn)` in the code).
-In the repo: `res/prompts/` (the jar's copies). `extract_prompts.py` rewrites `res/prompts/full/` from the code;
-`check_prompts.py` checks the files read back exactly and the condensed ones keep their `{placeholders}`.
+In the repo: `res/prompts/` (the jar's copies). `scripts/extract_prompts.py` rewrites `res/prompts/full/` from the code;
+`scripts/check_prompts.py` checks the files read back exactly and the condensed ones keep their `{placeholders}`.
 Not in the files yet: tool results ("refused: ..."), and the data lines other parts add (quirks, gifts, deals...).
 
 ## A request is made of

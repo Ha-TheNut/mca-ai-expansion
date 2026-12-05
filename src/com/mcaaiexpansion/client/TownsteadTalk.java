@@ -64,6 +64,43 @@ public final class TownsteadTalk {
         }
     }
 
+    /** A story this villager has for the player (a persona calling them over), as Townstead's choice label, or null. */
+    public static net.minecraft.network.chat.Component storyOffer(Object screen) {
+        Object e = field(field(screen, "choicePanel"), "storyEntry");
+        return e instanceof net.minecraft.network.chat.Component c ? c : null;
+    }
+
+    /** Townstead's own story mark for this villager (the "!" over its head, in the player's chosen style), or null. */
+    public static net.minecraft.resources.ResourceLocation storyMark(net.minecraft.world.entity.Entity e) {
+        try {
+            Class<?> c = Class.forName("com.aetherianartificer.townstead.client.story.StoryCallMarks");
+            byte state = 2; // calling
+            if (e != null) {
+                Method st = c.getDeclaredMethod("state", net.minecraft.world.entity.Entity.class);
+                st.setAccessible(true);
+                Object s = st.invoke(null, e);
+                if (s instanceof Byte b && b > 0) {
+                    state = b;
+                }
+            }
+            Object rl = c.getMethod("sprite", byte.class).invoke(null, state);
+            return rl instanceof net.minecraft.resources.ResourceLocation r ? r : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Start that story, exactly as Townstead's own choice does. */
+    public static void startStory(Object screen) {
+        try {
+            Method m = screen.getClass().getDeclaredMethod("selectChoice", String.class);
+            m.setAccessible(true);
+            m.invoke(screen, "townstead:story");
+        } catch (Throwable ignored) {
+            // no story to start
+        }
+    }
+
     /** Townstead's clickable choices are hidden: with the box, the player just says what they want. */
     public static void hideChoices(Object screen) {
         call(field(screen, "choicePanel"), "setVisible", new Class<?>[]{boolean.class}, false);

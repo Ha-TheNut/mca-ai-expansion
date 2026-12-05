@@ -17,6 +17,7 @@ Files are numbered in the order the parts appear in a villager's prompt:
   07-diary     the diary and the daily thoughts
   08-memories  rewriting a villager's lasting memories of a player
   09-background short lines villagers say on their own
+  10-addons    other mods' features: instruments, addon concerns and options, emotion tags
 
 Format
   ## some.key        starts an entry; the lines below it are its text

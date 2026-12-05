@@ -266,6 +266,15 @@ public final class AddonInfo {
                     out.add("stage of life: " + stage.replaceFirst("^[a-z_]+:", "").replace('_', ' '));
                 }
             }
+            int shift = townsteadShift(v);
+            if (shift >= 0) {
+                out.add(switch (shift) {
+                    case 1 -> "you are in your working hours now";
+                    case 3 -> "it is your rest time now (outside work hours you only work for someone if you agree to overtime)";
+                    case 2 -> "it is your meeting time now, off work";
+                    default -> "it is your free time now, off work (outside work hours you only work for someone if you agree to overtime)";
+                });
+            }
             Object skills = get(get(tv, "professionMemory"), "learnedSkills");
             if (skills instanceof java.util.Collection<?> set && !set.isEmpty()) {
                 List<String> names = new ArrayList<>();
@@ -284,6 +293,49 @@ public final class AddonInfo {
             return out.isEmpty() ? "" : "Your life: " + String.join("; ", out) + ".";
         } catch (Throwable t) {
             return "";
+        }
+    }
+
+    private static Boolean tsWorkFound;
+    private static Method tsSystemsOn;
+
+    /** Townstead installed with its "Work and worksites" system on (villagers make goods at worksites, from Order Sheets). */
+    public static boolean townsteadWork() {
+        if (!Platform.isModLoaded("townstead")) {
+            return false;
+        }
+        try {
+            if (tsWorkFound == null) {
+                tsSystemsOn = Class.forName("com.aetherianartificer.townstead.switchboard.Systems").getMethod("on", String.class);
+                tsWorkFound = true;
+            }
+            return !tsWorkFound || Boolean.TRUE.equals(tsSystemsOn.invoke(null, "work"));
+        } catch (Throwable t) {
+            tsWorkFound = false;
+            return true; // an older Townstead without the switch: its work system is always on
+        }
+    }
+
+    /**
+     * Townstead's weekly schedule for this villager right now: 0 free time, 1 work, 2 meeting, 3 rest; -1 without Townstead
+     * (or no schedule). Server thread.
+     */
+    public static int townsteadShift(VillagerEntityMCA v) {
+        if (!Platform.isModLoaded("townstead")) {
+            return -1;
+        }
+        lookTownstead();
+        try {
+            Object tv = tsGet == null ? null : tsGet.invoke(null, v);
+            Object sched = get(tv, "schedule");
+            if (sched == null) {
+                return -1;
+            }
+            int hour = (int) ((v.level().getDayTime() % 24000L) / 1000L);
+            Object shift = sched.getClass().getMethod("currentShift", int.class).invoke(sched, hour);
+            return shift instanceof Integer i ? i : -1;
+        } catch (Throwable t) {
+            return -1;
         }
     }
 

@@ -376,13 +376,12 @@ public final class Deals {
 
     // ---- favours: unpaid chores, once every 3 days per villager and player ----
 
-    private static final long FAVOUR_COOLDOWN = 72000; // 3 in-game days
     private static final Map<String, Long> FAVOURS = new ConcurrentHashMap<>();
 
     /** Ticks until this villager does this player another favour (0 = may now). */
     public static long favourWait(VillagerEntityMCA v, UUID p) {
         Long at = FAVOURS.get(key(v, p));
-        return at == null ? 0 : Math.max(0, at + FAVOUR_COOLDOWN - v.level().getGameTime());
+        return at == null ? 0 : Math.max(0, at + 24000L * com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.POLICY_FAVOUR_DAYS::get, 3) - v.level().getGameTime());
     }
 
     public static void favourDone(VillagerEntityMCA v, UUID p) {

@@ -74,6 +74,18 @@ public final class Rest {
         return t >= 12500 && t < 23500;
     }
 
+    /**
+     * Outside work hours: night, or (with Townstead) outside the villager's own scheduled work hours. Work for players
+     * pauses then, unless the villager agreed to keep working (mayWorkAtNight).
+     */
+    public static boolean offHours(VillagerEntityMCA v) {
+        if (night(v.level())) {
+            return true;
+        }
+        int shift = AddonInfo.townsteadShift(v);
+        return shift >= 0 && shift != 1;
+    }
+
     public static boolean resting(VillagerEntityMCA v) {
         return CHORES.containsKey(v.getUUID()) || POSTS.containsKey(v.getUUID());
     }
@@ -81,7 +93,7 @@ public final class Rest {
     /** Every 100 ticks per villager (server thread). */
     public static void tick(VillagerEntityMCA v) {
         ServerLevel level = (ServerLevel) v.level();
-        if (night(level) && !mayWorkAtNight(v)) {
+        if (offHours(v) && !mayWorkAtNight(v)) {
             Chore job = v.getVillagerBrain().getCurrentJob();
             if (job != null && job != Chore.NONE && !CHORES.containsKey(v.getUUID())) {
                 UUID who = v.getVillagerBrain().getJobAssigner().map(p -> p.getUUID()).orElse(null);
@@ -93,15 +105,16 @@ public final class Rest {
                 POSTS.put(v.getUUID(), post);
                 Duties.stopGuarding(v);
             }
-            if (resting(v) || com.mcaaiexpansion.build.Builds.jobOf(v).isPresent()) {
+            // at night they head home; off shift by day, Townstead's schedule decides where they go (meeting, free time)
+            if (night(level) && (resting(v) || com.mcaaiexpansion.build.Builds.jobOf(v).isPresent())) {
                 headBack(v, level);
             }
             return;
         }
         NIGHT_SPOT.remove(v.getUUID());
         ARRIVED.remove(v.getUUID());
-        if (!night(level)) {
-            NIGHT_OK.remove(v.getUUID()); // agreeing covers one night: ask again next evening
+        if (!offHours(v)) {
+            NIGHT_OK.remove(v.getUUID()); // agreeing covers one stretch off work (a night, an evening): ask again next time
         }
         // morning (or night work agreed): back to work
         Paused c = CHORES.remove(v.getUUID());
