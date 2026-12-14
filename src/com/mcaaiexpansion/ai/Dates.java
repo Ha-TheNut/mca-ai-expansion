@@ -68,7 +68,7 @@ public final class Dates {
 
     private static final Pattern MARK = Pattern.compile("\\[\\[\\s*date\\s+(start|end)\\s*\\]\\]", Pattern.CASE_INSENSITIVE);
     private static final Pattern DATE_WORD = Pattern.compile(".*\\b(date|dates|dating)\\b.*");
-    private static final String LABEL = "On a date";
+    static final String LABEL = "On a date";
     private static final long DAY = 24000, BEAT = 3600, SILENCE = 6000, CHECK = 1200, LEFT_BEHIND = 1200, PAIR_WAIT = 2 * DAY, PAIR_WALK = 1200;
     private static final double WALK_OUT = -6, AMBIENT_FLOOR = -2;
     private static final float HURT_TOO_MUCH = 0.3F;
@@ -165,6 +165,31 @@ public final class Dates {
         dirty = true;
         Plans.label(v, LABEL);
         McaAiExpansion.LOG.info("[date] {} is on a date with {}", v.getName().getString(), d.name);
+    }
+
+    /** On a date with this player right now? */
+    static boolean with(VillagerEntityMCA v, ServerPlayer p) {
+        PlayerDate d = DATES.get(v.getUUID());
+        return d != null && d.player.equals(p.getUUID().toString());
+    }
+
+    /** It took them somewhere on the date (Lead). */
+    static void ledTo(VillagerEntityMCA v, ServerPlayer p, String where) {
+        if (with(v, p)) {
+            PlayerDate d = DATES.get(v.getUUID());
+            note(d, "you took them to " + where);
+            d.lastBeat = v.level().getGameTime();
+            dirty = true;
+        }
+    }
+
+    /** One line to this player about what just happened, on a date or not. */
+    static void say(VillagerEntityMCA v, ServerPlayer p, String task, String fallback, String memory) {
+        PlayerDate d = with(v, p) ? DATES.get(v.getUUID()) : null;
+        String system = d != null ? line(v, d, p, task) : "You are " + v.getName().getString() + ", a villager (" + Tools.job(v) + "), personality " + Personalities.describe(v)
+                + ", talking to " + p.getScoreboardName() + ". Around you: " + around(v) + "\n" + task
+                + Prompts.t("date.villager_line", " ONE natural line, at most 22 words, tasteful, never explicit. Only mention what is really there. Reply with only your spoken words: no quotes, name, narration or brackets.");
+        speak(v, p, system, fallback, memory);
     }
 
     /** The villager decided it is over (its reply said so). */
@@ -283,7 +308,7 @@ public final class Dates {
             }
             return;
         }
-        if (v.getVillagerBrain().getMoveState() == MoveState.MOVE) {
+        if (v.getVillagerBrain().getMoveState() == MoveState.MOVE && !Lead.active(v)) {
             finish(v, d, p, "the date has come to an end", false);
             return;
         }
@@ -508,14 +533,14 @@ public final class Dates {
         PlayerDate d = DATES.get(v.getUUID());
         if (d != null && d.player.equals(p.getUUID().toString())) {
             String how = d.score >= 5 ? "going really well" : d.score >= 1 ? "going nicely" : d.score >= -2 ? "a bit awkward" : "going badly";
-            sb.append(Prompts.t("date.on", "You are on a date with {name} right now, and it is {how}. Where you are: {where} React to the place and to them, honestly and as yourself.", "name", d.name, "how", how, "where", around(v))).append(' ');
+            sb.append(Prompts.t("date.on", "You are on a date with {name} right now, and it is {how}. Where you are: {where} React to the place and to them, honestly and as yourself. You walk along with them; to take them somewhere yourself, use lead_to in that same reply: only saying you lead the way does nothing.", "name", d.name, "how", how, "where", around(v))).append(' ');
             if (!d.notes.isEmpty()) {
                 sb.append(Prompts.t("date.so_far", "So far: {notes}.", "notes", String.join("; ", d.notes))).append(' ');
             }
             sb.append(Prompts.t("date.no_limit", "There is no time limit: it lasts as long as you both want it. A date can go badly: show it if it is. Only if you really want it to end, add [[date end]] to your reply.\n"));
             return sb.toString();
         }
-        sb.append(Prompts.t("date.start", "- If you agree to go on a date right now, add [[date start]] to that reply and you will go with them. If it is for later, make it a promise instead.\n"));
+        sb.append(Prompts.t("date.start", "- If you agree to go on a date right now, add [[date start]] to that reply and you will go with them. If you want to take them somewhere, use lead_to as well. If it is for later, make it a promise instead.\n"));
         String last = RESULT.get(pairKey(v, p.getUUID()));
         if (last != null) {
             sb.append("Your last date with ").append(p.getScoreboardName()).append(" ").append(went(last)).append(".\n");

@@ -261,6 +261,11 @@ public final class Roam {
         return (long) (((long) min * 1200 + v.getRandom().nextInt(Math.max(1, min * 1200))) * Quirks.walkFactor(v)); // keeps fit: more walks
     }
 
+    /** Somewhere in town for a walk by day, or null. */
+    static BlockPos stroll(VillagerEntityMCA v, ServerLevel level) {
+        return pick(v, level, null);
+    }
+
     static boolean busy(VillagerEntityMCA v) {
         if (!v.isAlive() || v.isSleeping() || v.isPassenger() || v.isGuard()) {
             return true;
@@ -274,7 +279,7 @@ public final class Roam {
             return true;
         }
         return Infirmary.resting(v) || Leftovers.active(v) || Sickness.treating(v)
-                || Dates.active(v) || Plans.active(v) || Promises.walking(v) || Contracts.has(v) || com.mcaaiexpansion.build.Builds.activeJobOf(v).isPresent() || Duties.post(v) != null || Duties.fetching(v) || March.active(v)
+                || Lead.active(v) || Dates.active(v) || Plans.active(v) || Promises.walking(v) || Contracts.has(v) || com.mcaaiexpansion.build.Builds.activeJobOf(v).isPresent() || Duties.post(v) != null || Duties.fetching(v) || March.active(v)
                 || Attention.get(v.getUUID()) != null || Combat.fighting(v) || Seats.sitting(v) || Rest.resting(v)
                 || v.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET);
     }

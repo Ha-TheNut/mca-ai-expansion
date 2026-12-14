@@ -193,8 +193,7 @@ public final class Diary {
             return;
         }
         TRIED.put(id, now);
-        String token = Brain.token();
-        if (token == null || token.isBlank()) {
+        if (!Brain.ready()) {
             RUNNING.remove(id);
             return;
         }

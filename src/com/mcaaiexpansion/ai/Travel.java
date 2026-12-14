@@ -33,6 +33,8 @@ public final class Travel {
     /** villager -> game time it was last sent somewhere (its path search is widened meanwhile) */
     private static final Map<UUID, Long> BOOSTED = new ConcurrentHashMap<>();
     private static final Map<UUID, Reach> REACH = new ConcurrentHashMap<>();
+    private static final double WHOLE_WAY = 192;
+    private static final float WHOLE_NODES = 8F;
     private static final String LONG_WALK = "long_walk";
     private static final double LONG_RANGE = 128;
     private static final float LONG_NODES = 4F; // most extra search steps, for the longest walks (10 made villager pathing a quarter of the server's time)
@@ -121,6 +123,31 @@ public final class Travel {
         }
         REACH.put(v.getUUID(), new Reach(dest, now, ok, ok ? 0 : same ? r.fails() + 1 : 1, v.blockPosition()));
         return ok;
+    }
+
+    /**
+     * The whole way to one of these spots, however roundabout, or null. A normal search only follows ways a little longer
+     * than the straight line, so the gate on the far side of a castle is never found. This one looks much further, once,
+     * for a walk someone is waiting on; never call it every tick.
+     */
+    static Path wholeWay(VillagerEntityMCA v, java.util.Set<BlockPos> spots) {
+        AttributeInstance a = v.getAttribute(Attributes.FOLLOW_RANGE);
+        if (a == null || spots.isEmpty()) {
+            return null;
+        }
+        long t0 = System.nanoTime();
+        Path p;
+        try {
+            com.mcaaiexpansion.V.setModifier(a, LONG_WALK, Math.max(0, WHOLE_WAY - a.getBaseValue()), false);
+            v.getNavigation().setMaxVisitedNodesMultiplier(WHOLE_NODES);
+            p = v.getNavigation().createPath(spots, 1);
+        } finally {
+            unboost(v);
+        }
+        boolean found = p != null && p.canReach();
+        com.mcaaiexpansion.McaAiExpansion.LOG.info("[travel] {} looked for the whole way to {}: {} ({} ms)", v.getName().getString(), spots.iterator().next().toShortString(),
+                found ? p.getNodeCount() + " steps" : "none", (System.nanoTime() - t0) / 1_000_000);
+        return found ? p : null;
     }
 
     /** Our own walks that do not go through walk() (strolls, a spot for the night): the wide path search too. */

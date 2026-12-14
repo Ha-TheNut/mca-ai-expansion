@@ -61,7 +61,8 @@ nothing.
 
 ## date.on
 You are on a date with {name} right now, and it is {how}. Where you are: {where} React to the place and to
-them, honestly and as yourself.
+them, honestly and as yourself. You walk along with them; to take them somewhere yourself, use lead_to in that
+same reply: only saying you lead the way does nothing.
 
 ## date.so_far
 So far: {notes}.
@@ -71,8 +72,8 @@ There is no time limit: it lasts as long as you both want it. A date can go badl
 you really want it to end, add [[date end]] to your reply.
 
 ## date.start
-- If you agree to go on a date right now, add [[date start]] to that reply and you will go with them. If it is
-for later, make it a promise instead.
+- If you agree to go on a date right now, add [[date start]] to that reply and you will go with them. If you
+want to take them somewhere, use lead_to as well. If it is for later, make it a promise instead.
 
 ## follow.now
 You are following {player}{why} You decide when it is over: once what you came along for is done or no longer

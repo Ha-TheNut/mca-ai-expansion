@@ -24,6 +24,7 @@ public final class LlmClient {
     }
 
     public static JsonObject post(String endpoint, String token, JsonObject body, int timeoutSeconds) throws LlmException {
+        body = Player2Api.adapt(endpoint, body);
         try {
             HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(endpoint))
                     .timeout(Duration.ofSeconds(timeoutSeconds))
@@ -32,6 +33,9 @@ public final class LlmClient {
                     .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8));
             if (token != null && !token.isBlank()) {
                 req.header("Authorization", "Bearer " + token.trim());
+            }
+            if (Player2Api.online(endpoint) && !Player2.GAME_ID.isEmpty()) {
+                req.header("player2-game-key", Player2.GAME_ID);
             }
             HttpResponse<String> res = HTTP.send(req.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (res.statusCode() / 100 != 2) {

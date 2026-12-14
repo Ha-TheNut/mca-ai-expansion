@@ -56,7 +56,7 @@ public abstract class BrainMixin {
     /** Does the smart brain answer this? If not, keep track of the conversation for MCA's own answer. */
     @Unique
     private static boolean mcaai$ours(ServerPlayer player, VillagerEntityMCA villager, String msg) {
-        if (!Config.get(Config.BRAIN_ENABLED::get, true) || !Brain.ready()) { // off, or no key yet: MCA answers as it always does
+        if (!Config.get(Config.BRAIN_ENABLED::get, true) || !Brain.ready() && !com.mcaaiexpansion.ai.Player2.waiting()) { // off, or no key yet: MCA answers as it always does
             if (com.mcaaiexpansion.ai.ChatRouting.isFarewell(msg)) {
                 com.mcaaiexpansion.ai.ChatRouting.endTalk(player, villager);
             } else {
@@ -73,6 +73,10 @@ public abstract class BrainMixin {
 
     @Unique
     private static Optional<String> mcaai$answer(ServerPlayer player, VillagerEntityMCA villager, String msg) {
+        if (com.mcaaiexpansion.ai.Player2.waiting()) { // no login here yet: MCA would ask Player2 without one
+            com.mcaaiexpansion.ai.Player2.explain(player);
+            return Optional.empty();
+        }
         java.util.List<java.util.UUID> group = com.mcaaiexpansion.ai.GroupBrain.take(player, msg);
         if (group != null) {
             com.mcaaiexpansion.ai.GroupBrain.answer(player, group, msg);

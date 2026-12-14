@@ -12,7 +12,9 @@ Every action goes through hearts, village rank, mood and personality, so a villa
 - Optional romance (off by default), crushes and village weddings, always tasteful.
 
 **Act**
-- Follow, stay, go home, sit, fight, guard a spot, patrol and defend the village.
+- Follow, stay, go home, sit, fight, guard a spot, patrol and defend the village and its players.
+- Lead the way: "take me to the inn", or somewhere nice on a date. They walk ahead and wait for you.
+- Obey their mayor or monarch, and forgive an accidental hit in a fight.
 - Standing orders they keep without asking the AI again: "follow me and fight anything that attacks me".
 - Paid work and favours: chopping, farming, fishing, hunting and mining inside an area you mark.
 - Make things of their own trade at their workstation, give and keep gifts, barter, claim beds, change jobs.
@@ -22,6 +24,7 @@ Every action goes through hearts, village rank, mood and personality, so a villa
 - Houses and other designs from real materials they fetch from chests or ask you for, shown first as a ghost preview.
 - With Create installed, hand a builder a Create schematic and they build it exactly where it's deployed.
 - Builds are safe to stop and resume, and leftovers go back into the chests.
+- A Work page in MCA's town planner shows every build and paid job, who is on it, and lets you cancel or dismiss.
 
 <details>
 <summary><b>See all features</b></summary>
@@ -56,11 +59,12 @@ Every action goes through hearts, village rank, mood and personality, so a villa
 - **Promises:** ask a villager to tell you when the job's done, meet you at dusk, or let you know when the wheat is ripe, and if they agree they really will. They can also have the odd idea of their own. The AI writes its own short plan around what is really nearby, chaining a few real abilities: go to a person, place or block, gather a plant, wait, eat, come back, give you what it gathered or its spare food, and speak. They come and say it in chat, in words written from what actually happened, and if it became impossible they tell you (`promises`, `ownIdeaDays`, `ownIdeaPlayerMinutes`).
 - **Eating:** villagers can eat whenever the AI decides they would, with MCA's real eating animation, using only their own spare food. A planned meal finds food (picking ripe berries or crops if their pockets are empty), goes to a nearby table, chair, bench or campfire, eats, and comes back if they said they would.
 - **Food and getting hurt:** villagers know what food they really have, and ask before eating anything they are holding for you. A badly hurt villager eats if it can, and otherwise asks a player nearby for help or food, even if you were not talking (`askForHelp`, `helpHealth`).
-- **Dates (romance on):** a villager who agrees to a date follows you, shows "(On a date)" and reacts to where you take them. It lasts as long as you both want. It is judged from what really happens: how your talk lands, long silences, leaving them behind, the dark, rain, flirting with someone else, their spouse walking in, or them getting badly hurt. It can end wonderfully or with them storming off, and hearts move with it. Two single villagers who fancy each other, and married villager couples, also go on the odd date of their own, at no AI cost, and the village gossips about it (`dates`, `villagerDates`).
+- **Dates (romance on):** a villager who agrees to a date comes along with you or leads you somewhere nice, shows "(On a date)" and reacts to where you are. It lasts as long as you both want. It is judged from what really happens: how your talk lands, long silences, leaving them behind, the dark, rain, flirting with someone else, their spouse walking in, or them getting badly hurt. It can end wonderfully or with them storming off, and hearts move with it. Two single villagers who fancy each other, and married villager couples, also go on the odd date of their own, at no AI cost, and the village gossips about it (`dates`, `villagerDates`).
 - **Saving villagers:** kill a monster that is after a villager and they like you more, the closer the call the more, on a date or not, and they thank you (`rescues`).
 - **Actions in asterisks:** adult villagers can answer with actions, good or bad, sweet, saucy or cross, like *takes your hand* or *shoves you away*, as their personality and mood decide. Never sexual or graphic (`roleplayActions`). What the game can do really happens: a shove pushes you, a slap costs half a heart at most, they hand over or throw their own food, eat, come closer, back away, or storm off and end a date; the rest stays roleplay (`actionEffects`, `actionHits`).
+- **Leading the way:** ask to be taken somewhere ("take me to the inn", "lead the way") and the villager walks ahead, waits when you fall behind and says something once you are there. They know their village's buildings, their own home, and nice spots nearby. If there is no way to walk there, they say so.
 - **Following with a purpose:** a villager can follow you for a reason ("to get my new bed") and stops by itself once that is done. "You can both stop following" stops everyone following you, and a villager that says it stopped really does. One that followed for a reason in silence asks itself once whether to carry on (`followCheckMinutes`).
-- **Slow warmth:** nice words earn at most 3 hearts at a time (`heartsTalkMax`) and about 8 a day per villager (`heartsDailyGain`); past half of it gains slow to 1, and near it the villager warmly says it has to get on with its day. Finished tasks and dates (wonderful 8, good 4) go past the limit but count toward it. Gifts give hearts on a curve, at most 5 each (`heartsGiftMax`); MCA's Interact actions give half, at most 4, inside the limit (`heartsInteractionMax`).
+- **Slow warmth:** nice words earn at most 5 hearts at a time (`heartsTalkMax`) and about 20 a day per villager (`heartsDailyGain`); past half of it gains slow to 1, and near it the villager warmly says it has to get on with its day. Finished tasks and dates (wonderful 8, good 4) go past the limit but count toward it. Gifts give hearts on a curve, at most 5 each (`heartsGiftMax`); MCA's Interact actions give half, at most 4, inside the limit (`heartsInteractionMax`).
 - **After a chat:** in game chat the villager stays near you a little while (`lingerSeconds`), but not after a goodbye from either side, and never for the talk menu.
 - **Marching orders and raids:** tell a villager or a group ("everyone, march to Oakvale and attack") to march somewhere: they draw their best weapons, walk there however far (up to 600 blocks), then hold it or attack on sight there: monsters, a player, or the villagers of a rival village ("villagers of Oakvale" also works in standing orders). Each villager decides from its loyalty and personality. Attacks on players for someone else need `orderedPlayerAttacks` and the server's pvp on.
 - **Rescue teleports (on by default):** with `rescueTeleports` on, the mod teleports villagers that are closed in with no way out for three minutes (or can't walk home), at most once a Minecraft day each. They only go to a checked safe place, found by itself: the ground by the village bell, else a village building, else beside their bed. With no safe place they are not moved. **Warning:** the checks can't know every build or modded block, so a villager could still be put somewhere bad, or be taken out of a closed room you keep it in (unless it was told to stay). With it off, stuck villagers stay where they are until they find a way out or a player helps them.
@@ -84,6 +88,11 @@ Every action goes through hearts, village rank, mood and personality, so a villa
 - **Chores** (MCA's own): chop, harvest, fish, hunt, mine. They are resumed at the same spot after the night.
 - **Guarding a spot,** and **patrol routes** for MCA guards: "where are your positions?", "add this spot, call it the gate", "don't guard the well any more". Setting or editing patrols needs 75 hearts or Noble rank.
 - **Hiring guards:** a guard or archer follows or guards for you as a favour for 10 minutes. After that its personality decides: it carries on for free, names a price, or goes back to duty. Payment is whatever you really hand it. Mayors and monarchs command guards for free.
+- **Guards for your players too:** village defence also covers the village's own players (peasant rank or above), the mayor and monarch first. An accidental hit on a villager in a fight is forgiven.
+- **Obeying the mayor:** villagers follow their mayor's or monarch's order to fight, unless the target is their own family.
+- **Repairs by skill:** a craftsperson mends gear up to their own trade level; better material, heavy enchantments and rarity need a better smith (`repairSkill`).
+- **Moving away:** a villager you take more than 500 blocks from its home village stays there (`homeMaxBlocks`). Give it a bed to make that its home.
+- **Work page in the town planner:** MCA's blueprint gets a Work page with every build and paid work area: how far along, who works on it, and buttons to show, cancel or dismiss a worker. They are outlined on the map as well.
 - **Their own things:** what a villager harvests (MCA's natural farming, chores, mod crops), breaks or loots from mobs it kills goes into its inventory and is its own. The more it is worth (its own trade price, else an estimate from the item), the more hearts or village rank you need to get it for nothing: a few seeds from almost anyone, a stack of wheat from a friend, a diamond sword only from someone close or a noble.
 - **Tidying:** every 10 minutes villagers throw out overflow: cheap stackables beyond one stack of each kind (300 seeds -> 64), and worn-out spare gear (they keep the best of each kind, plus spares that are sturdier than a new iron tool, enchanted, or named). Gifts, what they hold or wear, build materials and anything valuable are never touched.
 - **Bartering:** hand a villager something and ask for something back. It only goes through if what you gave is really worth enough (checked by the server); above that the villager's personality decides if it's fair. Greedy villagers want more.
@@ -145,6 +154,8 @@ Villagers act as plain MCA until the chat AI is set up. An operator runs MCA's o
 
 Any LLM with an OpenAI-compatible chat endpoint that supports tool calls works, for example Claude (Anthropic), GPT (OpenAI) or models through OpenRouter, or a local LLM running in Ollama or LM Studio (which needs no key). The endpoint, model and key can also be set in this mod's config.
 
+**Player2:** `/mcaai player2 login` gives you a link to approve in your browser. No API key or app needed, and it works on servers. Your login is kept on your own computer, so a server gets it back when you join after a restart. With the Player2 app open on the computer running the world, MCA's own `/mca chatAI player2` works too. The free daily power on Player2 goes a long way with a cheap model: pick yours under AI Selection on their site (Claude Haiku 5.5 worked best for us).
+
 ## Privacy and cost
 
 When the chat AI is on, what players say to villagers, along with details about the villager, the player and the area around them, is sent to the LLM service the server owner chose. Nothing is sent anywhere until it's set up. The server owner pays for their own AI use, and the mod logs how many tokens each answer used. For a sense of scale: on our own server, with Claude Haiku 5.5 and a handful of players, two weeks of building, testing and play cost $3.26 in total. Our busiest days, with over 700 villager replies, cost about $1.10, and an ordinary day costs a few cents. That works out at roughly 0.2 cents per reply, counting the villagers' background thoughts. A local LLM keeps everything on your own machine.
@@ -154,8 +165,45 @@ When the chat AI is on, what players say to villagers, along with details about 
 - Minecraft 1.21.1 with NeoForge or Fabric, or Minecraft 1.20.1 with Forge or Fabric. On Fabric you also need Fabric API (Forge Config API Port, which handles the settings, is built in).
 - MCA Reborn 7.7 or 7.8 on 1.21.1; MCA Reborn 7.7.1-beta.6 or later on 1.20.1.
 - Install on both the server and every client, at the same version.
-- Optional: Create 6 (schematics and clipboards) and Apotheosis (villager-made gear can come out as affix items), wherever they exist: Create on NeoForge 1.21.1 and on 1.20.1, Apotheosis on NeoForge 1.21.1 and Forge 1.20.1.
-- Works hand in hand with other MCA addons, none of them required. Ask in chat for MCA Capitals' petitions, pardons and fines. Villagers know their Capitals titles and Houses, the crown's view of you and the capital's news, and Townstead's date, skills and needs. MCA Quests' "talk to" quests count your chats. With Townstead's RPG dialogue on, you talk in Townstead's dialogue screen with a text box underneath, and a "Hear them out" button starts a villager's story when it calls you over. Townstead's work hours and work system are respected. Also tested with Romantic Expansion, MCA Descendants and the Immersive Melodies compat.
+- Optional mods and addons: see below.
+
+## Addons and other mods
+
+None of these are needed. Each part switches itself on when the mod is installed and stays out of the way when it isn't. Nothing in the other mods is changed.
+
+**Townstead** (Forge 1.20.1, NeoForge 1.21.1). The addon we have tested the most.
+- **Dialogue screen:** with Townstead's RPG dialogue on, Talk opens Townstead's screen, with its frame, its camera on the villager and its voice, and a text box underneath for talking freely. Their reply types out in the frame, with Townstead's text effects (sad, angry, whisper, yell...) when a feeling is strong. Beside the box are a history button and a back button to MCA's menu. Without an AI set up, Townstead's dialogue works exactly as before.
+- **Stories:** when a villager has a story for you (Townstead's "!" over its head), a "Hear them out" button with the same mark starts it, and the talk carries on afterwards. The villager remembers calling you over, so answering in chat makes sense to it.
+- **Work hours:** work you ask for (paid jobs, favours, builds, guard posts) pauses outside a villager's shifts and on its days off, unless it agrees to overtime.
+- **Work system:** with Townstead's work system on, villagers make real goods at Townstead's worksites instead of this mod's goods on the side, so there is only one work system.
+- **What villagers know:** the date, their age and birthday, culture, stage of life, the skills they have learned at their trade, and their hunger, thirst and tiredness.
+- **Sleep:** villagers in bed, resting, napping, sleeping rough or collapsed from exhaustion don't talk.
+- Townstead's scripted chatter on a timer stays out of the chat, and the villager brings it up in its own words when you talk. Villagers with a job stay out of the guard draft.
+
+**MCA Capitals** (all loaders)
+- Ask in chat for its Talk menu choices: petition the crown, request a royal pardon, pay a fine, ask about foreign affairs, make an accusation and more. The villager decides whether to go along with it, then Capitals decides the outcome as if you had clicked. Choices that can't be undone, like seizing the throne, need a second yes.
+- Villagers know their title, House, office at court, who rules their capital and whether it is in mourning, whether you are a friend or an enemy of the crown and whether you are wanted, and they gossip about the latest news from the capital's chronicle.
+- They know what decrees, pardons, seals and chronicles are, and notice when you are holding one.
+
+**MCA Quests** (Forge 1.20.1, NeoForge 1.21.1)
+- Villagers know the jobs you have taken on. Chats through the AI count for "talk to" quests, and asking a villager for work opens its quest list. This mod's own quests step aside, so you never get two quest systems.
+
+**MCA: Romantic Expansion** (Forge 1.20.1, NeoForge 1.21.1)
+- Villagers know what rings, bouquets, gift boxes, veils and love letters mean, notice when you are holding one, and can read a love letter you give them.
+
+**MCA Descendants** (Forge 1.20.1, NeoForge 1.21.1)
+- Villagers understand its lines and dialogue, and its scripted lines are said in the villager's own words.
+
+**Immersive Melodies** (all loaders)
+- Ask a villager carrying an instrument to play a song from the mod's song list, or to stop. Tested with the MCA 'n' Immersive Melodies compat on NeoForge 1.21.1.
+
+**Create 6** (NeoForge 1.21.1, Forge and Fabric 1.20.1)
+- Hand a builder a Create schematic and they build it exactly where it is deployed, and write their material list on a clipboard using Create's schematicannon checklist.
+
+**Apotheosis** (NeoForge 1.21.1, Forge 1.20.1)
+- What a skilled villager makes sometimes comes out as an Apotheosis affix item, with a rarity that depends on their trade level.
+
+**Any other MCA addon:** choices it adds to MCA's Talk menu can be asked for in normal chat, and its scripted lines are said in the villager's own words.
 
 ## Configuration
 

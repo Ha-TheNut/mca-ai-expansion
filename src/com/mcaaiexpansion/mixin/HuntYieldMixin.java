@@ -25,4 +25,11 @@ public abstract class HuntYieldMixin {
     private ItemStack mcaai$yieldInTick(SimpleContainer inventory, ItemStack stack, net.minecraft.server.level.ServerLevel level, VillagerEntityMCA villager, long time) {
         return Contracts.addYield(villager, inventory, stack);
     }
+
+    /** From MCA 7.8.2 the villager's inventory has its own type. */
+    @Redirect(method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/conczin/mca/entity/VillagerEntityMCA;J)V", require = 0, remap = false,
+            at = @At(value = "INVOKE", target = "Lnet/conczin/mca/entity/UpdatableInventory;addItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;", remap = true))
+    private ItemStack mcaai$yieldInTickOwnType(net.conczin.mca.entity.UpdatableInventory inventory, ItemStack stack, net.minecraft.server.level.ServerLevel level, VillagerEntityMCA villager, long time) {
+        return Contracts.addYield(villager, inventory, stack);
+    }
 }

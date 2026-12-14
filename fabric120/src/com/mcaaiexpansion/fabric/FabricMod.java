@@ -47,6 +47,11 @@ public final class FabricMod implements ModInitializer {
         CODECS.put(TalkPayloads.Open.class, TalkPayloads.Open.CODEC);
         CODECS.put(TalkPayloads.Say.class, TalkPayloads.Say.CODEC);
         CODECS.put(TalkPayloads.Close.class, TalkPayloads.Close.CODEC);
+        CODECS.put(com.mcaaiexpansion.net.WorkPayloads.Request.class, com.mcaaiexpansion.net.WorkPayloads.Request.CODEC);
+        CODECS.put(com.mcaaiexpansion.net.WorkPayloads.Act.class, com.mcaaiexpansion.net.WorkPayloads.Act.CODEC);
+        CODECS.put(com.mcaaiexpansion.net.WorkPayloads.Board.class, com.mcaaiexpansion.net.WorkPayloads.Board.CODEC);
+        CODECS.put(com.mcaaiexpansion.net.Player2Payloads.ToClient.class, com.mcaaiexpansion.net.Player2Payloads.ToClient.CODEC);
+        CODECS.put(com.mcaaiexpansion.net.Player2Payloads.Answer.class, com.mcaaiexpansion.net.Player2Payloads.Answer.CODEC);
     }
 
     @SuppressWarnings("unchecked")
@@ -74,6 +79,9 @@ public final class FabricMod implements ModInitializer {
         receive(TalkPayloads.Open.TYPE, TalkPayloads.Open.CODEC, (p, m) -> com.mcaaiexpansion.ai.MenuTalk.open(p, m.villager()));
         receive(TalkPayloads.Say.TYPE, TalkPayloads.Say.CODEC, (p, m) -> com.mcaaiexpansion.ai.MenuTalk.say(p, m.villager(), m.text()));
         receive(TalkPayloads.Close.TYPE, TalkPayloads.Close.CODEC, (p, m) -> com.mcaaiexpansion.ai.MenuTalk.close(p));
+        receive(com.mcaaiexpansion.net.WorkPayloads.Request.TYPE, com.mcaaiexpansion.net.WorkPayloads.Request.CODEC, (p, m) -> com.mcaaiexpansion.build.WorkBoard.request(p, m.village()));
+        receive(com.mcaaiexpansion.net.WorkPayloads.Act.TYPE, com.mcaaiexpansion.net.WorkPayloads.Act.CODEC, (p, m) -> com.mcaaiexpansion.build.WorkBoard.act(p, m));
+        receive(com.mcaaiexpansion.net.Player2Payloads.Answer.TYPE, com.mcaaiexpansion.net.Player2Payloads.Answer.CODEC, (p, m) -> com.mcaaiexpansion.ai.Player2.answered(p, m.key()));
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> McaAiExpansion.playerLoggedOut(handler.player));
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> com.mcaaiexpansion.ai.Offers.register(dispatcher));

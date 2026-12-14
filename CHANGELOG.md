@@ -1,5 +1,75 @@
 # Changelog
 
+## 1.5.0
+
+**Log in to Player2 with a link**
+- `/mcaai player2 login` gives you a link to approve in your browser, and villagers then use your [Player2](https://player2.game) account. No API key, and the Player2 app isn't needed, so it works on servers too. For operators, or the owner of a single player world.
+- If the Player2 app is open on the computer running your single player world, it logs in without the link.
+- Your login is kept on your own computer, never on the server. After a restart the server gets it back when you join; until then villagers don't answer.
+- `/mcaai player2 status` shows whether it's logged in and how much AI power is left; `/mcaai player2 logout` ends it.
+- If another AI service is already set up, it asks before replacing it.
+- Clear messages when the account is out of AI power or needs a new login.
+
+**Villagers lead the way**
+- Ask a villager to take you somewhere ("take me to the inn", "lead the way") and they walk ahead, wait when you fall behind, and say something once you're there. They know their village's buildings, their own home, or a nice spot nearby.
+- On a date they can now really take you somewhere. Before, they said so and just followed you.
+
+**Fixes**
+- MCA 7.8: woodcutters walk up to trees again. They were sent to the top of the tree, couldn't get there, and gave up on it.
+- A villager that did something right after a restart (such as ending a date) no longer forgets every earlier conversation.
+- Guards no longer keep running at a mob they can't get to (stuck in a wall or a cellar). After everyone has tried, they leave it for a while, longer each time, until it moves.
+- Villagers greet you and have their own thoughts with an AI that needs no key too (the Player2 app, Ollama, LM Studio). Before, they only answered.
+- Fabric 1.20.1: the town planner's Work page never got its list.
+- MCA 7.8: what villagers chop, harvest and fish under paid work counts as yours again.
+- MCA 7.8: having a child with a secret partner works again.
+- Works with MCA 7.8.2, which moved its chat memory and changed the villager inventory.
+
+## 1.4.1
+
+- On the town planner's map, the details of a build or work area now show above the mouse, so they no longer cover MCA's own building tooltip.
+
+## 1.4.0
+
+**Work page in the town planner**
+- MCA's town planner (the blueprint) has a new **Work** page listing the village's builds and paid work areas: how far each build is, what it is waiting for, who ordered it, and who is working on it and what they are doing.
+- Buttons on each: **Show** draws the outline in the world, **Cancel** stops the build or the work (what is built stays, unused materials go back), and **Dismiss** takes one builder off a build. Cancel and Dismiss ask "Sure?" first.
+- Builds and work areas are also outlined on the planner's map (builds orange, work areas green). Hover for details; click one to open it on the Work page.
+- Anyone who can open the village's planner can use the buttons.
+- Works with MCA 7.7 and 7.8 on 1.21.1 and with MCA on 1.20.1. Needs the mod on both the server and the client.
+
+**Guards protect the village's own players**
+- Village defence now also covers players: a mob going for one of the village's own players (peasant rank or above in its town planner) calls out the guards and archers, just as for a villager. Set the rank with `defendPlayersFromRank` ("none" = villagers only).
+- Where PvP is on, a player hitting one of the village's players is chased the same way until they have not hit one for 30 seconds. Guards never turn on the village's mayor or monarch, nor on their own family. Off with `defendAgainstPlayers`.
+- The mayor and monarch come first: whatever goes for them gets about twice the defenders.
+
+**A slip in a brawl is not a crime**
+- When one of the village's own players hits a villager by accident in a fight, the guards no longer turn on them. The first 2 hits a minute are forgiven (5 for the mayor or monarch). Hitting villagers again and again still gets MCA's warnings and guards as before.
+
+**Mayors are obeyed**
+- Villagers now follow their mayor's or monarch's order to fight, players included: guards and archers at once, unless the target is their own family. Before, they often refused or asked for reasons.
+
+**Inn visitors leave on time**
+- Adventurers and other inn visitors now leave when their stay is over by the world clock. Before, their timer only counted while the game was updating them, so in a village kept loaded with nobody near, the inn kept spawning visitors while the ones that wandered to the edge of the loaded area stopped counting and never left. One server had 55 at a single inn.
+- When their time is up they settle or go exactly as MCA decides: one with a partner or a friend stays and joins the village, the rest leave.
+- Turn it off with `visitorsLeaveOnTime` to go back to MCA's own timer.
+
+## 1.3.1
+
+**Villagers you take somewhere far away stay there**
+- A villager more than 500 blocks from its home village now counts as moved away. It no longer sets off home every night, and it is never teleported back. Before, a villager you carried off to start a new village could be teleported home after 10 minutes of trying to walk there.
+- Rescue teleports never go farther than 500 blocks either. A villager trapped far from home waits for a player rather than vanishing back to its old village.
+- Give a moved villager a bed where it is to make that its home. The limit is the new `homeMaxBlocks` setting (0 = no limit).
+
+**Better gear needs a better smith**
+- Each item now has a skill grade from novice to master, and a craftsperson only mends things at or below their own level. They turn the rest down and suggest finding someone more skilled.
+- The grade comes from the material (iron is apprentice work, diamond journeyman, netherite expert; modded gear is judged by its durability), how heavily it's enchanted (6+ enchantment levels one step up, 15+ two steps), and its rarity.
+- Apotheosis rarity sets a minimum: rare needs a journeyman, epic an expert, mythic or ancient a master, even on a poor item underneath.
+- Turn it off with `repairSkill` to let any craftsperson of the right trade mend anything.
+
+**Quieter log**
+- No more "looks stuck" line for every villager that stands in the same spot at noon (usually just at work). A rescue is logged when a villager is really moved.
+- "No safe place found" and "could not get any closer to home" are logged once, not every 30 seconds or every night.
+
 ## 1.3.0
 
 Now on Minecraft 1.20.1 (Forge and Fabric) as well as 1.21.1 (NeoForge and Fabric), and on MCA Reborn 7.8. Works hand in hand with the popular MCA addons, none of them required, and hearts now match MCA.

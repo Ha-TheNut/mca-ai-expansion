@@ -156,6 +156,9 @@ public final class Tools {
         if (plan == null) {
             plan = Promises.status(v);
         }
+        if (Lead.active(v)) {
+            plan = Lead.status(v);
+        }
         if (plan != null) {
             busy.add(plan);
         }
@@ -322,6 +325,9 @@ public final class Tools {
         boolean store = VillageStorage.forVillager(v).isPresent();
         for (Tool t : all()) {
             String n = t.name();
+            if (n.equals("lead_to") && event) {
+                continue; // only when the player is there talking
+            }
             if (n.equals("check_storage") && !store) {
                 continue; // only where the village has a storage room
             }
@@ -615,6 +621,53 @@ public final class Tools {
         return !n.contains(" stop ") && !n.contains(" dont ") && !n.contains(" don t ") && !n.contains(" not ")
                 && (n.contains(" follow me ") || n.contains(" follow us ") || n.contains(" come with me ") || n.contains(" come along ")
                 || n.contains(" walk with me ") || n.contains(" tag along ") || n.contains(" this way "));
+    }
+
+    /** "Stop", "never mind", "let's not go there": said to one that is leading the way. */
+    static boolean callsOffWalk(String message) {
+        String n = " " + ChatRouting.norm(message) + " ";
+        for (String w : new String[]{" stop ", " never mind ", " nevermind ", " forget it ", " changed my mind ", " let s not ", " lets not ", " don t want to go ", " dont want to go ",
+                " let s stay here ", " lets stay here ", " let s go back ", " lets go back "}) {
+            if (n.contains(w)) {
+                return !n.contains(" don t stop ") && !n.contains(" dont stop ") && !n.contains(" never stop ");
+            }
+        }
+        return false;
+    }
+
+    /** "I'll follow you", "take me there", "lead the way": the speaker wants to be led. */
+    static boolean asksToBeLed(String message) {
+        String n = " " + ChatRouting.norm(message) + " ";
+        if (n.contains(" don t ") || n.contains(" dont ") || n.contains(" not ") || n.contains(" stop ")) {
+            return false;
+        }
+        for (String w : new String[]{" lead the way ", " lead on ", " lead me ", " take me to ", " take me there ", " take me somewhere ", " i ll follow you ", " ill follow you ",
+                " i will follow you ", " after you ", " show me the way ", " bring me to ", " guide me "}) {
+            if (n.contains(w)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The reply says it goes ahead ("I'll lead the way", "follow me", "I'll show you the square") and is not a no. */
+    static boolean saysItLeads(String reply) {
+        String n = " " + ChatRouting.norm(reply == null ? "" : reply) + " ";
+        if (n.startsWith(" no ")) {
+            return false;
+        }
+        for (String no : new String[]{" can t ", " cant ", " cannot ", " won t ", " wont ", " rather not ", " maybe later ", " not now ", " not today ", " tomorrow ", " some other time "}) {
+            if (n.contains(no)) {
+                return false;
+            }
+        }
+        for (String yes : new String[]{" i ll lead ", " ill lead ", " i will lead ", " let me lead ", " follow me ", " i ll show you ", " ill show you ", " let me show you ", " i ll take you ",
+                " ill take you ", " let me take you ", " come with me ", " this way "}) {
+            if (n.contains(yes)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The reply says yes to following ("I'll follow you", "lead the way") and is not a no. */
@@ -950,6 +1003,10 @@ public final class Tools {
                     if (op.isEmpty()) {
                         return "refused: no player by that name is nearby";
                     }
+                    if (op.get() == ctx.speaker() && Lead.justStarted(ctx.villager())) {
+                        return "you are leading the way and they come with you; once you are there you walk with them again";
+                    }
+                    Lead.stop(ctx.villager());
                     ctx.villager().getVillagerBrain().setMoveState(MoveState.FOLLOW, op.get());
                     Service.started(ctx.villager(), op.get());
                     Follows.started(ctx.villager(), op.get(), str(args, "purpose"));
@@ -957,6 +1014,12 @@ public final class Tools {
                             + (ctx.villager().isGuard() && !Service.leader(ctx.villager(), op.get())
                             ? " (as a favour for a while; you are the village's guard, so after that your time may cost something)" : "");
                 }));
+
+        register(tool("lead_to",
+                "Lead the player talking to you somewhere: you walk ahead and they come along (\"take me to the inn\", \"lead the way\", \"I'll follow you\", or your own idea, "
+                        + "like showing them something). Only if you are willing. Saying that you lead the way does nothing without this.",
+                schema("place", "string", "A building of your village (inn, square, library, blacksmith...), 'home' for your own home, or 'somewhere nice' for a pleasant spot nearby. Where they asked to go; if you can't take them there, say so instead of going elsewhere"),
+                (ctx, args) -> Lead.start(ctx.villager(), ctx.speaker(), str(args, "place"))));
 
         register(tool("stay_here",
                 "Stay where you are and wait (also stops following).",
@@ -979,6 +1042,7 @@ public final class Tools {
                     if (Policy.outlaw(v, sp)) {
                         return "refused: " + sp.getScoreboardName() + " is an outlaw of your village; you take no orders from them";
                     }
+                    Lead.stop(v);
                     List<String> kept = new ArrayList<>();
                     MoveState ms = v.getVillagerBrain().getMoveState();
                     if (ms == MoveState.FOLLOW) {
@@ -1047,6 +1111,7 @@ public final class Tools {
                         return "refused: " + no;
                     }
                     Attention.stop(ctx.villager().getUUID());
+                    Lead.stop(ctx.villager());
                     return mcaTrigger(ctx, "try-go-home");
                 }));
 

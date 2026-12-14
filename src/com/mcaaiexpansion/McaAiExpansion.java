@@ -22,8 +22,10 @@ public final class McaAiExpansion {
     public static void playerLoggedOut(net.minecraft.world.entity.player.Player p) {
         com.mcaaiexpansion.ai.MenuTalk.forgetPlayer(p.getUUID());
         com.mcaaiexpansion.ai.Offers.forgetPlayer(p.getUUID());
+        com.mcaaiexpansion.ai.Player2.forgetPlayer(p.getUUID());
         if (p instanceof net.minecraft.server.level.ServerPlayer sp) {
             com.mcaaiexpansion.ai.DialogueBridge.forget(sp);
+            com.mcaaiexpansion.ai.Lead.playerLeft(sp);
         }
     }
 
@@ -74,6 +76,8 @@ public final class McaAiExpansion {
             com.mcaaiexpansion.build.Progress.tick(server);
             com.mcaaiexpansion.ai.Rumours.tick(server);
             com.mcaaiexpansion.ai.Defence.tick(server);
+            com.mcaaiexpansion.ai.Visitors.tick(server);
+            com.mcaaiexpansion.ai.Player2.tick(server);
             if (server.getTickCount() % 600 == 0) {
                 flushAll(server);
             }
@@ -119,16 +123,20 @@ public final class McaAiExpansion {
         com.mcaaiexpansion.ai.Feelings.reset();
         com.mcaaiexpansion.ai.Bonds.reset();
         com.mcaaiexpansion.ai.Offers.reset();
+        com.mcaaiexpansion.ai.Player2.reset();
         com.mcaaiexpansion.ai.Crushes.reset();
         com.mcaaiexpansion.ai.Contracts.reset();
         com.mcaaiexpansion.ai.SavedAreas.reset();
         com.mcaaiexpansion.ai.Rumours.reset();
         com.mcaaiexpansion.ai.Deals.reset();
         com.mcaaiexpansion.ai.Jobs.reset();
+        com.mcaaiexpansion.ai.Visitors.reset();
         com.mcaaiexpansion.ai.Secrets.reset();
         com.mcaaiexpansion.ai.Plans.reset();
         com.mcaaiexpansion.ai.Promises.reset();
         com.mcaaiexpansion.ai.Dates.reset();
+        com.mcaaiexpansion.ai.Lead.reset();
+        com.mcaaiexpansion.ai.Trees.reset();
         com.mcaaiexpansion.ai.Loyalty.reset();
         com.mcaaiexpansion.ai.Quests.reset();
         com.mcaaiexpansion.ai.Quirks.reset();
@@ -180,6 +188,8 @@ public final class McaAiExpansion {
         com.mcaaiexpansion.ai.Plans.forgetVillager(id);
         com.mcaaiexpansion.ai.Promises.forgetVillager(id);
         com.mcaaiexpansion.ai.Dates.forgetVillager(id);
+        com.mcaaiexpansion.ai.Lead.forgetVillager(id);
+        com.mcaaiexpansion.ai.Trees.forgetVillager(id);
         com.mcaaiexpansion.ai.Loyalty.forgetVillager(id);
         com.mcaaiexpansion.ai.Quests.forgetVillager(id);
         com.mcaaiexpansion.ai.Quirks.forgetVillager(id);
@@ -215,6 +225,7 @@ public final class McaAiExpansion {
     }
 
     public static void serverStarted(net.minecraft.server.MinecraftServer server) {
+        ChatMemoryStore.load(server); // first: the others may already write a line into it
         Rules.load(server);
         com.mcaaiexpansion.ai.Gifts.load(server);
         com.mcaaiexpansion.build.Builds.load(server);
@@ -287,7 +298,11 @@ public final class McaAiExpansion {
         }
         try {
             Rules.onHurt(hurt, source.getEntity());
+            if (hurt instanceof net.minecraft.world.entity.player.Player victim) {
+                com.mcaaiexpansion.ai.Defence.playerHit(victim, source.getEntity());
+            }
             if (hurt instanceof net.conczin.mca.entity.VillagerEntityMCA v) {
+                com.mcaaiexpansion.ai.Defence.villagerHit(v, source.getEntity());
                 com.mcaaiexpansion.ai.Rest.onHurt(v, source.getEntity());
                 com.mcaaiexpansion.ai.Rescues.hurt(v, source.getEntity());
                 com.mcaaiexpansion.ai.Dates.onHurt(v, source.getEntity());

@@ -12,7 +12,9 @@ Every action goes through hearts, village rank, mood and personality, so a villa
 - Optional romance (off by default), crushes and village weddings, always tasteful.
 
 **Act**
-- Follow, stay, go home, sit, fight, guard a spot, patrol and defend the village.
+- Follow, stay, go home, sit, fight, guard a spot, patrol and defend the village and its players.
+- Lead the way: "take me to the inn", or somewhere nice on a date. They walk ahead and wait for you.
+- Obey their mayor or monarch, and forgive an accidental hit in a fight.
 - Standing orders they keep without asking the AI again: "follow me and fight anything that attacks me".
 - Paid work and favours: chopping, farming, fishing, hunting and mining inside an area you mark.
 - Make things of their own trade at their workstation, give and keep gifts, barter, claim beds, change jobs.
@@ -22,6 +24,7 @@ Every action goes through hearts, village rank, mood and personality, so a villa
 - Houses and other designs from real materials they fetch from chests or ask you for, shown first as a ghost preview.
 - With Create installed, hand a builder a Create schematic and they build it exactly where it's deployed.
 - Builds are safe to stop and resume, and leftovers go back into the chests.
+- A Work page in MCA's town planner shows every build and paid job, who is on it, and lets you cancel or dismiss.
 
 **[See all features](https://github.com/Ha-TheNut/mca-ai-expansion#talking)**
 
@@ -36,6 +39,8 @@ Villagers act as plain MCA until the chat AI is set up. An operator runs MCA's o
 
 Any LLM with an OpenAI-compatible chat endpoint that supports tool calls works, for example Claude (Anthropic), GPT (OpenAI) or models through OpenRouter, or a local LLM running in Ollama or LM Studio (which needs no key). The endpoint, model and key can also be set in this mod's config.
 
+**Player2:** `/mcaai player2 login` gives you a link to approve in your browser. No API key or app needed, and it works on servers. Your login is kept on your own computer, so a server gets it back when you join after a restart. With the Player2 app open on the computer running the world, MCA's own `/mca chatAI player2` works too. The free daily power on Player2 goes a long way with a cheap model: pick yours under AI Selection on their site (Claude Haiku 5.5 worked best for us).
+
 ## Privacy and cost
 
 When the chat AI is on, what players say to villagers, along with details about the villager, the player and the area around them, is sent to the LLM service the server owner chose. Nothing is sent anywhere until it's set up. The server owner pays for their own AI use, and the mod logs how many tokens each answer used. For a sense of scale: on our own server, with Claude Haiku 5.5 and a handful of players, two weeks of building, testing and play cost $3.26 in total. Our busiest days, with over 700 villager replies, cost about $1.10, and an ordinary day costs a few cents. That works out at roughly 0.2 cents per reply, counting the villagers' background thoughts. A local LLM keeps everything on your own machine.
@@ -45,8 +50,45 @@ When the chat AI is on, what players say to villagers, along with details about 
 - Minecraft 1.21.1 with NeoForge or Fabric, or Minecraft 1.20.1 with Forge or Fabric. On Fabric you also need Fabric API (Forge Config API Port, which handles the settings, is built in).
 - MCA Reborn 7.7 or 7.8 on 1.21.1; MCA Reborn 7.7.1-beta.6 or later on 1.20.1.
 - Install on both the server and every client, at the same version.
-- Optional: Create 6 (schematics and clipboards) and Apotheosis (villager-made gear can come out as affix items), wherever they exist: Create on NeoForge 1.21.1 and on 1.20.1, Apotheosis on NeoForge 1.21.1 and Forge 1.20.1.
-- Works hand in hand with other MCA addons, none of them required. Ask in chat for MCA Capitals' petitions, pardons and fines. Villagers know their Capitals titles and Houses, the crown's view of you and the capital's news, and Townstead's date, skills and needs. MCA Quests' "talk to" quests count your chats. With Townstead's RPG dialogue on, you talk in Townstead's dialogue screen with a text box underneath, and a "Hear them out" button starts a villager's story when it calls you over. Townstead's work hours and work system are respected. Also tested with Romantic Expansion, MCA Descendants and the Immersive Melodies compat.
+- Optional mods and addons: see below.
+
+## Addons and other mods
+
+None of these are needed. Each part switches itself on when the mod is installed and stays out of the way when it isn't. Nothing in the other mods is changed.
+
+**Townstead** (Forge 1.20.1, NeoForge 1.21.1). The addon we have tested the most.
+- **Dialogue screen:** with Townstead's RPG dialogue on, Talk opens Townstead's screen, with its frame, its camera on the villager and its voice, and a text box underneath for talking freely. Their reply types out in the frame, with Townstead's text effects (sad, angry, whisper, yell...) when a feeling is strong. Beside the box are a history button and a back button to MCA's menu. Without an AI set up, Townstead's dialogue works exactly as before.
+- **Stories:** when a villager has a story for you (Townstead's "!" over its head), a "Hear them out" button with the same mark starts it, and the talk carries on afterwards. The villager remembers calling you over, so answering in chat makes sense to it.
+- **Work hours:** work you ask for (paid jobs, favours, builds, guard posts) pauses outside a villager's shifts and on its days off, unless it agrees to overtime.
+- **Work system:** with Townstead's work system on, villagers make real goods at Townstead's worksites instead of this mod's goods on the side, so there is only one work system.
+- **What villagers know:** the date, their age and birthday, culture, stage of life, the skills they have learned at their trade, and their hunger, thirst and tiredness.
+- **Sleep:** villagers in bed, resting, napping, sleeping rough or collapsed from exhaustion don't talk.
+- Townstead's scripted chatter on a timer stays out of the chat, and the villager brings it up in its own words when you talk. Villagers with a job stay out of the guard draft.
+
+**MCA Capitals** (all loaders)
+- Ask in chat for its Talk menu choices: petition the crown, request a royal pardon, pay a fine, ask about foreign affairs, make an accusation and more. The villager decides whether to go along with it, then Capitals decides the outcome as if you had clicked. Choices that can't be undone, like seizing the throne, need a second yes.
+- Villagers know their title, House, office at court, who rules their capital and whether it is in mourning, whether you are a friend or an enemy of the crown and whether you are wanted, and they gossip about the latest news from the capital's chronicle.
+- They know what decrees, pardons, seals and chronicles are, and notice when you are holding one.
+
+**MCA Quests** (Forge 1.20.1, NeoForge 1.21.1)
+- Villagers know the jobs you have taken on. Chats through the AI count for "talk to" quests, and asking a villager for work opens its quest list. This mod's own quests step aside, so you never get two quest systems.
+
+**MCA: Romantic Expansion** (Forge 1.20.1, NeoForge 1.21.1)
+- Villagers know what rings, bouquets, gift boxes, veils and love letters mean, notice when you are holding one, and can read a love letter you give them.
+
+**MCA Descendants** (Forge 1.20.1, NeoForge 1.21.1)
+- Villagers understand its lines and dialogue, and its scripted lines are said in the villager's own words.
+
+**Immersive Melodies** (all loaders)
+- Ask a villager carrying an instrument to play a song from the mod's song list, or to stop. Tested with the MCA 'n' Immersive Melodies compat on NeoForge 1.21.1.
+
+**Create 6** (NeoForge 1.21.1, Forge and Fabric 1.20.1)
+- Hand a builder a Create schematic and they build it exactly where it is deployed, and write their material list on a clipboard using Create's schematicannon checklist.
+
+**Apotheosis** (NeoForge 1.21.1, Forge 1.20.1)
+- What a skilled villager makes sometimes comes out as an Apotheosis affix item, with a rarity that depends on their trade level.
+
+**Any other MCA addon:** choices it adds to MCA's Talk menu can be asked for in normal chat, and its scripted lines are said in the villager's own words.
 
 ## Configuration
 

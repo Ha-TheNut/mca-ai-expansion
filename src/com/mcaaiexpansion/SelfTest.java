@@ -57,7 +57,7 @@ public final class SelfTest {
             }
         }
         McaAiExpansion.LOG.info("[selftest] loaded {} hooked classes ({} not loadable, normally client-only ones on a server)", loaded, missing);
-        McaAiExpansion.LOG.info("[selftest] conversation memory shared with MCA: {}", ChatMemory.sharedWithMca());
+        ChatMemory.memory(); // logs whose it is
         McaAiExpansion.LOG.info("[selftest] done");
     }
 

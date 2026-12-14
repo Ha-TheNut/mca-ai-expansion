@@ -10,7 +10,6 @@
     "SeatCooldownMixin",
     "BehaviourTickMixin",
     "BrainMixin",
-    "OpenAIChatAIAccessor",
     "ChatMemoryMixin",
     "ChatMemoryPromptMixin",
     "ChatProximityMixin",
@@ -46,7 +45,8 @@
     "VillagerChatColourMixin",
     "InteractScreenTalkMixin",
     "TownsteadDialogueMixin",
-    "TownsteadDialogueBoxMixin"
+    "TownsteadDialogueBoxMixin",
+    "BlueprintWorkMixin"
   ],
   "injectors": {
     "defaultRequire": 0

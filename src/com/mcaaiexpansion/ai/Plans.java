@@ -318,7 +318,7 @@ public final class Plans {
         if (last != null && now - last < perVillager || lastAny != null && now - lastAny < perPlayer
                 || v.getRandom().nextInt(100) >= (partner ? 50 : family ? 35 : 20)
                 || ChatRouting.talkingWith(p, v) || Attention.get(v.getUUID()) != null || Combat.fighting(v) || v.getVillagerBrain().isPanicking()
-                || p.containerMenu != p.inventoryMenu || Brain.token() == null || Brain.token().isBlank()) {
+                || p.containerMenu != p.inventoryMenu || !Brain.ready()) {
             return;
         }
         GREETED.put(key, now);

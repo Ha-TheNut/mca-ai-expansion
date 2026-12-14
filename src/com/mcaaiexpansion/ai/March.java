@@ -20,6 +20,7 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
@@ -54,6 +55,8 @@ public final class March {
     private static final Map<UUID, Order> ORDERS = new ConcurrentHashMap<>();
     private static final Map<UUID, long[]> AWAY = new ConcurrentHashMap<>(); // {last night counted (day number), nights}
     private static final int HOME_RANGE = 112, HOME_ARRIVE = 8, STILL = 4, UNSTICK_TRIES = 12, UNSTICK_RANGE = 40, WATCHED = 32;
+    private static final Map<UUID, Integer> HOME_FAILS = new ConcurrentHashMap<>(); // walks home that got nowhere, since it last got home
+    private static final Set<UUID> MOVED_AWAY = ConcurrentHashMap.newKeySet(); // over homeMaxBlocks from home: logged once
     private static final Map<UUID, long[]> STILL_AT = new ConcurrentHashMap<>(); // {last day noted, x, y, z, days in the same spot}
     private static final int MAX_DIST = 600, ARRIVE = 4, STEP = 32, NEAR = 40, HOLD_MINUTES = 20;
     private static final long STUCK = 2400, GIVE_UP = 24000;
@@ -168,7 +171,8 @@ public final class March {
         if (o.home) {
             if (d <= HOME_ARRIVE) {
                 ORDERS.remove(v.getUUID());
-                McaAiExpansion.LOG.info("[home] {} walked home to {}", v.getName().getString(), o.where);
+                Integer fails = HOME_FAILS.remove(v.getUUID());
+                McaAiExpansion.LOG.info("[home] {} walked home to {}{}", v.getName().getString(), o.where, fails == null ? "" : " (after " + fails + " failed tries)");
                 return;
             }
             if (now - o.started > com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.LIFE_HOME_TELEPORT_MINUTES::get, 10) * 1200L && Rescue.home(v)) {
@@ -185,7 +189,10 @@ public final class March {
         }
         if (o.home && (now - o.progress > STUCK || now - o.started > GIVE_UP)) {
             ORDERS.remove(v.getUUID()); // not brought home: back to its day here, and it tries again after its nights away
-            McaAiExpansion.LOG.info("[home] {} could not get any closer to {}: stops for now, and tries again another night", v.getName().getString(), o.where);
+            if (HOME_FAILS.merge(v.getUUID(), 1, Integer::sum) == 1) {
+                McaAiExpansion.LOG.info("[home] {} could not get any closer to {}: stops for now, and tries again on later nights (not logged again until it gets home)",
+                        v.getName().getString(), o.where);
+            }
             return;
         }
         if (!o.home && (now - o.progress > STUCK || now - o.started > GIVE_UP)) {
@@ -238,11 +245,25 @@ public final class March {
         BlockPos home = homeSpot(v, level);
         if (home == null || home.distSqr(v.blockPosition()) <= (double) HOME_RANGE * HOME_RANGE) {
             AWAY.remove(v.getUUID());
+            if (home != null) {
+                HOME_FAILS.remove(v.getUUID()); // home again (walked, carried or given a bed here): log its next walk home
+                MOVED_AWAY.remove(v.getUUID());
+            }
             return; // at home, or nowhere to go
         }
         if (askedToBeHere(v)) {
             return; // a player wants it where it is
         }
+        int max = Rescue.maxBlocks();
+        if (max > 0 && home.distSqr(v.blockPosition()) > (double) max * max) {
+            AWAY.remove(v.getUUID()); // taken far away by a player: it lives here now (a bed here makes it official)
+            if (MOVED_AWAY.add(v.getUUID())) {
+                McaAiExpansion.LOG.info("[home] {} is {} blocks from {}: over homeMaxBlocks ({}), so it stays where it is (a bed nearby makes this its home)",
+                        v.getName().getString(), Math.round(Math.sqrt(home.distSqr(v.blockPosition()))), Relations.home(v).map(h -> h.getName()).orElse("home"), max);
+            }
+            return;
+        }
+        MOVED_AWAY.remove(v.getUUID());
         long day = level.getDayTime() / 24000L;
         long[] a = AWAY.computeIfAbsent(v.getUUID(), k -> new long[]{-1, 0});
         if (a[0] != day) {
@@ -263,8 +284,10 @@ public final class March {
         o.started = o.progress = level.getGameTime();
         ORDERS.put(v.getUUID(), o);
         v.getVillagerBrain().setMoveState(MoveState.MOVE, null);
-        McaAiExpansion.LOG.info("[home] {} has been away from {} for {} nights ({} blocks): heading home", v.getName().getString(), o.where, nights,
-                Math.round(Math.sqrt(home.distSqr(v.blockPosition()))));
+        if (!HOME_FAILS.containsKey(v.getUUID())) {
+            McaAiExpansion.LOG.info("[home] {} has been away from {} for {} nights ({} blocks): heading home", v.getName().getString(), o.where, nights,
+                    Math.round(Math.sqrt(home.distSqr(v.blockPosition()))));
+        }
     }
 
     /** Once a minute per villager: noted around noon each day; several days in the same few blocks and it is moved. */
@@ -294,9 +317,6 @@ public final class March {
         boolean same = s != null && s[0] == day - 1 && Math.abs(s[1] - at.getX()) <= STILL && Math.abs(s[2] - at.getY()) <= STILL && Math.abs(s[3] - at.getZ()) <= STILL;
         long count = same ? s[4] + 1 : 1;
         STILL_AT.put(v.getUUID(), new long[]{day, same ? s[1] : at.getX(), same ? s[2] : at.getY(), same ? s[3] : at.getZ(), count});
-        if (count >= days) {
-            McaAiExpansion.LOG.info("[home] {} has been at {} for {} days: looks stuck, checking whether it can get out", v.getName().getString(), at.toShortString(), count);
-        }
     }
 
     /** Its bed in this world, else the middle of its home village; null if it has neither here. */
@@ -326,7 +346,7 @@ public final class March {
         MoveState ms = v.getVillagerBrain().getMoveState();
         Duties.Post post = Duties.post(v);
         return ms == MoveState.FOLLOW || ms == MoveState.STAY || post != null && post.owner() != null || Contracts.has(v)
-                || com.mcaaiexpansion.build.Builds.activeJobOf(v).isPresent() || Dates.active(v) || Plans.active(v) || Promises.walking(v);
+                || com.mcaaiexpansion.build.Builds.activeJobOf(v).isPresent() || Lead.active(v) || Dates.active(v) || Plans.active(v) || Promises.walking(v);
     }
 
     // ---- where to ----

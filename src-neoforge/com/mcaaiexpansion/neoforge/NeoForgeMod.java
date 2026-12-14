@@ -50,6 +50,28 @@ public final class NeoForgeMod {
                     (payload, ctx) -> ctx.enqueueWork(() -> com.mcaaiexpansion.client.ClientTalk.accept(payload)));
             r.playToClient(TalkPayloads.Activity.TYPE, TalkPayloads.Activity.CODEC,
                     (payload, ctx) -> ctx.enqueueWork(() -> com.mcaaiexpansion.ai.Activities.set(payload.villager(), payload.text())));
+            r.playToClient(com.mcaaiexpansion.net.WorkPayloads.Board.TYPE, com.mcaaiexpansion.net.WorkPayloads.Board.CODEC,
+                    (payload, ctx) -> ctx.enqueueWork(() -> com.mcaaiexpansion.client.PlannerWork.accept(payload)));
+            r.playToServer(com.mcaaiexpansion.net.WorkPayloads.Request.TYPE, com.mcaaiexpansion.net.WorkPayloads.Request.CODEC,
+                    (payload, ctx) -> ctx.enqueueWork(() -> {
+                        if (ctx.player() instanceof ServerPlayer sp) {
+                            com.mcaaiexpansion.build.WorkBoard.request(sp, payload.village());
+                        }
+                    }));
+            r.playToServer(com.mcaaiexpansion.net.WorkPayloads.Act.TYPE, com.mcaaiexpansion.net.WorkPayloads.Act.CODEC,
+                    (payload, ctx) -> ctx.enqueueWork(() -> {
+                        if (ctx.player() instanceof ServerPlayer sp) {
+                            com.mcaaiexpansion.build.WorkBoard.act(sp, payload);
+                        }
+                    }));
+            r.playToClient(com.mcaaiexpansion.net.Player2Payloads.ToClient.TYPE, com.mcaaiexpansion.net.Player2Payloads.ToClient.CODEC,
+                    (payload, ctx) -> ctx.enqueueWork(() -> com.mcaaiexpansion.client.Player2Login.accept(payload)));
+            r.playToServer(com.mcaaiexpansion.net.Player2Payloads.Answer.TYPE, com.mcaaiexpansion.net.Player2Payloads.Answer.CODEC,
+                    (payload, ctx) -> ctx.enqueueWork(() -> {
+                        if (ctx.player() instanceof ServerPlayer sp) {
+                            com.mcaaiexpansion.ai.Player2.answered(sp, payload.key());
+                        }
+                    }));
             r.playToServer(TalkPayloads.Open.TYPE, TalkPayloads.Open.CODEC,
                     (payload, ctx) -> ctx.enqueueWork(() -> {
                         if (ctx.player() instanceof ServerPlayer sp) {

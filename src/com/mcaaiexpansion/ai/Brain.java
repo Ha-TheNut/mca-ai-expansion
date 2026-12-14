@@ -335,28 +335,48 @@ public final class Brain {
             server.execute(() -> Feelings.fromReply(villager, player, mark));
         }
         if (!event) {
-            int asked = (int) actions.stream().filter(a -> !a.startsWith("feel") && !a.startsWith("eat") && !a.startsWith("end_conversation") && !a.startsWith("move_freely")
+            int asked = (int) actions.stream().filter(a -> !a.startsWith("feel") && !a.startsWith("eat") && !a.startsWith("end_conversation") && !a.startsWith("move_freely") && !a.startsWith("lead_to")
                     && !Feelings.businessTool(a)).count();
             if (asked > 0) {
                 server.execute(() -> Feelings.asked(villager, player, asked)); // requests wear down patience (MCA's fatigue); plain talk never does
             }
         }
         boolean dateStart = dateMark != null && Dates.wantsStart(dateMark);
-        if (!event && dateStart && !actions.contains("follow") && !actions.contains("follow (refused)")) {
+        if (!event && dateStart && !actions.contains("follow") && !actions.contains("follow (refused)") && !actions.contains("lead_to")) {
             String done = runTool(server, tctx, "follow", new JsonObject());
             actions.add("follow" + (done.startsWith("refused") ? " (refused)" : ""));
         }
-        if (!event && !actions.contains("follow") && !actions.contains("follow (refused)") && Tools.asksToFollow(msg) && Tools.agreesToFollow(text)) {
+        if (!event && !actions.contains("follow") && !actions.contains("follow (refused)") && !actions.contains("lead_to") && Tools.asksToFollow(msg) && Tools.agreesToFollow(text)) {
             String done = runTool(server, tctx, "follow", new JsonObject());
             McaAiExpansion.LOG.info("[brain] {} said yes to following but did not call follow -> follow = {}", c.villagerName(), done);
             actions.add("follow" + (done.startsWith("refused") ? " (refused)" : ""));
         }
         if (!event) {
-            if (actions.contains("follow") && (dateStart || Tools.asksToFollow(msg) && Dates.talkedOfDate(c.history(), msg))) {
+            if ((actions.contains("follow") || actions.contains("lead_to")) && (dateStart || Tools.asksToFollow(msg) && Dates.talkedOfDate(c.history(), msg))) {
                 server.execute(() -> Dates.start(villager, player));
             }
             if (dateMark != null && Dates.wantsEnd(dateMark)) {
                 server.execute(() -> Dates.endByVillager(villager, player));
+            }
+        }
+        if (!event && actions.stream().noneMatch(a -> a.startsWith("lead_to")) && Tools.callsOffWalk(msg)) {
+            server.execute(() -> Lead.calledOff(villager, player)); // whether or not it thought of an action for it
+        } else if (!event && actions.stream().noneMatch(a -> a.startsWith("lead_to")) && Tools.saysItLeads(text)) {
+            final String said = text;
+            String place;
+            try {
+                // only where it clearly means going there: they asked to be led, or the two are on a date ("I'll show you" may be about its wares)
+                place = onServer(server, () -> Tools.asksToBeLed(msg) || dateStart || Dates.with(villager, player)
+                        ? java.util.stream.Stream.of(said, msg).map(x -> Places.mentioned(villager, x)).filter(x -> !x.isEmpty()).findFirst().orElse("somewhere nice") : null);
+            } catch (Exception e) {
+                place = null;
+            }
+            if (place != null) {
+                JsonObject to = new JsonObject();
+                to.addProperty("place", place);
+                String done = runTool(server, tctx, "lead_to", to);
+                McaAiExpansion.LOG.info("[brain] {} said it would lead the way but did not call lead_to -> lead_to({}) = {}", c.villagerName(), place, done);
+                actions.add("lead_to" + (done.startsWith("refused") ? " (refused)" : ""));
             }
         }
         if (!event && Tools.asksToStopFollowing(msg)) {
@@ -502,8 +522,11 @@ public final class Brain {
                 "rank", ranks[lvl - 1], "work", work == null ? "" : ": " + work);
     }
 
-    /** The API key: brain.token if set (a local server), else MCA's villagerChatAIToken. */
+    /** The API key: the Player2 login when that is the endpoint, else brain.token if set (a local server), else MCA's villagerChatAIToken. */
     public static String token() {
+        if (Player2.key() != null && Player2Api.online(pick(Config.BRAIN_ENDPOINT, net.conczin.mca.Config.getInstance().villagerChatAIEndpoint))) {
+            return Player2.key();
+        }
         String own = Config.get(Config.BRAIN_TOKEN::get, "");
         String mca = net.conczin.mca.Config.getInstance().villagerChatAIToken;
         return own != null && !own.isBlank() ? own.trim() : mca == null ? "" : mca;
@@ -556,7 +579,9 @@ public final class Brain {
     /** The red line a player sees when a request fails: a refused key is explained to operators, others get the in-character line. */
     static Component failure(ServerPlayer player, Exception e) {
         int status = e instanceof LlmClient.LlmException le ? le.status : 0;
-        String key = !player.hasPermissions(2) ? "mca_ai_expansion.error.generic"
+        String player2 = Player2.failure(status);
+        String key = !player.hasPermissions(2) && !player.server.isSingleplayerOwner(player.getGameProfile()) ? "mca_ai_expansion.error.generic"
+                : player2 != null ? player2
                 : status == 401 || status == 403 ? "mca_ai_expansion.error.key" : "mca_ai_expansion.error.detail";
         return Component.translatable(key, e.getMessage()).withStyle(ChatFormatting.RED);
     }

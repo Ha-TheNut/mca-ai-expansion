@@ -18,6 +18,10 @@ public final class FabricClient implements ClientModInitializer {
                 (payload, ctx) -> ctx.client().execute(() -> ClientPreview.accept(payload)));
         ClientPlayNetworking.registerGlobalReceiver(TalkPayloads.History.TYPE,
                 (payload, ctx) -> ctx.client().execute(() -> ClientTalk.accept(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(com.mcaaiexpansion.net.WorkPayloads.Board.TYPE,
+                (payload, ctx) -> ctx.client().execute(() -> com.mcaaiexpansion.client.PlannerWork.accept(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(com.mcaaiexpansion.net.Player2Payloads.ToClient.TYPE,
+                (payload, ctx) -> ctx.client().execute(() -> com.mcaaiexpansion.client.Player2Login.accept(payload)));
         ClientPlayNetworking.registerGlobalReceiver(TalkPayloads.Activity.TYPE,
                 (payload, ctx) -> ctx.client().execute(() -> com.mcaaiexpansion.ai.Activities.set(payload.villager(), payload.text())));
         // shown by Mod Menu (through Forge Config API Port): Cloth Config's screen when installed, else the NeoForge-style one

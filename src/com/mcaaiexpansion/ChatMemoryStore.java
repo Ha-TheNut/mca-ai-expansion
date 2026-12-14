@@ -53,7 +53,10 @@ public final class ChatMemoryStore {
                         JsonArray pair = l.getAsJsonArray();
                         lines.add(new Tuple<>(pair.get(0).getAsString(), pair.get(1).getAsString()));
                     }
-                    memory.putIfAbsent(UUID.fromString(e.getKey()), lines);
+                    memory.merge(UUID.fromString(e.getKey()), lines, (now, saved) -> {
+                        saved.addAll(now); // something was already noted since the start: it comes after what was saved
+                        return saved;
+                    });
                     n++;
                 }
                 for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("last").entrySet()) {
@@ -135,6 +138,7 @@ public final class ChatMemoryStore {
     public static void reset() {
         synchronized (LOCK) {
             file = null;
+            ChatMemory.reset();
         }
     }
 

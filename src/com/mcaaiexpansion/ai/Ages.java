@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Ages {
     /** What a child may still do: play (follow, run about), eat, and small things. */
-    static final Set<String> CHILD_TOOLS = Set.of("follow", "stay_here", "move_freely", "go_home", "end_conversation", "eat", "give_item", "pick_up",
+    static final Set<String> CHILD_TOOLS = Set.of("follow", "lead_to", "stay_here", "move_freely", "go_home", "end_conversation", "eat", "give_item", "pick_up",
             "feel", "look_around", "find_person", "give_quest", "end_quest", "check_self", "stand_up", "claim_bed", "mca_action");
 
     /** The last babble each baby said, so it is not turned into different babble on the way to chat. */

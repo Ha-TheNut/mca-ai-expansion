@@ -78,6 +78,24 @@ public final class Places {
         return null;
     }
 
+    /** The building a sentence talks of ("the new steps by the square"), or "". Whole words only. */
+    static String mentioned(VillagerEntityMCA v, String text) {
+        String n = " " + ChatRouting.norm(text == null ? "" : text) + " ";
+        List<String> names = new ArrayList<>(ALIASES.keySet());
+        village(v).ifPresent(h -> h.getBuildings().values().forEach(b -> {
+            if (!b.getType().equals("building") && !b.getType().equals("blocked")) {
+                names.add(ChatRouting.norm(label(b.getType())));
+            }
+        }));
+        names.sort((a, b) -> b.length() - a.length()); // "town hall" before "hall"
+        for (String s : names) {
+            if (!s.isBlank() && n.contains(" " + s + " ") && find(v, s).isPresent()) {
+                return s;
+            }
+        }
+        return "";
+    }
+
     private static Optional<Village> village(VillagerEntityMCA v) {
         return Relations.home(v);
     }

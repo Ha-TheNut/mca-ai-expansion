@@ -28,6 +28,8 @@ public final class FabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         receive(PreviewPayload.TYPE, PreviewPayload.CODEC, ClientPreview::accept);
         receive(TalkPayloads.History.TYPE, TalkPayloads.History.CODEC, ClientTalk::accept);
+        receive(com.mcaaiexpansion.net.WorkPayloads.Board.TYPE, com.mcaaiexpansion.net.WorkPayloads.Board.CODEC, com.mcaaiexpansion.client.PlannerWork::accept);
+        receive(com.mcaaiexpansion.net.Player2Payloads.ToClient.TYPE, com.mcaaiexpansion.net.Player2Payloads.ToClient.CODEC, com.mcaaiexpansion.client.Player2Login::accept);
         receive(TalkPayloads.Activity.TYPE, TalkPayloads.Activity.CODEC,
                 p -> com.mcaaiexpansion.ai.Activities.set(p.villager(), p.text()));
         WorldRenderEvents.AFTER_TRANSLUCENT.register(ctx -> ClientPreview.render(ctx.matrixStack(), ctx.camera().getPosition()));

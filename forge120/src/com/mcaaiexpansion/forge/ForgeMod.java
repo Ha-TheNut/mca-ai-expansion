@@ -83,8 +83,13 @@ public final class ForgeMod {
         register(TalkPayloads.History.class, TalkPayloads.History.CODEC, NetworkDirection.PLAY_TO_CLIENT, (m, c) -> ForgeClient.history(m));
         register(TalkPayloads.Activity.class, TalkPayloads.Activity.CODEC, NetworkDirection.PLAY_TO_CLIENT,
                 (m, c) -> com.mcaaiexpansion.ai.Activities.set(m.villager(), m.text()));
+        register(com.mcaaiexpansion.net.WorkPayloads.Board.class, com.mcaaiexpansion.net.WorkPayloads.Board.CODEC, NetworkDirection.PLAY_TO_CLIENT, (m, c) -> ForgeClient.workBoard(m));
+        toServer(com.mcaaiexpansion.net.WorkPayloads.Request.class, com.mcaaiexpansion.net.WorkPayloads.Request.CODEC, (m, p) -> com.mcaaiexpansion.build.WorkBoard.request(p, m.village()));
+        toServer(com.mcaaiexpansion.net.WorkPayloads.Act.class, com.mcaaiexpansion.net.WorkPayloads.Act.CODEC, (m, p) -> com.mcaaiexpansion.build.WorkBoard.act(p, m));
         toServer(TalkPayloads.Open.class, TalkPayloads.Open.CODEC, (m, p) -> com.mcaaiexpansion.ai.MenuTalk.open(p, m.villager()));
         toServer(TalkPayloads.Say.class, TalkPayloads.Say.CODEC, (m, p) -> com.mcaaiexpansion.ai.MenuTalk.say(p, m.villager(), m.text()));
+        register(com.mcaaiexpansion.net.Player2Payloads.ToClient.class, com.mcaaiexpansion.net.Player2Payloads.ToClient.CODEC, NetworkDirection.PLAY_TO_CLIENT, (m, c) -> ForgeClient.player2(m));
+        toServer(com.mcaaiexpansion.net.Player2Payloads.Answer.class, com.mcaaiexpansion.net.Player2Payloads.Answer.CODEC, (m, p) -> com.mcaaiexpansion.ai.Player2.answered(p, m.key()));
         toServer(TalkPayloads.Close.class, TalkPayloads.Close.CODEC, (m, p) -> com.mcaaiexpansion.ai.MenuTalk.close(p));
 
         if (FMLEnvironment.dist.isClient()) {

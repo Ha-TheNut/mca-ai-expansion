@@ -24,7 +24,7 @@ final class Errands {
             return false;
         }
         return !(Defence.called(v) || Combat.fighting(v) || Combat.fleeing(v) || v.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
-                || Attention.get(v.getUUID()) != null || Dates.active(v) || Plans.active(v) || Promises.walking(v)
+                || Attention.get(v.getUUID()) != null || Lead.active(v) || Dates.active(v) || Plans.active(v) || Promises.walking(v)
                 || Contracts.working(v) != null || Duties.post(v) != null || Duties.fetching(v) || March.active(v) || CraftJobs.busy(v)
                 || com.mcaaiexpansion.build.Builds.onScaffold(v));
     }

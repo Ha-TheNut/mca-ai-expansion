@@ -49,6 +49,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue POLICY_CRUSH_WILD_CHANCE;
     public static final ModConfigSpec.BooleanValue POLICY_JOB_CHANGES;
     public static final ModConfigSpec.BooleanValue POLICY_VILLAGE_DEFENCE;
+    public static final ModConfigSpec.ConfigValue<String> POLICY_DEFEND_PLAYERS_RANK;
+    public static final ModConfigSpec.BooleanValue POLICY_DEFEND_AGAINST_PLAYERS;
     public static final ModConfigSpec.BooleanValue POLICY_SECRET_ROMANCE;
     public static final ModConfigSpec.BooleanValue POLICY_SPOUSE_AFFAIRS;
     public static final ModConfigSpec.IntValue POLICY_SECRET_HEARTS;
@@ -113,10 +115,13 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue LIFE_CRAFT_AFFIXES;
     public static final ModConfigSpec.BooleanValue LIFE_STOCK;
     public static final ModConfigSpec.BooleanValue LIFE_REPAIRS;
+    public static final ModConfigSpec.BooleanValue LIFE_REPAIR_SKILL;
     public static final ModConfigSpec.IntValue LIFE_FOLLOW_CHECK;
     public static final ModConfigSpec.IntValue LIFE_HOME_NIGHTS;
     public static final ModConfigSpec.BooleanValue LIFE_RESCUE_TELEPORTS;
     public static final ModConfigSpec.IntValue LIFE_HOME_TELEPORT_MINUTES;
+    public static final ModConfigSpec.IntValue LIFE_HOME_MAX_BLOCKS;
+    public static final ModConfigSpec.BooleanValue LIFE_VISITORS_ON_TIME;
     public static final ModConfigSpec.IntValue LIFE_UNSTICK_DAYS;
     public static final ModConfigSpec.BooleanValue LIFE_ROLEPLAY;
     public static final ModConfigSpec.BooleanValue LIFE_ACTION_EFFECTS;
@@ -337,6 +342,13 @@ public final class Config {
         POLICY_VILLAGE_DEFENCE = b.comment("A mob going for any villager calls out that village's guards and archers from all over the village, shared out between",
                         "the mobs (swordsmen and archers each on their own, closest first). Mobs are chased until killed, gone or out of reach.",
                         "They get out of bed for it, and marches, posts, patrols and work wait until the village has been safe for 30 seconds.").define("villageDefence", true);
+        POLICY_DEFEND_PLAYERS_RANK = b.comment("The village's own players are defended the same way: a mob going for a player of at least this rank in the village",
+                        "(peasant, merchant, noble, mayor, monarch; MCA's ranks from the town planner) calls out the guards and archers too.",
+                        "The village's mayor and monarch get twice the defenders when the guards are shared out. \"none\" = villagers only.")
+                .define("defendPlayersFromRank", "peasant");
+        POLICY_DEFEND_AGAINST_PLAYERS = b.comment("Also against players: someone hitting one of the village's own players (above) is chased like a mob until they",
+                        "have not hit one for 30 seconds. Never against the village's mayor or monarch, nor by a guard against its own family.",
+                        "Only where PvP is on.").define("defendAgainstPlayers", true);
         POLICY_CRUSH_WILD_CHANCE = b.comment("Percent of single villagers of the crushing type who fall for someone at random instead of their best match",
                         "(never family, nor a truly bad match; crushMatch does not apply). Fixed per villager. More = more one-sided crushes and love triangles.")
                 .defineInRange("crushWildChance", 40, 0, 100);
@@ -430,6 +442,12 @@ public final class Config {
                 "Off: stuck villagers stay where they are until they find a way or a player helps them. Builders still use their scaffolding, and a villager",
                 "stuck inside a block still steps out of it.").define("rescueTeleports", true);
         LIFE_HOME_TELEPORT_MINUTES = b.comment("If the walk home has not got it there in this many minutes, it is brought home. Only with rescueTeleports on.").defineInRange("homecomingTeleportMinutes", 10, 1, 120);
+        LIFE_HOME_MAX_BLOCKS = b.comment("A villager farther than this from its home village (taken away by a player, in a mob-catching backpack, on a ship...)",
+                "counts as moved away: it does not head home, and it is never teleported more than this far (rescues included). Give it a bed where it is",
+                "to make that its home. 0 = no limit.").defineInRange("homeMaxBlocks", 500, 0, 1000000);
+        LIFE_VISITORS_ON_TIME = b.comment("Inn visitors (adventurers, cultists) leave when their stay is over by the world clock, even if they spent it somewhere",
+                "the game was not updating (a force-loaded village with no player near). Off: MCA's own timer, which stops in those places, so",
+                "visitors can pile up at an inn that is kept loaded.").define("visitorsLeaveOnTime", true);
         LIFE_UNSTICK_DAYS = b.comment("A villager seen around noon within 4 blocks of the same spot this many days running, with no player keeping it there",
                 "(staying, posted, working, patrol...), may be stuck: if it really is closed in, it is rescued (see rescueTeleports, which has to be on). 0 = off.")
                 .defineInRange("unstickDays", 3, 0, 30);
@@ -451,6 +469,9 @@ public final class Config {
                 .define("ownGoods", true);
         LIFE_REPAIRS = b.comment("Craftspeople mend worn things of their trade for a price they name, or as a favour: weaponsmiths weapons, toolsmiths tools, armourers",
                 "armour and shields, leatherworkers leather armour and elytra, fletchers bows, fishermen rods. Done at their workstation, brought back whole.").define("repairs", true);
+        LIFE_REPAIR_SKILL = b.comment("Better things need a better hand: each item has a grade from novice to master, from its material (by durability, so modded gear",
+                "counts too), how heavily it is enchanted (6+ levels one step up, 15+ two) and its rarity. Apotheosis rare needs a journeyman, epic an expert,",
+                "mythic or ancient a master. A villager below the item's grade turns it down. Off: any craftsperson of the right trade mends anything.").define("repairSkill", true);
         LIFE_THOUGHTS = b.comment("Villagers keep a short diary of real things that happened to them (frights, rescues, gifts, things they made, promises kept, dates),",
                 "and once per in-game day the AI writes a few thoughts of their own from it, so talk moves on to new things. One small request a day,",
                 "only for villagers someone talks to or knows well.").define("thoughts", true);

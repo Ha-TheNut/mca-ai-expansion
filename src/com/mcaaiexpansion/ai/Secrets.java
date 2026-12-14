@@ -343,7 +343,9 @@ public final class Secrets {
         if (free < 2) {
             return "refused: " + p.getScoreboardName() + " needs two free inventory slots to carry the baby";
         }
-        pregnancy.procreate(p);
+        if (!com.mcaaiexpansion.McaCompat.procreate(pregnancy, p)) {
+            return "refused: it can't happen right now";
+        }
         s.children++;
         s.lastChild = now;
         s.spoken = true;

@@ -74,6 +74,9 @@ public final class Attention {
                 Duties.collectThrown(v, sp, 3.0); // "there": what the person you are talking to throws at your feet
             }
         }
+        if (Lead.steer(v)) {
+            return; // leading someone somewhere: it talks while it walks
+        }
         Entry a = ATTENTION.get(v.getUUID());
         if (a == null) {
             return;

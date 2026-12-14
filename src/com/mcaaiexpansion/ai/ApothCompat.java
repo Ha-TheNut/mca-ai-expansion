@@ -119,8 +119,25 @@ public final class ApothCompat {
 
     /** How much more an Apotheosis affix item is worth than a plain one: 1 for plain items (or without Apotheosis). */
     public static double worthFactor(ItemStack s) {
-        if (s.isEmpty() || s.getMaxStackSize() > 1) {
+        String r = rarity(s);
+        if (r == null) {
             return 1;
+        }
+        return switch (r) {
+            case "common" -> 1.5;
+            case "uncommon" -> 2.5;
+            case "rare" -> 4;
+            case "epic" -> 7;
+            case "mythic" -> 12;
+            case "ancient" -> 20;
+            default -> 2;
+        };
+    }
+
+    /** The Apotheosis rarity of an affix item ("common" .. "mythic", "ancient", or a pack's own), "?" if unreadable, null for plain items. */
+    public static String rarity(ItemStack s) {
+        if (s.isEmpty() || s.getMaxStackSize() > 1) {
+            return null;
         }
         //#if MC>=12100
         if (!triedType) {
@@ -128,16 +145,16 @@ public final class ApothCompat {
             rarityType = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.fromNamespaceAndPath("apotheosis", "rarity"));
         }
         if (rarityType == null) {
-            return 1;
+            return null;
         }
         Object h = s.get(rarityType);
         if (h == null) {
-            return 1;
+            return null;
         }
         //#else
         //$$ net.minecraft.nbt.CompoundTag affix = s.getTagElement("affix_data");
         //$$ if (affix == null || !affix.contains("rarity")) {
-        //$$     return 1;
+        //$$     return null;
         //$$ }
         //$$ Object h = affix.getString("rarity");
         //#endif
@@ -147,18 +164,9 @@ public final class ApothCompat {
             //#else
             //$$ Object id = ResourceLocation.tryParse((String) h);
             //#endif
-            String r = id instanceof ResourceLocation rl ? rl.getPath() : String.valueOf(id);
-            return switch (r) {
-                case "common" -> 1.5;
-                case "uncommon" -> 2.5;
-                case "rare" -> 4;
-                case "epic" -> 7;
-                case "mythic" -> 12;
-                case "ancient" -> 20;
-                default -> 2;
-            };
+            return id instanceof ResourceLocation rl ? rl.getPath() : String.valueOf(id);
         } catch (Throwable t) {
-            return 2;
+            return "?";
         }
     }
 

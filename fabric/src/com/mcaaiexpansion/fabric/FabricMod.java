@@ -42,6 +42,17 @@ public final class FabricMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(TalkPayloads.Open.TYPE, TalkPayloads.Open.CODEC);
         PayloadTypeRegistry.playC2S().register(TalkPayloads.Say.TYPE, TalkPayloads.Say.CODEC);
         PayloadTypeRegistry.playC2S().register(TalkPayloads.Close.TYPE, TalkPayloads.Close.CODEC);
+        PayloadTypeRegistry.playS2C().register(com.mcaaiexpansion.net.WorkPayloads.Board.TYPE, com.mcaaiexpansion.net.WorkPayloads.Board.CODEC);
+        PayloadTypeRegistry.playC2S().register(com.mcaaiexpansion.net.WorkPayloads.Request.TYPE, com.mcaaiexpansion.net.WorkPayloads.Request.CODEC);
+        PayloadTypeRegistry.playC2S().register(com.mcaaiexpansion.net.WorkPayloads.Act.TYPE, com.mcaaiexpansion.net.WorkPayloads.Act.CODEC);
+        PayloadTypeRegistry.playS2C().register(com.mcaaiexpansion.net.Player2Payloads.ToClient.TYPE, com.mcaaiexpansion.net.Player2Payloads.ToClient.CODEC);
+        PayloadTypeRegistry.playC2S().register(com.mcaaiexpansion.net.Player2Payloads.Answer.TYPE, com.mcaaiexpansion.net.Player2Payloads.Answer.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(com.mcaaiexpansion.net.Player2Payloads.Answer.TYPE,
+                (payload, ctx) -> ctx.server().execute(() -> com.mcaaiexpansion.ai.Player2.answered(ctx.player(), payload.key())));
+        ServerPlayNetworking.registerGlobalReceiver(com.mcaaiexpansion.net.WorkPayloads.Request.TYPE,
+                (payload, ctx) -> ctx.server().execute(() -> com.mcaaiexpansion.build.WorkBoard.request(ctx.player(), payload.village())));
+        ServerPlayNetworking.registerGlobalReceiver(com.mcaaiexpansion.net.WorkPayloads.Act.TYPE,
+                (payload, ctx) -> ctx.server().execute(() -> com.mcaaiexpansion.build.WorkBoard.act(ctx.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(TalkPayloads.Open.TYPE,
                 (payload, ctx) -> ctx.server().execute(() -> com.mcaaiexpansion.ai.MenuTalk.open(ctx.player(), payload.villager())));
         ServerPlayNetworking.registerGlobalReceiver(TalkPayloads.Say.TYPE,

@@ -580,6 +580,40 @@ public final class Contracts {
         }
     }
 
+    /** Every contract by villager (a copy), for the town planner's Work page. */
+    public static Map<UUID, Contract> all() {
+        Map<UUID, Contract> out = new LinkedHashMap<>();
+        CONTRACTS.forEach((k, c) -> {
+            try {
+                out.put(UUID.fromString(k), c);
+            } catch (IllegalArgumentException ignored) {
+            }
+        });
+        return out;
+    }
+
+    /** Called off from the town planner (the villager may not be loaded): it stops; what was gathered is still the hirer's. */
+    public static boolean stop(UUID villager, String villagerName, String by) {
+        Contract k = CONTRACTS.get(villager.toString());
+        if (k == null || !k.working) {
+            return false;
+        }
+        k.working = false;
+        dirty = true;
+        com.mcaaiexpansion.McaAiExpansion.LOG.info("[work] {} stopped its paid work for {} (called off by {} in the town planner)", villagerName, k.playerName, by);
+        return true;
+    }
+
+    /** The work area's outline, for anyone who asks in the town planner. */
+    public static boolean showTo(UUID villager, ServerPlayer p) {
+        Contract k = CONTRACTS.get(villager.toString());
+        if (k == null) {
+            return false;
+        }
+        WorkArea.show(p, "work-c-" + villager, BlockPos.of(k.anchor), k.radius, 2400);
+        return true;
+    }
+
     public static java.util.Set<UUID> ids() {
         java.util.Set<UUID> out = new java.util.HashSet<>();
         for (String s : CONTRACTS.keySet()) {

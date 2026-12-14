@@ -51,6 +51,12 @@ Default speaker
 ## tool.follow.purpose
 If it ends, e.g. 'to my new bed'
 
+## tool.lead_to
+Lead the speaker somewhere: you walk ahead, they come along ("take me to the inn", "I'll follow you", your own idea). Saying it does nothing without this.
+
+## tool.lead_to.place
+Building (inn, square, library...), 'home', or 'somewhere nice'
+
 ## tool.stay_here
 Wait here; stops following.
 

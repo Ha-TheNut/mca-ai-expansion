@@ -46,7 +46,7 @@ public abstract class BehaviourTickMixin {
                 com.mcaaiexpansion.ai.Defence.tick(v); // called out: awake and ready (two map lookups for everyone else)
             }
             boolean called = com.mcaaiexpansion.ai.Defence.called(v); // its patrol, post and work wait until the village is safe
-            if (v.tickCount % 2 == 1 && v.isGuard() && !called && !com.mcaaiexpansion.ai.Infirmary.resting(v)) {
+            if (v.tickCount % 2 == 1 && v.isGuard() && !called && !com.mcaaiexpansion.ai.Lead.active(v) && !com.mcaaiexpansion.ai.Infirmary.resting(v)) {
                 com.mcaaiexpansion.ai.Patrols.tick(v); // walking checks every 10 ticks, standing watch every 2
             }
             int tidyEvery = com.mcaaiexpansion.Config.get(com.mcaaiexpansion.Config.TIDY_MINUTES::get, 10) * 1200;
@@ -88,6 +88,9 @@ public abstract class BehaviourTickMixin {
             }
             if (v.tickCount % 20 == 17) {
                 com.mcaaiexpansion.ai.Leftovers.tick(v); // its build is over: the blocks left over go back
+            }
+            if (v.tickCount % 20 == 19) {
+                com.mcaaiexpansion.ai.Lead.tick(v); // leading a player somewhere
             }
             if (v.tickCount % 40 == 35) {
                 com.mcaaiexpansion.ai.Dates.tick(v); // only does anything on a date

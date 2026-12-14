@@ -1,5 +1,6 @@
 package com.mcaaiexpansion.ai;
 
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -76,6 +77,86 @@ public final class Trees {
         }
         out.sort(Comparator.comparingInt(BlockPos::getY));
         return out;
+    }
+
+    /** Where a woodcutter goes to stand for the tree it is on. */
+    private record Stand(BlockPos tree, BlockPos spot, boolean reachable, long at, long since) {
+    }
+
+    private static final java.util.Map<java.util.UUID, Stand> STANDS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long LOOK_AGAIN = 60, NO_WAY = 200;
+    private static java.lang.reflect.Method markFailed;
+    private static boolean looked;
+
+    /**
+     * MCA 7.8 walks to the bottom log itself. The game takes a solid target to mean the first free block above it, which for
+     * a tree is on top of its leaves: never reachable, so MCA crosses the tree off at once and nothing gets chopped. This
+     * gives it a place beside the trunk that can really be walked to. With none for 10 seconds the tree is crossed off.
+     */
+    public static BlockPos beside(VillagerEntityMCA v, BlockPos tree) {
+        ServerLevel level = (ServerLevel) v.level();
+        long now = level.getGameTime();
+        Stand s = STANDS.get(v.getUUID());
+        boolean same = s != null && s.tree().equals(tree) && now - s.at() < 1200;
+        if (!same || !s.reachable() && now - s.at() > LOOK_AGAIN || !Roam.standable(level, s.spot())) {
+            s = look(v, level, tree, now, same && !s.reachable() ? s.since() : now);
+            if (s == null) {
+                STANDS.remove(v.getUUID());
+                return tree; // nowhere to stand: MCA's own way, which crosses it off
+            }
+            STANDS.put(v.getUUID(), s);
+        }
+        if (!s.reachable() && now - s.since() > NO_WAY) {
+            STANDS.remove(v.getUUID());
+            crossOff(v, tree, now);
+        }
+        return s.spot();
+    }
+
+    private static Stand look(VillagerEntityMCA v, ServerLevel level, BlockPos tree, long now, long since) {
+        for (int r = 1; r <= 2; r++) { // right beside it, else a step away (MCA's axe reaches just over two blocks)
+            List<BlockPos> spots = new ArrayList<>();
+            for (BlockPos b : BlockPos.betweenClosed(tree.offset(-r, -1, -r), tree.offset(r, 1, r))) {
+                if (b.distSqr(tree) <= (r == 1 ? 3 : 5) && Roam.standable(level, b)) {
+                    spots.add(b.immutable());
+                }
+            }
+            if (spots.isEmpty()) {
+                continue;
+            }
+            Travel.widen(v, Math.sqrt(v.blockPosition().distSqr(tree)));
+            net.minecraft.world.level.pathfinder.Path path = v.getNavigation().createPath(new HashSet<>(spots), 0);
+            if (path != null && path.canReach()) {
+                return new Stand(tree.immutable(), path.getTarget(), true, now, now);
+            }
+            spots.sort(Comparator.comparingDouble(b -> b.distSqr(v.blockPosition())));
+            return new Stand(tree.immutable(), spots.get(0), false, now, since);
+        }
+        return null;
+    }
+
+    /** Tell MCA 7.8 this tree can't be got to, the way it notes that itself: it takes the next one. */
+    private static void crossOff(VillagerEntityMCA v, BlockPos tree, long now) {
+        try {
+            if (!looked) {
+                looked = true;
+                markFailed = Class.forName(VillagerEntityMCA.class.getPackageName() + ".ai.brain.WalkTargetFailureMemory")
+                        .getMethod("record", VillagerEntityMCA.class, BlockPos.class, long.class);
+            }
+            if (markFailed != null) {
+                markFailed.invoke(null, v, tree, now);
+            }
+        } catch (Throwable t) {
+            com.mcaaiexpansion.McaAiExpansion.warnOnce("tree:failed", "Could not cross a tree off", t);
+        }
+    }
+
+    public static void forgetVillager(java.util.UUID id) {
+        STANDS.remove(id);
+    }
+
+    public static void reset() {
+        STANDS.clear();
     }
 
     static boolean ground(BlockState s) {

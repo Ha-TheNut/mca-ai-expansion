@@ -26,6 +26,12 @@ public final class Rescue {
     private static final class State {
         long checked = Long.MIN_VALUE / 2, since = -1, rescued = Long.MIN_VALUE / 2;
         boolean out; // at the last look it could get out
+        String said; // the last "not moved" reason logged: the same one is not logged again until it changes or it is moved
+    }
+
+    /** Farthest a villager may be teleported (config homeMaxBlocks, 0 = no limit). */
+    public static int maxBlocks() {
+        return Config.get(Config.LIFE_HOME_MAX_BLOCKS::get, 500);
     }
 
     private static final Map<UUID, State> STATES = new ConcurrentHashMap<>();
@@ -66,6 +72,7 @@ public final class Rescue {
         if (!Pocket.closed(level, v.blockPosition())) {
             s.since = -1;
             s.out = true;
+            s.said = null;
             return false;
         }
         if (s.since < 0) {
@@ -114,6 +121,13 @@ public final class Rescue {
         return may(v) && move(v, level, s, now, "could not walk home");
     }
 
+    private static void once(State s, String key, String msg, VillagerEntityMCA v, BlockPos from, String why) {
+        if (!key.equals(s.said)) {
+            s.said = key;
+            McaAiExpansion.LOG.info(msg, v.getName().getString(), from.toShortString(), why);
+        }
+    }
+
     /** Never while asleep, riding, in the air, in a fight, kept somewhere by a player, or talking with one. */
     private static boolean may(VillagerEntityMCA v) {
         MoveState ms = v.getVillagerBrain().getMoveState();
@@ -133,7 +147,12 @@ public final class Rescue {
         BlockPos from = v.blockPosition();
         BlockPos to = SafeSpot.refuge(v, level);
         if (to == null) {
-            McaAiExpansion.LOG.info("[rescue] {} at {} ({}): no safe place found, not moved", v.getName().getString(), from.toShortString(), why);
+            once(s, "none", "[rescue] {} at {} ({}): no safe place found, not moved (not logged again while this lasts)", v, from, why);
+            return false;
+        }
+        int max = maxBlocks();
+        if (max > 0 && to.distSqr(from) > (double) max * max) {
+            once(s, "far", "[rescue] {} at {} ({}): its safe place is over " + max + " blocks away (moved away from home?), not moved", v, from, why);
             return false;
         }
         v.getNavigation().stop();
@@ -143,6 +162,7 @@ public final class Rescue {
         Travel.forget(v);
         s.rescued = now;
         s.since = -1;
+        s.said = null;
         McaAiExpansion.LOG.info("[rescue] {} moved from {} to the safe place at {} ({})", v.getName().getString(), from.toShortString(), to.toShortString(), why);
         return true;
     }

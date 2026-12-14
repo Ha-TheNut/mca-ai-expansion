@@ -30,6 +30,10 @@ import net.minecraft.world.item.TridentItem;
  * elytra), a fletcher bows and crossbows, a fisherman fishing rods. The item goes with them to the workstation, is
  * mended there (longer for better and more worn things) and comes back whole, enchantments and affixes untouched.
  * Modded items count by what they are (a modded sword is a sword).
+ * <p>
+ * Better things need a better hand (config repairSkill): each item has a grade from novice (1) to master (5), from its
+ * material (judged by durability, so modded gear grades itself), how heavily it is enchanted, and its rarity. An
+ * Apotheosis rare needs at least a journeyman, epic an expert, mythic or ancient a master, however poor the item under it.
  */
 public final class Repairs {
     static boolean enabled() {
@@ -79,6 +83,77 @@ public final class Repairs {
         };
     }
 
+    static final String[] RANKS = {"novice", "apprentice", "journeyman", "expert", "master"};
+
+    static boolean skillLimited() {
+        return Config.get(Config.LIFE_REPAIR_SKILL::get, true);
+    }
+
+    static int level(VillagerEntityMCA v) {
+        return Math.max(1, Math.min(5, v.getVillagerData().getLevel()));
+    }
+
+    /** The trade level needed to mend this: 1 novice .. 5 master. */
+    static int grade(ItemStack s) {
+        var it = s.getItem();
+        int material;
+        if (it instanceof ArmorItem a) {
+            // durability per slot: leather 5, gold 7, chain/iron 15, turtle 25, diamond 33, netherite 37
+            int perSlot = switch (a.getType()) { // vanilla durability per point of material, by slot
+                case HELMET -> 11;
+                case LEGGINGS -> 15;
+                case BOOTS -> 13;
+                default -> 16;
+            };
+            double mult = (double) s.getMaxDamage() / perSlot;
+            material = mult < 12 ? 1 : mult < 30 ? 2 : mult < 36 ? 3 : 4;
+            if (a.getToughness() >= 3) {
+                material = Math.max(material, 4);
+            } else if (a.getToughness() >= 2) {
+                material = Math.max(material, 3);
+            }
+        } else {
+            // wood 59, gold 32, stone 131, iron 250, bows ~400, diamond 1561, netherite 2031
+            int max = s.getMaxDamage();
+            material = max < 200 ? 1 : max < 1000 ? 2 : max < 1800 ? 3 : 4;
+            String id = BuiltInRegistries.ITEM.getKey(it).getPath();
+            if (id.equals("elytra") || it instanceof TridentItem) {
+                material = Math.max(material, 3);
+            }
+        }
+        int levels = com.mcaaiexpansion.V.enchantLevels(s);
+        int grade = material + (levels >= 15 ? 2 : levels >= 6 ? 1 : 0);
+        var r = s.getRarity();
+        int floor = r == net.minecraft.world.item.Rarity.EPIC ? 4 : r == net.minecraft.world.item.Rarity.RARE ? 3 : 1;
+        String apoth = ApothCompat.rarity(s);
+        if (apoth != null) {
+            floor = Math.max(floor, switch (apoth) {
+                case "common" -> 1;
+                case "uncommon" -> 2;
+                case "rare" -> 3;
+                case "epic" -> 4;
+                default -> 5; // mythic, ancient, and any rarer kind a pack adds
+            });
+        }
+        return Math.max(1, Math.min(5, Math.max(grade, floor)));
+    }
+
+    /** Null if this villager is skilled enough, else why not (for a refusal or the prompt). */
+    static String beyond(VillagerEntityMCA v, ItemStack s) {
+        if (!skillLimited()) {
+            return null;
+        }
+        int need = grade(s), have = level(v);
+        return need <= have ? null : s.getHoverName().getString() + " is beyond your skill: it needs " + (need == 5 ? "a master" : "at least " + rank(need))
+                + ", and you are " + rank(have) + ". Say so honestly, and suggest they find a more skilled " + Tools.job(v) + (need == 5 ? " (a master)" : "");
+    }
+
+    /** "a novice", "an expert"... */
+    static String rank(int level) {
+        String r = RANKS[level - 1];
+        return ("aeiou".indexOf(r.charAt(0)) >= 0 ? "an " : "a ") + r;
+    }
+
     private static ItemStack held(ServerPlayer p, String job) {
         for (InteractionHand h : InteractionHand.values()) {
             ItemStack s = p.getItemInHand(h);
@@ -107,6 +182,10 @@ public final class Repairs {
         if (s.isEmpty()) {
             return base;
         }
+        String no = beyond(v, s);
+        if (no != null) {
+            return base + " " + p.getScoreboardName() + " is holding " + no + ".";
+        }
         int pct = s.getMaxDamage() <= 0 ? 100 : 100 - (int) Math.round(100.0 * s.getDamageValue() / s.getMaxDamage());
         return base + " " + p.getScoreboardName() + " is holding " + s.getHoverName().getString() + " at " + pct + "% condition"
                 + (pct >= 98 ? " (it hardly needs mending)" : "; a fair price would be about " + fairPrice(v, s) + " emerald" + (fairPrice(v, s) == 1 ? "" : "s")) + ".";
@@ -127,6 +206,12 @@ public final class Repairs {
         }
         if (s.getDamageValue() == 0) {
             return "refused: their " + s.getHoverName().getString() + " is not worn at all";
+        }
+        String no = beyond(v, s);
+        if (no != null) {
+            McaAiExpansion.LOG.info("[repair] {} (trade level {}) turns down {}'s {}: needs level {}", v.getName().getString(), level(v), p.getScoreboardName(),
+                    s.getHoverName().getString(), grade(s));
+            return "refused: " + no;
         }
         ItemStack taken = s.copy();
         String said = CraftJobs.queueRepair(v, p, taken);

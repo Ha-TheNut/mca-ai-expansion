@@ -631,6 +631,7 @@ public final class Offers {
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("mcaai").then(Commands.literal("pay").then(Commands.argument("id", StringArgumentType.word())
                 .executes(c -> pay(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "id"))))));
+        Player2.register(d);
     }
 
     public static void forgetPlayer(UUID player) {

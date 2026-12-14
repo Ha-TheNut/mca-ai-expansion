@@ -118,6 +118,17 @@ public final class McaCompat {
         return true;
     }
 
+    /** A baby for the two of them. MCA 7.8's method answers whether it worked (7.7's returns nothing), so it has another signature. */
+    public static boolean procreate(net.conczin.mca.entity.ai.Pregnancy pregnancy, net.minecraft.world.entity.Entity parent) {
+        try {
+            Object r = net.conczin.mca.entity.ai.Pregnancy.class.getMethod("procreate", net.minecraft.world.entity.Entity.class).invoke(pregnancy, parent);
+            return !Boolean.FALSE.equals(r);
+        } catch (Throwable t) {
+            McaAiExpansion.warnOnce("compat:procreate", "MCA call procreate failed", t);
+            return false;
+        }
+    }
+
     /** MCA 7.7 keeps a thread that stops a dedicated server's JVM from exiting: shut it down (newer MCA has none). */
     public static void shutdownMcaExecutor() {
         try {

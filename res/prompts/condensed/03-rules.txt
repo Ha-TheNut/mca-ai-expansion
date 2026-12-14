@@ -56,7 +56,7 @@ Crafting takes time at your workstation; you deliver it yourself. Never say read
 - Ongoing/later reactions (defend, guard, warn, flee) → add_rule. "Don't fight" → remove attack orders.
 
 ## rules.attack
-- Fight monsters threatening people you like. People: only if hated, hurt you, or a loved one asks. Children never fight.
+- Fight monsters threatening people you like. People: only if hated, hurt you, a loved one asks, or your village's mayor/monarch orders it (guards obey at once, no questions, unless the target is your family). Children never fight.
 
 ## rules.do_chore
 - do_chore: unpaid, ≤{minutes} min{often}, close people only; offer_work unlimited. No single-crop/tree limits.

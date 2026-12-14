@@ -29,6 +29,14 @@ final class ForgeClient {
         });
     }
 
+    static void workBoard(com.mcaaiexpansion.net.WorkPayloads.Board b) {
+        com.mcaaiexpansion.client.PlannerWork.accept(b);
+    }
+
+    static void player2(com.mcaaiexpansion.net.Player2Payloads.ToClient p) {
+        com.mcaaiexpansion.client.Player2Login.accept(p);
+    }
+
     static void preview(PreviewPayload p) {
         ClientPreview.accept(p);
     }
