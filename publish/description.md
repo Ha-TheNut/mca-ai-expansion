@@ -24,7 +24,11 @@ Every action goes through hearts, village rank, mood and personality, so a villa
 - Houses and other designs from real materials they fetch from chests or ask you for, shown first as a ghost preview.
 - With Create installed, hand a builder a Create schematic and they build it exactly where it's deployed.
 - Builds are safe to stop and resume, and leftovers go back into the chests.
-- A Work page in MCA's town planner shows every build and paid job, who is on it, and lets you cancel or dismiss.
+
+**Run the village from MCA's town planner**
+- A new **Work** page lists every build and paid work area: how far along it is, what it's waiting for, who ordered it and who is working on it.
+- **Show** draws the outline in the world, **Cancel** stops a build or job, and **Dismiss** takes one builder off a build. What's built stays, and unused materials go back.
+- Builds and work areas are outlined on the planner's map. Hover over one for details, or click it to open it on the Work page.
 
 <details>
 <summary><b>See all features</b></summary>
@@ -145,16 +149,24 @@ What a player sets up belongs to them. Only that player, or a mayor or monarch o
 
 ## Setting up the AI
 
-Villagers act as plain MCA until the chat AI is set up. An operator runs MCA's own command once:
+The chat AI is **MCA Reborn's own setting**. This mod uses whatever AI you set up there, and until you do, villagers act as plain MCA. An operator sets it up once, in one of two ways.
+
+**With your own API key or a local LLM,** using MCA's command ([MCA's documentation](https://github.com/Luke100000/minecraft-comes-alive/wiki/GPT3-based-conversations#custom-endpoints)):
 
 ```
 /mca chatAI <model> "<endpoint>" "<api key>"
 /mca chatAI claude-haiku-5-5 "https://api.anthropic.com/v1/chat/completions" "sk-ant-your-key-here"
 ```
 
-Any LLM with an OpenAI-compatible chat endpoint that supports tool calls works, for example Claude (Anthropic), GPT (OpenAI) or models through OpenRouter, or a local LLM running in Ollama or LM Studio (which needs no key). The endpoint, model and key can also be set in this mod's config.
+Any LLM with an OpenAI-compatible chat endpoint that supports tool calls works, for example Claude (Anthropic), GPT (OpenAI) or models through OpenRouter, or a local LLM running in Ollama or LM Studio (which needs no key). MCA's shortcuts without a key, such as `/mca chatAI default`, only run MCA's own chat and don't switch this mod on.
 
-**Player2:** `/mcaai player2 login` gives you a link to approve in your browser. No API key or app needed, and it works on servers. Your login is kept on your own computer, so a server gets it back when you join after a restart. With the Player2 app open on the computer running the world, MCA's own `/mca chatAI player2` works too. The free daily power on Player2 goes a long way with a cheap model: pick yours under AI Selection on their site (Claude Haiku 5.5 worked best for us).
+**With a Player2 account,** using this mod's command:
+
+```
+/mcaai player2 login
+```
+
+It gives you a link to approve in your browser. No API key and no app needed, and it works on servers. Your login is kept on your own computer, so a server gets it back when you join after a restart. `/mcaai player2 status` shows how much AI power is left, and `/mcaai player2 logout` ends it. The free daily power goes a long way with a cheap model: pick yours under AI Selection on [Player2's site](https://player2.game) (Claude Haiku 5.5 worked best for us).
 
 ## Privacy and cost
 
@@ -180,7 +192,7 @@ None of these are needed. Each part switches itself on when the mod is installed
 - **Sleep:** villagers in bed, resting, napping, sleeping rough or collapsed from exhaustion don't talk.
 - Townstead's scripted chatter on a timer stays out of the chat, and the villager brings it up in its own words when you talk. Villagers with a job stay out of the guard draft.
 
-**MCA Capitals** (all loaders)
+**MCA Capitals** (Forge 1.20.1, NeoForge 1.21.1)
 - Ask in chat for its Talk menu choices: petition the crown, request a royal pardon, pay a fine, ask about foreign affairs, make an accusation and more. The villager decides whether to go along with it, then Capitals decides the outcome as if you had clicked. Choices that can't be undone, like seizing the throne, need a second yes.
 - Villagers know their title, House, office at court, who rules their capital and whether it is in mourning, whether you are a friend or an enemy of the crown and whether you are wanted, and they gossip about the latest news from the capital's chronicle.
 - They know what decrees, pardons, seals and chronicles are, and notice when you are holding one.
