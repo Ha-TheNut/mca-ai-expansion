@@ -5,34 +5,39 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.ArrayList;
-import java.util.List;
-
-/** Forge 1.20.1 has no BlockDropsEvent (NeoForge does): what a villager breaks goes into its inventory (Harvest). */
+/**
+ * Forge 1.20.1 has no BlockDropsEvent (NeoForge does): what a villager breaks goes into its inventory (Harvest). Forge adds a dropXp flag; the 6-argument form calls this one.
+ * Only a working villager's breaks are taken over (the rest of vanilla's dropResources is done here), so other
+ * mods that change the getDrops call for players (Hexalia's Green Omen, for one) are left alone; a @Redirect on
+ * that call clashed with theirs and crashed the game at start.
+ */
 @Mixin(Block.class)
 public abstract class BlockDropsMixin {
-    @Redirect(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Z)V", // Forge adds a dropXp flag; the 6-argument form calls this one
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;"))
-    private static List<ItemStack> mcaai$keepHarvest(BlockState state, ServerLevel level, BlockPos pos, BlockEntity be, Entity breaker, ItemStack tool) {
-        List<ItemStack> drops = Block.getDrops(state, level, pos, be, breaker, tool);
-        var v = Harvest.blockKeeper(breaker);
-        if (v == null || drops.isEmpty()) {
-            return drops;
+    @Inject(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Z)V", at = @At("HEAD"), cancellable = true, remap = false) // Forge's own method: no mapping, same name at runtime
+    private static void mcaai$keepHarvest(BlockState state, Level level, BlockPos pos, BlockEntity be, Entity breaker, ItemStack tool, boolean dropXp, CallbackInfo ci) {
+        if (!(level instanceof ServerLevel server)) {
+            return;
         }
-        List<ItemStack> left = new ArrayList<>();
-        for (ItemStack s : drops) {
+        var v = Harvest.blockKeeper(breaker);
+        if (v == null) {
+            return;
+        }
+        for (ItemStack s : Block.getDrops(state, server, pos, be, breaker, tool)) {
             ItemStack rest = Harvest.keep(v, s);
             if (!rest.isEmpty()) {
-                left.add(rest); // inventory full: the rest drops as before
+                Block.popResource(level, pos, rest); // inventory full: the rest drops as before
             }
         }
-        return left;
+        state.spawnAfterBreak(server, pos, tool, dropXp);
+        ci.cancel();
     }
 }

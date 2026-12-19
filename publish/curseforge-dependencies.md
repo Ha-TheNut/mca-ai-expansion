@@ -2,8 +2,10 @@
 
 Our project: MCA AI Expansion, ID 1848069. Checked 2026-12-14.
 
-In "Add related project", search by the ID, not the name (there are many look-alikes). The form only copies
-relations from the last upload, and only sometimes, so check every file after submitting:
+The upload form does not save relations: only the project default (MCA Reborn) survived on every 1.5.0 and 1.5.1 file,
+even for mods added by hand on the form. So upload first, then open the file's edit page and add them there.
+In "Add related project", search by the ID, not the name (there are many look-alikes). If the search keeps saying
+"No options", reload the page. Then check the public list (it lags a few minutes):
 `https://www.curseforge.com/api/v1/mods/1848069/files/<file id>/dependencies?index=0&pageSize=50`
 
 | Mod | ID | Type | NeoForge 1.21.1 | Forge 1.20.1 | Fabric 1.21.1 | Fabric 1.20.1 |
@@ -26,3 +28,4 @@ Not Cloth API (317121): that is an old, different mod, listed by mistake up to 1
 Forge Config API Port is inside the Fabric jars, so it is not listed.
 
 1.5.0 file IDs: NeoForge 10292927, Fabric 1.21.1 10292905, Fabric 1.20.1 10292872, Forge 1.20.1 10292795.
+1.5.1 file IDs (only these two were uploaded): Fabric 1.20.1 10426595, Forge 1.20.1 10426563.

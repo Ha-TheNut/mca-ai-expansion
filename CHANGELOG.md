@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+
+**Fixes**
+- Fabric 1.20.1 and Forge 1.20.1: the game no longer crashes at start next to Hexalia. Both mods changed the same line where blocks drop their items. This mod now only steps in when one of its working villagers breaks a block, so Hexalia's Green Omen bonus drops work as before.
+
 ## 1.5.0
 
 **Log in to Player2 with a link**
